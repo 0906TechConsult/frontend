@@ -3,13 +3,6 @@ import { Section, SectionHeader } from "@/components/ui/Section";
 import { SpotlightCard } from "@/components/ui/SpotlightCard";
 import { CAPABILITIES } from "@/data/company";
 
-const SERVICE_IMAGES = [
-  "photo-1559028006-448665bd7c7f",
-  "photo-1552664730-d307ca884978",
-  "photo-1556761175-b413da4baf72",
-  "photo-1516321318423-f06f85e504b3",
-];
-
 function CapabilityIcon({ id }: { id: string }) {
   if (id === "custom-software") {
     return (
@@ -82,18 +75,17 @@ export function CapabilitiesSection() {
       <Reveal>
         <SectionHeader
           theme="light"
-          eyebrow="What we do"
-          title="The right technology starts with the right question."
-          description="We help you understand the opportunity first, then bring together the advice, design, and delivery your business needs."
+          eyebrow="Our Services"
+          title="Practical digital & IT solutions for your business."
+          description="Every engagement is led directly by our senior team—combining clean design, dependable operations, and transparent delivery."
         />
       </Reveal>
 
-      <div className="capability-grid mt-12 grid gap-5 md:grid-cols-2">
+      <div className="mt-12 grid gap-6 md:grid-cols-2">
         {CAPABILITIES.map((cap, idx) => (
           <Reveal key={cap.id} delayMs={idx * 80}>
-            <SpotlightCard theme="light" className="capability-card h-full p-6 sm:p-8">
+            <SpotlightCard theme="light" className="h-full p-6 sm:p-8">
               <article className="flex h-full flex-col justify-between">
-                <div className="capability-card__image" style={{ backgroundImage: `url(https://images.unsplash.com/${SERVICE_IMAGES[idx]}?auto=format&fit=crop&w=1000&q=80)` }} aria-hidden="true" />
                 <div>
                   <div className="flex items-center justify-between border-b border-ink/10 pb-4">
                     <div className="flex items-center gap-3">
@@ -104,7 +96,9 @@ export function CapabilitiesSection() {
                         {cap.index}
                       </span>
                     </div>
-                    <span className="text-xs font-semibold uppercase tracking-[.14em] text-blue-700">{cap.file}</span>
+                    <span className="rounded border border-ink/12 bg-editorial px-2.5 py-1 font-mono text-[11px] text-ink-muted">
+                      {cap.tag}
+                    </span>
                   </div>
 
                   <h3 className="mt-5 text-xl font-semibold tracking-tight text-ink">
@@ -125,7 +119,7 @@ export function CapabilitiesSection() {
                         aria-hidden="true"
                         className="mt-1 font-mono text-xs font-bold text-emerald"
                       >
-                        &gt;
+                        ✓
                       </span>
                       <span>{item}</span>
                     </li>

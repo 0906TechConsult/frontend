@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CustomCursor } from "@/components/ui/CustomCursor";
 import { COMPANY_PROFILE } from "@/data/company";
 import "./globals.css";
 
@@ -83,6 +84,7 @@ export default function RootLayout({
         >
           Skip to main content
         </a>
+        <CustomCursor />
         {children}
       </body>
     </html>

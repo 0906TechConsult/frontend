@@ -239,3 +239,57 @@
 .ticker-track[data-paused="true"] {
   animation-play-state: paused;
 }
+
+/* Kinetic vertical wave-stripe transition band */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes wave-drift {
+    0% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(-160px);
+    }
+  }
+
+  .kinetic-wave-strip {
+    animation: wave-drift 6s linear infinite;
+    will-change: transform;
+  }
+
+  .kinetic-wave-strip-slow {
+    animation: wave-drift 11s linear infinite reverse;
+    will-change: transform;
+  }
+}
+
+/* Subtle architectural dot matrix for light/signal hero */
+.bg-dot-matrix-dark {
+  background-image: radial-gradient(rgba(17, 19, 17, 0.14) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Sweeping light sheen on pill buttons */
+.btn-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn-shine::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-110%) skewX(-18deg);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.22),
+      transparent
+    );
+    transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .btn-shine:hover::after {
+    transform: translateX(110%) skewX(-18deg);
+  }
+}

@@ -1,19 +1,19 @@
 export interface CapabilityItem {
   id: string;
   index: string;
-  file: string;
+  tag: string;
   title: string;
   summary: string;
   deliverables: string[];
 }
 
-export interface WorkspaceTab {
+export interface ProcessTab {
   id: string;
-  filename: string;
+  tabLabel: string;
   label: string;
   headline: string;
   description: string;
-  codeLines: { line: number; code: string; accent?: "cyan" | "emerald" | "muted" }[];
+  points: { title: string; detail: string }[];
   highlights: { label: string; value: string }[];
 }
 
@@ -30,7 +30,7 @@ export const COMPANY_PROFILE = {
   registrationDate: "December 2, 2026",
   businessType: "Sole Proprietor",
   status: "ACTIVE",
-  principalActivity: "Computer Programming, Consultancy and Related Activities",
+  principalActivity: "Digital & IT Solutions, Software & Business Consultancy",
   address: "No 5, Owodunni Street, Onipanu, Lagos State, Nigeria",
   cityRegion: "Lagos State, Nigeria",
   email: "peter4tech@gmail.com",
@@ -42,132 +42,147 @@ export const COMPANY_PROFILE = {
 
 export const NAV_ROUTES = [
   { index: "01", label: "Overview", href: "/" },
-  { index: "02", label: "Capabilities", href: "/capabilities" },
-  { index: "03", label: "Architecture", href: "/architecture" },
-  { index: "04", label: "Company", href: "/company" },
+  { index: "02", label: "Services", href: "/capabilities" },
+  { index: "03", label: "How We Work", href: "/architecture" },
+  { index: "04", label: "About Us", href: "/company" },
   { index: "05", label: "Contact", href: "/contact" },
 ] as const;
 
 export const CAPABILITIES: CapabilityItem[] = [
   {
     id: "custom-software",
-    index: "[01]",
-    file: "Digital products",
-    title: "Digital products for real business needs",
+    index: "01",
+    tag: "Digital Platforms",
+    title: "Websites, Portals & Custom Business Apps",
     summary:
-      "We shape and build websites, platforms, and digital tools around the people who use them and the outcomes your business needs.",
+      "We design and build fast, reliable websites, customer portals, and internal business tools tailored to how your company actually operates.",
     deliverables: [
-      "Customer-facing websites and services",
-      "Tools that help teams work better",
-      "Connected, accessible digital experiences",
+      "Modern, mobile-ready company websites & web apps",
+      "Customer portals, dashboards & booking systems",
+      "Clean user experience built for trust and conversion",
     ],
   },
   {
     id: "technical-consultancy",
-    index: "[02]",
-    file: "Business & technology advice",
-    title: "Make confident technology decisions",
+    index: "02",
+    tag: "IT Advisory",
+    title: "Digital Strategy & IT Consultancy",
     summary:
-      "Get clear, independent guidance to understand your options, avoid unnecessary complexity, and choose technology that fits your business.",
+      "Clear, practical guidance for business leaders making technology decisions—helping you choose the right tools, avoid costly mistakes, and scale smoothly.",
     deliverables: [
-      "Technology opportunity reviews",
-      "Practical recommendations and roadmaps",
-      "Guidance for teams and decision-makers",
+      "Technology roadmap & digital transformation planning",
+      "Independent review of existing systems & vendors",
+      "Practical IT advisory without confusing jargon",
     ],
   },
   {
     id: "cloud-systems",
-    index: "[03]",
-    file: "Connected systems",
-    title: "Bring your tools and processes together",
+    index: "03",
+    tag: "Cloud & Operations",
+    title: "Reliable Cloud Hosting & System Uptime",
     summary:
-      "Make the systems you rely on work better together, with dependable foundations that support your day-to-day operations and growth.",
+      "We set up secure, dependable hosting and automated backups so your business platforms stay fast, protected, and online around the clock.",
     deliverables: [
-      "Connect business tools and services",
-      "Improve reliability and day-to-day operations",
-      "Build foundations that can grow with you",
+      "Managed cloud setup & smooth domain/site launches",
+      "Automated backups, security & performance monitoring",
+      "Predictable, low-maintenance ongoing operations",
     ],
   },
   {
     id: "ai-automation",
-    index: "[04]",
-    file: "Automation",
-    title: "Give your team time back",
+    index: "04",
+    tag: "Smart Automation",
+    title: "Workflow Automation & AI Integration",
     summary:
-      "Simplify repetitive work with thoughtful automation and emerging technology, always focused on a real business need.",
+      "Save hours of repetitive manual work by connecting your tools, automating routine reports, and integrating practical AI assistants into your daily workflow.",
     deliverables: [
-      "Reduce repetitive manual tasks",
-      "Make information easier to handle",
-      "Keep people involved where judgment matters",
+      "Automated customer inquiries, forms & notifications",
+      "Smart document handling & internal team assistants",
+      "Seamless integration between your existing business tools",
     ],
   },
 ];
 
-export const WORKSPACE_TABS: WorkspaceTab[] = [
+export const PROCESS_TABS: ProcessTab[] = [
   {
-    id: "stack",
-    filename: "01_stack.config.ts",
-    label: "Core Stack",
-    headline: "Strict typing from database schema to UI component.",
+    id: "approach",
+    tabLabel: "01. Our Approach",
+    label: "Business-First Delivery",
+    headline: "Technology built around your business goals, not hype.",
     description:
-      "We standardize on battle-tested, modern tooling that eliminates entire classes of runtime bugs and keeps long-term maintenance predictable.",
-    codeLines: [
-      { line: 1, code: "// 0906 Technologies — Production Stack", accent: "muted" },
-      { line: 2, code: "export const engineeringStack = {", accent: "cyan" },
-      { line: 3, code: '  frontend: ["TypeScript", "Next.js", "React", "Tailwind CSS"],' },
-      { line: 4, code: '  backend:  ["Node.js", "Python", "PostgreSQL", "REST / GraphQL"],' },
-      { line: 5, code: '  infra:    ["Docker", "CI/CD", "Cloudflare", "Vercel / AWS"],' },
-      { line: 6, code: '  quality:  ["Strict TS", "ESLint", "Automated Testing", "WCAG AA"],', accent: "emerald" },
-      { line: 7, code: "} as const;", accent: "cyan" },
+      "We start by understanding your customers, team workflow, and commercial targets—then build the simplest, most reliable digital solution that gets you there.",
+    points: [
+      {
+        title: "Plain-English Communication",
+        detail: "Clear weekly updates and decisions explained in business terms, never buried in technical jargon.",
+      },
+      {
+        title: "Built for Real Users",
+        detail: "Fast loading on mobile and desktop so your clients and staff can get things done effortlessly.",
+      },
+      {
+        title: "Scalable Foundation",
+        detail: "Systems designed to grow cleanly as your customer base, team, and transactions expand.",
+      },
     ],
     highlights: [
-      { label: "Language Baseline", value: "TypeScript 5 (Strict)" },
-      { label: "Web Framework", value: "Next.js App Router" },
-      { label: "Accessibility", value: "WCAG 2.1 AA Aligned" },
+      { label: "Primary Focus", value: "Business Outcomes" },
+      { label: "Delivery", value: "End-to-End" },
+      { label: "Communication", value: "Direct Leadership" },
     ],
   },
   {
-    id: "delivery",
-    filename: "02_delivery.workflow.ts",
-    label: "Delivery Model",
-    headline: "Direct engineering execution with zero handoff friction.",
+    id: "partnership",
+    tabLabel: "02. Client Partnership",
+    label: "Dedicated IT Partner",
+    headline: "A dedicated digital & IT partner you can rely on.",
     description:
-      "Every engagement follows a transparent, milestone-driven lifecycle so stakeholders always know what is shipping and why.",
-    codeLines: [
-      { line: 1, code: "// Milestone-based execution lifecycle", accent: "muted" },
-      { line: 2, code: "export const deliveryPhases = [", accent: "cyan" },
-      { line: 3, code: '  { phase: "01_DISCOVERY",   focus: "Scope, constraints & architecture" },' },
-      { line: 4, code: '  { phase: "02_PROTOTYPE",   focus: "Interactive UI & data contracts" },' },
-      { line: 5, code: '  { phase: "03_ENGINEERING", focus: "Iterative builds & code review" },' },
-      { line: 6, code: '  { phase: "04_HANDOVER",    focus: "Deployment, docs & IP transfer" },', accent: "emerald" },
-      { line: 7, code: "] as const;", accent: "cyan" },
+      "We work alongside growing companies and established organizations as an extension of your team—from initial concept through launch and ongoing support.",
+    points: [
+      {
+        title: "Direct Access, Zero Middlemen",
+        detail: "You work directly with the people building your platform, ensuring fast turnarounds.",
+      },
+      {
+        title: "Milestone Transparency",
+        detail: "Every phase has a clear deliverable, timeline, and review checkpoint before moving forward.",
+      },
+      {
+        title: "Long-Term Support",
+        detail: "We don't disappear after launch—we stay available to maintain, update, and expand your systems.",
+      },
     ],
     highlights: [
-      { label: "Communication", value: "Direct Principal Access" },
-      { label: "Visibility", value: "Weekly Build Checkpoints" },
-      { label: "Ownership", value: "100% Client IP Transfer" },
+      { label: "Engagement", value: "Project or Retainer" },
+      { label: "Visibility", value: "Weekly Checkpoints" },
+      { label: "Coverage", value: "Lagos & Remote" },
     ],
   },
   {
-    id: "standards",
-    filename: "03_standards.check.ts",
-    label: "Quality Gates",
-    headline: "Performance, security, and maintainability built in from day one.",
+    id: "guarantees",
+    tabLabel: "03. Business Guarantees",
+    label: "Trust & Ownership",
+    headline: "Full ownership, registered accountability, and dependable quality.",
     description:
-      "Shipping fast never means cutting corners. Every deliverable is verified against strict static analysis, responsive layout, and security checks.",
-    codeLines: [
-      { line: 1, code: "// Pre-release verification gates", accent: "muted" },
-      { line: 2, code: "export async function verifyRelease(build: ReleaseCandidate) {", accent: "cyan" },
-      { line: 3, code: "  await build.assertTypeSafety({ strict: true });" },
-      { line: 4, code: "  await build.auditCoreWebVitals({ lcp: 'fast', cls: 0 });" },
-      { line: 5, code: "  await build.verifyAccessibility({ keyboard: true, contrast: 'AA' });" },
-      { line: 6, code: '  return { status: "READY_FOR_PRODUCTION" };', accent: "emerald" },
-      { line: 7, code: "}", accent: "cyan" },
+      "When you invest in your digital presence with 0906 Technologies, you get complete clarity on ownership, security, and corporate accountability.",
+    points: [
+      {
+        title: "100% Client Ownership",
+        detail: "Your brand, website, accounts, and all custom assets built for your business belong completely to you.",
+      },
+      {
+        title: "Security & Reliability",
+        detail: "Industry-standard protection for customer data, forms, and business operations from day one.",
+      },
+      {
+        title: "Registered Nigerian Entity",
+        detail: "Officially registered with the Corporate Affairs Commission (CAC BN 10046051) for formal business engagements.",
+      },
     ],
     highlights: [
-      { label: "Motion Policy", value: "Compositor-Only + Reduced Motion" },
-      { label: "Security", value: "Input Validation & Least Privilege" },
-      { label: "Jurisdiction", value: "CAC Registered (BN 10046051)" },
+      { label: "Asset Ownership", value: "100% Yours" },
+      { label: "Corporate Status", value: "CAC Active" },
+      { label: "Response", value: "24h Business Review" },
     ],
   },
 ];
@@ -175,26 +190,26 @@ export const WORKSPACE_TABS: WorkspaceTab[] = [
 export const FAQ_ITEMS: FaqItem[] = [
   {
     id: "faq-services",
-    question: "What services does 0906 Technologies provide?",
+    question: "How can 0906 Technologies help my business?",
     answer:
-      "We help businesses find useful ways to apply technology, make confident decisions, build digital products, connect their tools, and simplify everyday work.",
+      "We help companies build and upgrade their digital presence and IT systems—from modern websites and customer portals to workflow automation, cloud hosting, and ongoing IT consultancy.",
+  },
+  {
+    id: "faq-clients",
+    question: "What types of organizations do you work with?",
+    answer:
+      "We work with growing businesses, startups, and established enterprises across industries. Whether you need a new digital platform or reliable IT guidance, we tailor our engagement to your stage.",
   },
   {
     id: "faq-engagement",
-    question: "How do we start a project or consultancy engagement?",
+    question: "How do we get started on a project?",
     answer:
-      "Use the form below or email peter4tech@gmail.com. Tell us what you want to improve or create. You do not need to have a technical plan ready before getting in touch.",
+      "Send us a short message through our Contact page or email peter4tech@gmail.com. We will schedule a brief discovery conversation to understand your goals and share a clear plan, timeline, and quote.",
   },
   {
     id: "faq-ownership",
-    question: "Who owns the source code and intellectual property?",
+    question: "Do we own everything you build for our company?",
     answer:
-      "Ownership is agreed as part of each engagement. We will make those terms clear before work begins.",
-  },
-  {
-    id: "faq-location",
-    question: "Where is 0906 Technologies based, and do you work remotely?",
-    answer:
-      "We are based in Onipanu, Lagos State, Nigeria, and can work with businesses in Nigeria and beyond.",
+      "Yes. Once agreed milestones are completed, 100% of the website, software, accounts, and business assets created for your project belong entirely to your company.",
   },
 ];
