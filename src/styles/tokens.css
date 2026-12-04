@@ -1,0 +1,30 @@
+:root {
+  /* Dark Engineering Surfaces (Hero, Terminal, Architecture, Footer) */
+  --color-bg-dark: #080a08;
+  --color-bg-dark-elevated: #111311;
+  --color-bg-dark-card: #151715;
+  --color-bg-dark-glass: rgba(8, 10, 8, 0.86);
+
+  /* Light Editorial Surfaces (Capabilities, Registry, Forms) */
+  --color-bg-light: #f5f5f3;
+  --color-bg-light-elevated: #ffffff;
+  --color-bg-light-subtle: #ebebe7;
+
+  /* Ink & Text */
+  --color-ink-light: #f5f5f3;
+  --color-ink-light-muted: #9ca3af;
+  --color-ink-dark: #111311;
+  --color-ink-dark-muted: #4b5563;
+
+  /* Architectural Hairlines */
+  --color-border-dark: rgba(255, 255, 255, 0.1);
+  --color-border-dark-strong: rgba(255, 255, 255, 0.2);
+  --color-border-light: rgba(17, 19, 17, 0.12);
+  --color-border-light-strong: rgba(17, 19, 17, 0.25);
+
+  /* Signal Accents */
+  --color-signal-yellow: #ffd000;
+  --color-signal-lime: #b6e618;
+  --color-signal-emerald: #10b981;
+  --color-signal-danger: #ef4444;
+}
