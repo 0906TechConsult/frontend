@@ -242,22 +242,38 @@
 
 /* Kinetic vertical wave-stripe transition band */
 @media (prefers-reduced-motion: no-preference) {
-  @keyframes wave-drift {
+  @keyframes text-mask-up {
+    from {
+      opacity: 0;
+      transform: translateY(105%);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .text-mask-line-1 {
+    animation: text-mask-up 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.06s both;
+  }
+  .text-mask-line-2 {
+    animation: text-mask-up 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.16s both;
+  }
+  .text-mask-line-3 {
+    animation: text-mask-up 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.26s both;
+  }
+
+  @keyframes ribbon-drift {
     0% {
       transform: translateX(0);
     }
     100% {
-      transform: translateX(-160px);
+      transform: translateX(-140px);
     }
   }
 
-  .kinetic-wave-strip {
-    animation: wave-drift 6s linear infinite;
-    will-change: transform;
-  }
-
-  .kinetic-wave-strip-slow {
-    animation: wave-drift 11s linear infinite reverse;
+  .kinetic-ribbon-wave {
+    animation: ribbon-drift 16s linear infinite;
     will-change: transform;
   }
 }

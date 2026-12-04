@@ -60,13 +60,13 @@ export function CustomCursor() {
     };
 
     const render = () => {
-      // Smooth spring-like lerp for outer ring
-      ringX += (mouseX - ringX) * 0.18;
-      ringY += (mouseY - ringY) * 0.18;
+      // High-sensitivity tight tracking (0.55 lerp) so the user stays in full control
+      ringX += (mouseX - ringX) * 0.55;
+      ringY += (mouseY - ringY) * 0.55;
 
-      const scale = isPressed ? 0.78 : isHovering ? 1.65 : 1;
+      const scale = isPressed ? 0.82 : isHovering ? 1.35 : 1;
       ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%) scale(${scale})`;
-      dot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0) translate(-50%, -50%) scale(${isPressed ? 1.4 : isHovering ? 0.5 : 1})`;
+      dot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0) translate(-50%, -50%) scale(${isPressed ? 1.25 : isHovering ? 0.65 : 1})`;
 
       rafId = window.requestAnimationFrame(render);
     };
@@ -91,12 +91,12 @@ export function CustomCursor() {
       <div
         ref={ringRef}
         aria-hidden="true"
-        className="pointer-events-none fixed top-0 left-0 z-50 hidden h-8 w-8 rounded-full border-2 border-white opacity-0 mix-blend-difference transition-opacity duration-200 md:block"
+        className="pointer-events-none fixed top-0 left-0 z-50 hidden h-5 w-5 rounded-full border border-white/90 opacity-0 mix-blend-difference transition-opacity duration-150 md:block"
       />
       <div
         ref={dotRef}
         aria-hidden="true"
-        className="pointer-events-none fixed top-0 left-0 z-50 hidden h-1.5 w-1.5 rounded-full bg-white opacity-0 mix-blend-difference transition-opacity duration-200 md:block"
+        className="pointer-events-none fixed top-0 left-0 z-50 hidden h-1 w-1 rounded-full bg-white opacity-0 mix-blend-difference transition-opacity duration-150 md:block"
       />
     </>
   );
