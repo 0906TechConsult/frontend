@@ -1,0 +1,215 @@
+export interface CapabilityItem {
+  id: string;
+  index: string;
+  tag: string;
+  title: string;
+  summary: string;
+  deliverables: string[];
+}
+
+export interface ProcessTab {
+  id: string;
+  tabLabel: string;
+  label: string;
+  headline: string;
+  description: string;
+  points: { title: string; detail: string }[];
+  highlights: { label: string; value: string }[];
+}
+
+export interface FaqItem {
+  id: string;
+  question: string;
+  answer: string;
+}
+
+export const COMPANY_PROFILE = {
+  name: "0906 TECHNOLOGIES",
+  shortName: "0906 TECH",
+  bnNumber: "10046051",
+  registrationDate: "December 2, 2026",
+  businessType: "Sole Proprietor",
+  status: "ACTIVE",
+  principalActivity: "Digital & IT Solutions, Software & Business Consultancy",
+  address: "No 5, Owodunni Street, Onipanu, Lagos State, Nigeria",
+  cityRegion: "Lagos State, Nigeria",
+  email: "peter4tech@gmail.com",
+  phone: "+234 808 639 2101",
+  phoneHref: "tel:+2348086392101",
+  proprietor: "Peter Chima Ogba",
+  registrar: "Corporate Affairs Commission (CAC), Nigeria",
+} as const;
+
+export const NAV_ROUTES = [
+  { index: "01", label: "Overview", href: "/" },
+  { index: "02", label: "Services", href: "/capabilities" },
+  { index: "03", label: "How We Work", href: "/architecture" },
+  { index: "04", label: "About Us", href: "/company" },
+  { index: "05", label: "Contact", href: "/contact" },
+] as const;
+
+export const CAPABILITIES: CapabilityItem[] = [
+  {
+    id: "custom-software",
+    index: "01",
+    tag: "Digital Platforms",
+    title: "Websites, Portals & Custom Business Apps",
+    summary:
+      "We design and build fast, reliable websites, customer portals, and internal business tools tailored to how your company actually operates.",
+    deliverables: [
+      "Modern, mobile-ready company websites & web apps",
+      "Customer portals, dashboards & booking systems",
+      "Clean user experience built for trust and conversion",
+    ],
+  },
+  {
+    id: "technical-consultancy",
+    index: "02",
+    tag: "IT Advisory",
+    title: "Digital Strategy & IT Consultancy",
+    summary:
+      "Clear, practical guidance for business leaders making technology decisions—helping you choose the right tools, avoid costly mistakes, and scale smoothly.",
+    deliverables: [
+      "Technology roadmap & digital transformation planning",
+      "Independent review of existing systems & vendors",
+      "Practical IT advisory without confusing jargon",
+    ],
+  },
+  {
+    id: "cloud-systems",
+    index: "03",
+    tag: "Cloud & Operations",
+    title: "Reliable Cloud Hosting & System Uptime",
+    summary:
+      "We set up secure, dependable hosting and automated backups so your business platforms stay fast, protected, and online around the clock.",
+    deliverables: [
+      "Managed cloud setup & smooth domain/site launches",
+      "Automated backups, security & performance monitoring",
+      "Predictable, low-maintenance ongoing operations",
+    ],
+  },
+  {
+    id: "ai-automation",
+    index: "04",
+    tag: "Smart Automation",
+    title: "Workflow Automation & AI Integration",
+    summary:
+      "Save hours of repetitive manual work by connecting your tools, automating routine reports, and integrating practical AI assistants into your daily workflow.",
+    deliverables: [
+      "Automated customer inquiries, forms & notifications",
+      "Smart document handling & internal team assistants",
+      "Seamless integration between your existing business tools",
+    ],
+  },
+];
+
+export const PROCESS_TABS: ProcessTab[] = [
+  {
+    id: "approach",
+    tabLabel: "01. Our Approach",
+    label: "Business-First Delivery",
+    headline: "Technology built around your business goals, not hype.",
+    description:
+      "We start by understanding your customers, team workflow, and commercial targets—then build the simplest, most reliable digital solution that gets you there.",
+    points: [
+      {
+        title: "Plain-English Communication",
+        detail: "Clear weekly updates and decisions explained in business terms, never buried in technical jargon.",
+      },
+      {
+        title: "Built for Real Users",
+        detail: "Fast loading on mobile and desktop so your clients and staff can get things done effortlessly.",
+      },
+      {
+        title: "Scalable Foundation",
+        detail: "Systems designed to grow cleanly as your customer base, team, and transactions expand.",
+      },
+    ],
+    highlights: [
+      { label: "Primary Focus", value: "Business Outcomes" },
+      { label: "Delivery", value: "End-to-End" },
+      { label: "Communication", value: "Direct Leadership" },
+    ],
+  },
+  {
+    id: "partnership",
+    tabLabel: "02. Client Partnership",
+    label: "Dedicated IT Partner",
+    headline: "A dedicated digital & IT partner you can rely on.",
+    description:
+      "We work alongside growing companies and established organizations as an extension of your team—from initial concept through launch and ongoing support.",
+    points: [
+      {
+        title: "Direct Access, Zero Middlemen",
+        detail: "You work directly with the people building your platform, ensuring fast turnarounds.",
+      },
+      {
+        title: "Milestone Transparency",
+        detail: "Every phase has a clear deliverable, timeline, and review checkpoint before moving forward.",
+      },
+      {
+        title: "Long-Term Support",
+        detail: "We don't disappear after launch—we stay available to maintain, update, and expand your systems.",
+      },
+    ],
+    highlights: [
+      { label: "Engagement", value: "Project or Retainer" },
+      { label: "Visibility", value: "Weekly Checkpoints" },
+      { label: "Coverage", value: "Lagos & Remote" },
+    ],
+  },
+  {
+    id: "guarantees",
+    tabLabel: "03. Business Guarantees",
+    label: "Trust & Ownership",
+    headline: "Full ownership, registered accountability, and dependable quality.",
+    description:
+      "When you invest in your digital presence with 0906 Technologies, you get complete clarity on ownership, security, and corporate accountability.",
+    points: [
+      {
+        title: "100% Client Ownership",
+        detail: "Your brand, website, accounts, and all custom assets built for your business belong completely to you.",
+      },
+      {
+        title: "Security & Reliability",
+        detail: "Industry-standard protection for customer data, forms, and business operations from day one.",
+      },
+      {
+        title: "Registered Nigerian Entity",
+        detail: "Officially registered with the Corporate Affairs Commission (CAC BN 10046051) for formal business engagements.",
+      },
+    ],
+    highlights: [
+      { label: "Asset Ownership", value: "100% Yours" },
+      { label: "Corporate Status", value: "CAC Active" },
+      { label: "Response", value: "24h Business Review" },
+    ],
+  },
+];
+
+export const FAQ_ITEMS: FaqItem[] = [
+  {
+    id: "faq-services",
+    question: "How can 0906 Technologies help my business?",
+    answer:
+      "We help companies build and upgrade their digital presence and IT systems—from modern websites and customer portals to workflow automation, cloud hosting, and ongoing IT consultancy.",
+  },
+  {
+    id: "faq-clients",
+    question: "What types of organizations do you work with?",
+    answer:
+      "We work with growing businesses, startups, and established enterprises across industries. Whether you need a new digital platform or reliable IT guidance, we tailor our engagement to your stage.",
+  },
+  {
+    id: "faq-engagement",
+    question: "How do we get started on a project?",
+    answer:
+      "Send us a short message through our Contact page or email peter4tech@gmail.com. We will schedule a brief discovery conversation to understand your goals and share a clear plan, timeline, and quote.",
+  },
+  {
+    id: "faq-ownership",
+    question: "Do we own everything you build for our company?",
+    answer:
+      "Yes. Once agreed milestones are completed, 100% of the website, software, accounts, and business assets created for your project belong entirely to your company.",
+  },
+];
