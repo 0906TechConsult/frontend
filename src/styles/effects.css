@@ -284,6 +284,16 @@
   background-size: 28px 28px;
 }
 
+/* Matured dark crosshair architectural grid */
+.bg-crosshair-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    radial-gradient(rgba(255, 208, 0, 0.22) 1px, transparent 1px);
+  background-size: 72px 72px, 72px 72px, 72px 72px;
+  background-position: 0 0, 0 0, -1px -1px;
+}
+
 /* Sweeping light sheen on pill buttons */
 .btn-shine {
   position: relative;

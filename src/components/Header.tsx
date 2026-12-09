@@ -106,7 +106,7 @@ export function Header() {
                         ? "bg-ink/12 text-ink font-semibold"
                         : "text-ink/80 hover:bg-ink/6 hover:text-ink"
                       : isActive
-                        ? "bg-white/12 text-light font-semibold"
+                        ? "bg-signal text-ink font-semibold"
                         : "text-light-muted hover:bg-white/6 hover:text-light"
                   )}
                 >
