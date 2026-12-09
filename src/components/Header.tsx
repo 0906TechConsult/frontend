@@ -11,15 +11,20 @@ export function Header() {
   const isHome = pathname === "/";
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
 
   useEffect(() => {
+    let lastY = window.scrollY;
     const onScroll = () => {
-      setScrolled(window.scrollY > 48);
+      const y = window.scrollY;
+      setScrolled(y > 48);
+      setHidden(y > 180 && y > lastY + 3 && !mobileMenuOpen);
+      lastY = y;
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [mobileMenuOpen]);
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -38,6 +43,7 @@ export function Header() {
     <header
       className={cn(
         "sticky top-0 z-40 w-full transition-all duration-500 ease-out",
+        hidden && !mobileMenuOpen && "-translate-y-full",
         scrolled ? "px-3 pt-3 sm:px-6" : "px-0 pt-0",
         isLightHeader ? "bg-signal" : "bg-transparent"
       )}
