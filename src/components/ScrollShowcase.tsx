@@ -139,8 +139,8 @@ export function ScrollShowcase() {
                     className={cn(
                       "group flex flex-1 flex-col justify-center px-6 py-6 text-left transition-colors duration-200 sm:px-8",
                       selected
-                        ? "bg-white/[0.04]"
-                        : "hover:bg-white/[0.02]"
+                        ? "bg-white/4"
+                        : "hover:bg-white/2"
                     )}
                   >
                     <div className="flex w-full items-start justify-between gap-4">
