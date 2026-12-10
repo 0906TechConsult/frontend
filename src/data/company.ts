@@ -59,6 +59,7 @@ export const NAV_ROUTES = [
   { label: "Overview", href: "/" },
   { label: "Services", href: "/capabilities" },
   { label: "How We Work", href: "/architecture" },
+  { label: "Careers", href: "/careers" },
   { label: "About Us", href: "/company" },
   { label: "Contact", href: "/contact" },
 ] as const;
@@ -405,6 +406,53 @@ export const OPERATING_PRINCIPLES: OperatingPrinciple[] = [
     title: "Built for Long-Term Value",
     description:
       "We engineer dependable, maintainable digital systems with full client ownership—ensuring your business retains complete control over its assets and growth.",
+  },
+];
+
+export interface TrainingProgram {
+  id: string;
+  audience: string;
+  title: string;
+  summary: string;
+  outcomes: string[];
+}
+
+export const TRAINING_PROGRAMS: TrainingProgram[] = [
+  {
+    id: "workplace-productivity",
+    audience: "Operations & Admin Teams",
+    title: "Digital Workplace & Productivity",
+    summary:
+      "Practical training to help your staff work faster with modern cloud tools, shared documentation, and organized daily workflows.",
+    outcomes: [
+      "Confident everyday use of cloud & collaboration tools",
+      "Cleaner internal communication and file organization",
+      "Fewer bottlenecks across day-to-day business tasks",
+    ],
+  },
+  {
+    id: "web-digital-growth",
+    audience: "Marketing & Client Teams",
+    title: "Web Platforms & Digital Visibility",
+    summary:
+      "Hands-on guidance for teams managing company websites, client portals, email marketing, and online customer engagement.",
+    outcomes: [
+      "Manage website updates and content independently",
+      "Run structured email marketing & client follow-ups",
+      "Improve digital visibility and customer experience",
+    ],
+  },
+  {
+    id: "custom-workshops",
+    audience: "Tailored for Your Business",
+    title: "Custom Corporate IT Workshops",
+    summary:
+      "Bespoke on-site or remote training sessions built around your company's exact tools, goals, and team experience level.",
+    outcomes: [
+      "Curriculum tailored to your industry and team",
+      "Live Q&A and practical hands-on exercises",
+      "Post-workshop reference guides for your staff",
+    ],
   },
 ];
 
