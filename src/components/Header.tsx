@@ -51,8 +51,15 @@ export function Header() {
           {/* Brand Monogram */}
           <Link
             href="/"
+            scroll
             aria-label="0906 Technologies Home"
-            onClick={() => setMobileMenuOpen(false)}
+            onClick={(e) => {
+              setMobileMenuOpen(false);
+              if (pathname === "/") {
+                e.preventDefault();
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }
+            }}
             className="group inline-flex shrink-0 items-center gap-2.5"
           >
             <span
