@@ -37,16 +37,27 @@ export function ScrollShowcase() {
       <Reveal delayMs={100}>
         <div className="mt-10 overflow-hidden rounded-2xl border border-line bg-surface shadow-xl shadow-black/10 sm:mt-12">
           <div className="grid lg:grid-cols-12">
-            {/* Left: Editorial Studio Photograph + Responsive Caption */}
+            {/* Left: Crossfading Editorial Photographs + Responsive Caption */}
             <div className="flex flex-col lg:col-span-7">
               <div className="relative aspect-16/10 w-full overflow-hidden sm:aspect-auto sm:min-h-96 lg:h-full lg:min-h-120">
-                <Image
-                  src="/images/studio-team.jpg"
-                  alt="0906 Technologies team collaborating on business digital systems"
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 58vw"
-                  className="object-cover object-center transition-transform duration-700 ease-out hover:scale-[1.02]"
-                />
+                {SHOWCASE_PILLARS.map((pillar, idx) => {
+                  const isActive = idx === activeIndex;
+                  return (
+                    <Image
+                      key={pillar.id}
+                      src={pillar.image}
+                      alt={pillar.imageAlt}
+                      fill
+                      sizes="(max-width: 1024px) 100vw, 58vw"
+                      className={cn(
+                        "object-cover object-center transition-all duration-700 ease-out",
+                        isActive
+                          ? "scale-100 opacity-100"
+                          : "pointer-events-none scale-[1.03] opacity-0"
+                      )}
+                    />
+                  );
+                })}
                 <div
                   aria-hidden="true"
                   className="hidden sm:block absolute inset-0 bg-linear-to-t from-[#09090b]/90 via-[#09090b]/25 to-transparent"
@@ -73,7 +84,7 @@ export function ScrollShowcase() {
                 </div>
               </div>
 
-              {/* Mobile Caption Below Image (Never overlaps photo) */}
+              {/* Mobile Caption Below Image */}
               <div className="border-t border-line bg-surface-card p-5 sm:hidden">
                 <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-signal">
                   {activePillar.headline}

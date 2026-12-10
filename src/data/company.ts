@@ -206,6 +206,8 @@ export interface ShowcasePillar {
   headline: string;
   subtitle: string;
   detail: string;
+  image: string;
+  imageAlt: string;
 }
 
 export interface DeliveryStep {
@@ -233,6 +235,8 @@ export const SHOWCASE_PILLARS: ShowcasePillar[] = [
     subtitle: "Websites & client platforms built to earn trust",
     detail:
       "Fast, mobile-ready company websites, customer portals, and booking systems tailored to how your business operates.",
+    image: "/images/studio-team.jpg",
+    imageAlt: "0906 Technologies team collaborating on business web platforms",
   },
   {
     id: "advisory",
@@ -240,6 +244,8 @@ export const SHOWCASE_PILLARS: ShowcasePillar[] = [
     subtitle: "Practical digital strategy without guesswork",
     detail:
       "Clear, executive-level technology guidance so your business invests in tools that deliver measurable return.",
+    image: "/images/advisory-session.jpg",
+    imageAlt: "Technology advisory session reviewing a business digital roadmap",
   },
   {
     id: "cloud",
@@ -247,6 +253,8 @@ export const SHOWCASE_PILLARS: ShowcasePillar[] = [
     subtitle: "Secure hosting, backups & daily reliability",
     detail:
       "Protected company data, automated backups, and dependable uptime so your operations run smoothly every day.",
+    image: "/images/cloud-infrastructure.jpg",
+    imageAlt: "Modern cloud infrastructure and reliability monitoring workspace",
   },
   {
     id: "automation",
@@ -254,6 +262,61 @@ export const SHOWCASE_PILLARS: ShowcasePillar[] = [
     subtitle: "Connected workflows that save hours weekly",
     detail:
       "Streamlined inquiries, automated reporting, and connected business tools integrated cleanly into your operations.",
+    image: "/images/workflow-systems.jpg",
+    imageAlt: "Streamlined business workflow and analytics dashboard workspace",
+  },
+];
+
+export interface PartnerItem {
+  name: string;
+  category: string;
+  summary: string;
+}
+
+export const CLIENT_PARTNERS: PartnerItem[] = [
+  {
+    name: "Dexta Africa",
+    category: "Active Client Partner",
+    summary: "Digital systems, web presence, and ongoing IT execution.",
+  },
+  {
+    name: "Next.js & Vercel",
+    category: "Platform Ecosystem",
+    summary: "Modern web delivery and global edge performance.",
+  },
+  {
+    name: "AWS & Cloudflare",
+    category: "Cloud & Security",
+    summary: "Dependable hosting, DNS protection, and uptime reliability.",
+  },
+  {
+    name: "GitHub Enterprise",
+    category: "Delivery Infrastructure",
+    summary: "Automated quality checks and version-controlled delivery.",
+  },
+];
+
+export interface TrustHighlight {
+  quote: string;
+  attribution: string;
+  role: string;
+  tag: string;
+}
+
+export const TRUST_HIGHLIGHTS: TrustHighlight[] = [
+  {
+    quote:
+      "Partnering with 0906 Technologies gives growing teams direct access to dependable digital execution without unnecessary overhead.",
+    attribution: "Dexta Africa",
+    role: "Active Client Engagement",
+    tag: "Digital & IT Delivery",
+  },
+  {
+    quote:
+      "Every engagement is structured around clear weekly milestones, transparent communication, and full client ownership of every asset.",
+    attribution: "0906 Delivery Standard",
+    role: "Enterprise & SME Practice",
+    tag: "Accountability",
   },
 ];
 

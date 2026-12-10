@@ -3,6 +3,7 @@ import { FaqSection } from "@/components/FaqSection";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { HeroSection } from "@/components/HeroSection";
+import { PartnersTestimonialsSection } from "@/components/PartnersTestimonialsSection";
 import { ScrollEnhancer } from "@/components/ScrollEnhancer";
 import { ScrollShowcase } from "@/components/ScrollShowcase";
 import { ButtonLink } from "@/components/ui/Button";
@@ -16,6 +17,7 @@ export default function HomePage() {
       <main id="main-content" className="flex-1">
         <HeroSection />
         <ScrollShowcase />
+        <PartnersTestimonialsSection />
         <ArchitectureWorkspace />
         <FaqSection />
 
