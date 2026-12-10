@@ -5,6 +5,8 @@ interface ContactPayload {
   email?: string;
   organization?: string;
   scope?: string;
+  preferredChannel?: string;
+  timeline?: string;
   message?: string;
   website?: string;
 }
@@ -38,7 +40,7 @@ export async function POST(request: Request) {
 
     if (message.length < 15) {
       return NextResponse.json(
-        { ok: false, error: "Project summary must be at least 15 characters." },
+        { ok: false, error: "Please share a little more detail (at least 15 characters)." },
         { status: 400 }
       );
     }
