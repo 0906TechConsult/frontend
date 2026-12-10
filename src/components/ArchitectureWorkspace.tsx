@@ -3,7 +3,6 @@
 import { useRef, useState } from "react";
 import { Reveal } from "@/components/ui/Reveal";
 import { Section, SectionHeader } from "@/components/ui/Section";
-import { SpotlightCard } from "@/components/ui/SpotlightCard";
 import { PROCESS_TABS } from "@/data/company";
 import { cn } from "@/lib/cn";
 
@@ -12,33 +11,29 @@ const DELIVERY_STAGES = [
     name: "Discovery",
     tagline: "Align on commercial goals",
     summary:
-      "We listen closely to your business objectives, customer journey, and operational bottlenecks before proposing any solution.",
-    deliverable: "Clear project scope & priority roadmap",
-    visibility: "Initial leadership alignment session",
+      "We clarify your business objectives, customer needs, and priorities before proposing a solution.",
+    deliverable: "Clear scope & priority roadmap",
   },
   {
     name: "Blueprint",
     tagline: "Plan & design with clarity",
     summary:
-      "You review the visual direction, key features, and milestone schedule upfront so there are zero surprises once work begins.",
-    deliverable: "Interactive layout & milestone timeline",
-    visibility: "Sign-off before build starts",
+      "You review the layout, key features, and milestone schedule upfront with zero surprises.",
+    deliverable: "Design blueprint & timeline",
   },
   {
     name: "Delivery",
     tagline: "Build in transparent sprints",
     summary:
-      "We ship weekly progress updates with live staging previews your leadership team can click through and test at any time.",
-    deliverable: "Live preview links & weekly progress notes",
-    visibility: "Weekly checkpoint reviews",
+      "Weekly progress updates with live staging previews your leadership team can test anytime.",
+    deliverable: "Live previews & weekly updates",
   },
   {
     name: "Launch & Care",
     tagline: "Go live with confidence",
     summary:
-      "We handle a smooth launch, transfer full ownership of every digital asset to your company, and remain available for ongoing support.",
-    deliverable: "Production launch, training & full ownership",
-    visibility: "Post-launch care & priority support",
+      "Smooth go-live, full ownership handover, and dependable ongoing support as you grow.",
+    deliverable: "Launch, handover & ongoing care",
   },
 ] as const;
 
@@ -70,14 +65,13 @@ export function ArchitectureWorkspace() {
         <SectionHeader
           eyebrow="How We Work"
           title="Simple, transparent delivery from idea to launch."
-          description="Our delivery process keeps your leadership team informed, aligned, and in control at every milestone."
+          description="Keeping your leadership team informed and in control at every milestone."
         />
       </Reveal>
 
-      {/* 1. Connected Interactive 4-Stage Delivery Stepper */}
+      {/* 1. Compact 4-Stage Interactive Delivery Stepper */}
       <Reveal delayMs={80}>
-        <div className="mt-10 overflow-hidden rounded-2xl border border-line bg-canvas shadow-sm">
-          {/* Animated Progress Track */}
+        <div className="mt-8 overflow-hidden rounded-2xl border border-line bg-canvas shadow-sm">
           <div className="h-1 w-full bg-surface-card">
             <div
               className="h-full bg-linear-to-r from-signal to-emerald transition-all duration-500 ease-out"
@@ -87,7 +81,6 @@ export function ArchitectureWorkspace() {
             />
           </div>
 
-          {/* Stage Selector Row */}
           <div
             role="tablist"
             aria-label="Delivery stages"
@@ -103,7 +96,7 @@ export function ArchitectureWorkspace() {
                   aria-selected={isSelected}
                   onClick={() => setActiveStage(idx)}
                   className={cn(
-                    "group relative p-5 text-left transition-colors duration-200 sm:p-6",
+                    "p-4 text-left transition-colors duration-200 sm:p-5",
                     isSelected
                       ? "bg-surface"
                       : "hover:bg-hover-surface/60"
@@ -112,7 +105,7 @@ export function ArchitectureWorkspace() {
                   <div className="flex items-center justify-between">
                     <span
                       className={cn(
-                        "text-base font-semibold tracking-tight transition-colors",
+                        "text-sm font-semibold tracking-tight transition-colors sm:text-base",
                         isSelected ? "text-signal" : "text-light"
                       )}
                     >
@@ -130,7 +123,7 @@ export function ArchitectureWorkspace() {
                       )}
                     />
                   </div>
-                  <p className="mt-1.5 text-xs text-light-muted">
+                  <p className="mt-1 text-xs text-light-muted">
                     {stage.tagline}
                   </p>
                 </button>
@@ -138,64 +131,38 @@ export function ArchitectureWorkspace() {
             })}
           </div>
 
-          {/* Connected Stage Detail Readout */}
           <div
             key={currentStage.name}
             role="tabpanel"
-            className="panel-fade-in grid gap-6 p-6 sm:p-8 lg:grid-cols-12 lg:items-center"
+            className="panel-fade-in flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center sm:px-6"
           >
-            <div className="lg:col-span-7">
-              <p className="font-mono text-[11px] uppercase tracking-widest text-signal">
-                Stage Focus • {currentStage.name}
-              </p>
-              <p className="mt-2 text-base leading-relaxed font-medium text-light sm:text-lg">
-                {currentStage.summary}
-              </p>
-            </div>
-
-            <dl className="grid gap-4 border-t border-line pt-5 sm:grid-cols-2 lg:col-span-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
-              <div>
-                <dt className="font-mono text-[10px] uppercase tracking-wider text-light-muted">
-                  What You Receive
-                </dt>
-                <dd className="mt-1 text-sm font-semibold text-emerald">
-                  {currentStage.deliverable}
-                </dd>
-              </div>
-              <div>
-                <dt className="font-mono text-[10px] uppercase tracking-wider text-light-muted">
-                  Leadership Visibility
-                </dt>
-                <dd className="mt-1 text-sm font-semibold text-light">
-                  {currentStage.visibility}
-                </dd>
-              </div>
-            </dl>
+            <p className="max-w-2xl text-sm leading-relaxed text-light">
+              {currentStage.summary}
+            </p>
+            <span className="shrink-0 rounded-full border border-emerald/30 bg-emerald/10 px-3.5 py-1.5 font-mono text-xs font-medium text-emerald">
+              ✓ {currentStage.deliverable}
+            </span>
           </div>
         </div>
       </Reveal>
 
-      {/* 2. Modern Segmented Pill Explorer (Approach / Partnership / Guarantees) */}
-      <Reveal delayMs={140}>
-        <div className="mt-12">
-          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-            <div className="max-w-xl">
-              <p className="font-mono text-xs uppercase tracking-widest text-emerald">
+      {/* 2. Compact Commitment Pill Switcher */}
+      <Reveal delayMs={120}>
+        <div className="mt-8 rounded-2xl border border-line bg-canvas p-5 sm:p-6">
+          <div className="flex flex-col justify-between gap-4 border-b border-line pb-5 lg:flex-row lg:items-center">
+            <div>
+              <p className="font-mono text-[11px] uppercase tracking-widest text-emerald">
                 {currentTab.label}
               </p>
-              <h3 className="mt-2 text-2xl font-semibold tracking-tight text-light sm:text-3xl">
+              <h3 className="mt-1 text-lg font-semibold tracking-tight text-light sm:text-xl">
                 {currentTab.headline}
               </h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-light-muted sm:text-base">
-                {currentTab.description}
-              </p>
             </div>
 
-            {/* Segmented Pill Switcher */}
             <div
               role="tablist"
               aria-label="How 0906 Technologies delivers"
-              className="inline-flex w-full flex-wrap gap-1 rounded-full border border-line bg-canvas p-1.5 sm:w-auto"
+              className="inline-flex w-full flex-wrap gap-1 rounded-full border border-line bg-surface p-1 sm:w-auto"
             >
               {PROCESS_TABS.map((tab, idx) => {
                 const selected = idx === activeTabIdx;
@@ -214,9 +181,9 @@ export function ArchitectureWorkspace() {
                     onClick={() => setActiveTabIdx(idx)}
                     onKeyDown={(e) => handleKeyDown(e, idx)}
                     className={cn(
-                      "min-h-10 flex-1 whitespace-nowrap rounded-full px-4 py-2 text-xs font-semibold transition-all duration-200 sm:flex-initial",
+                      "min-h-9 flex-1 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 sm:flex-initial",
                       selected
-                        ? "bg-signal text-white shadow-xs"
+                        ? "bg-signal text-white"
                         : "text-light-muted hover:text-light"
                     )}
                   >
@@ -227,48 +194,32 @@ export function ArchitectureWorkspace() {
             </div>
           </div>
 
-          {/* 3-Column Bento Points + Highlights */}
           <div
             key={currentTab.id}
             id={`panel-${currentTab.id}`}
             role="tabpanel"
             aria-labelledby={`tab-${currentTab.id}`}
-            className="panel-fade-in mt-8"
+            className="panel-fade-in mt-5 grid gap-4 md:grid-cols-3"
           >
-            <div className="grid gap-5 md:grid-cols-3">
-              {currentTab.points.map((point) => (
-                <SpotlightCard key={point.title} className="p-6">
-                  <div className="flex items-center gap-2.5">
-                    <span
-                      aria-hidden="true"
-                      className="h-2 w-2 rounded-full bg-signal"
-                    />
-                    <h4 className="text-base font-semibold text-light">
-                      {point.title}
-                    </h4>
-                  </div>
-                  <p className="mt-3 text-sm leading-relaxed text-light-muted">
-                    {point.detail}
-                  </p>
-                </SpotlightCard>
-              ))}
-            </div>
-
-            <dl className="mt-5 grid divide-y divide-line overflow-hidden rounded-xl border border-line bg-canvas sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-              {currentTab.highlights.map((item) => (
-                <div
-                  key={item.label}
-                  className="flex items-center justify-between px-5 py-3.5"
-                >
-                  <dt className="font-mono text-xs text-light-muted">
-                    {item.label}
-                  </dt>
-                  <dd className="font-mono text-xs font-semibold text-light">
-                    {item.value}
-                  </dd>
+            {currentTab.points.map((point) => (
+              <div
+                key={point.title}
+                className="rounded-xl border border-line bg-surface p-4"
+              >
+                <div className="flex items-center gap-2">
+                  <span
+                    aria-hidden="true"
+                    className="h-1.5 w-1.5 rounded-full bg-signal"
+                  />
+                  <h4 className="text-sm font-semibold text-light">
+                    {point.title}
+                  </h4>
                 </div>
-              ))}
-            </dl>
+                <p className="mt-1.5 text-xs leading-relaxed text-light-muted">
+                  {point.detail}
+                </p>
+              </div>
+            ))}
           </div>
         </div>
       </Reveal>

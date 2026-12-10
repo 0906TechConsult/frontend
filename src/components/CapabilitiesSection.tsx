@@ -91,7 +91,7 @@ export function CapabilitiesSection() {
             className="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm lg:col-span-7"
           >
             {/* Crossfading Visual Banner */}
-            <div className="relative aspect-16/9 w-full overflow-hidden bg-surface-card sm:aspect-21/10">
+            <div className="relative aspect-video w-full overflow-hidden bg-surface-card sm:aspect-21/10">
               {CAPABILITIES.map((cap, idx) => {
                 const isActive = idx === activeIndex;
                 return (
@@ -105,7 +105,7 @@ export function CapabilitiesSection() {
                       "object-cover object-center transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]",
                       isActive
                         ? "scale-100 opacity-100 blur-none"
-                        : "pointer-events-none scale-105 opacity-0 blur-[4px]"
+                        : "pointer-events-none scale-105 opacity-0 blur-xs"
                     )}
                   />
                 );
