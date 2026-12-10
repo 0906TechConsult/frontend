@@ -8,9 +8,9 @@ import { ButtonLink } from "@/components/ui/Button";
 import { PageHero } from "@/components/ui/PageHero";
 
 export const metadata: Metadata = {
-  title: "Our Approach | 0906 TECHNOLOGIES",
+  title: "How We Work | 0906 TECHNOLOGIES",
   description:
-    "See how 0906 Technologies helps businesses understand their needs and move from ideas to useful technology solutions.",
+    "See how 0906 Technologies helps businesses understand their needs and move from ideas to reliable digital solutions.",
 };
 
 export default function ArchitecturePage() {
@@ -19,19 +19,13 @@ export default function ArchitecturePage() {
       <Header />
       <main id="main-content" className="flex-1">
         <PageHero
-          index="03"
-          routeLabel="Our approach"
+          routeLabel="How We Work"
           badgeText="CLEAR, COLLABORATIVE, BUILT AROUND YOU"
           title="The right solution starts with understanding your business."
           description="We work alongside you to identify the opportunity, choose a sensible path, and deliver a useful solution your team can grow with."
           actions={
-            <ButtonLink
-              href="/contact"
-              variant="primary"
-              size="lg"
-              leftIcon={<span aria-hidden="true">&gt;</span>}
-            >
-              Talk through your goals
+            <ButtonLink href="/contact" variant="primary" size="lg">
+              Talk through your goals &rarr;
             </ButtonLink>
           }
         />

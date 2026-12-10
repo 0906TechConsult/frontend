@@ -1,6 +1,5 @@
 export interface CapabilityItem {
   id: string;
-  index: string;
   tag: string;
   title: string;
   summary: string;
@@ -41,17 +40,16 @@ export const COMPANY_PROFILE = {
 } as const;
 
 export const NAV_ROUTES = [
-  { index: "01", label: "Overview", href: "/" },
-  { index: "02", label: "Services", href: "/capabilities" },
-  { index: "03", label: "How We Work", href: "/architecture" },
-  { index: "04", label: "About Us", href: "/company" },
-  { index: "05", label: "Contact", href: "/contact" },
+  { label: "Overview", href: "/" },
+  { label: "Services", href: "/capabilities" },
+  { label: "How We Work", href: "/architecture" },
+  { label: "About Us", href: "/company" },
+  { label: "Contact", href: "/contact" },
 ] as const;
 
 export const CAPABILITIES: CapabilityItem[] = [
   {
     id: "custom-software",
-    index: "01",
     tag: "Digital Platforms",
     title: "Websites, Portals & Custom Business Apps",
     summary:
@@ -64,7 +62,6 @@ export const CAPABILITIES: CapabilityItem[] = [
   },
   {
     id: "technical-consultancy",
-    index: "02",
     tag: "IT Advisory",
     title: "Digital Strategy & IT Consultancy",
     summary:
@@ -77,7 +74,6 @@ export const CAPABILITIES: CapabilityItem[] = [
   },
   {
     id: "cloud-systems",
-    index: "03",
     tag: "Cloud & Operations",
     title: "Reliable Cloud Hosting & System Uptime",
     summary:
@@ -89,15 +85,14 @@ export const CAPABILITIES: CapabilityItem[] = [
     ],
   },
   {
-    id: "ai-automation",
-    index: "04",
-    tag: "Smart Automation",
-    title: "Workflow Automation & AI Integration",
+    id: "automation",
+    tag: "Workflow Systems",
+    title: "Business Process & Workflow Automation",
     summary:
-      "Save hours of repetitive manual work by connecting your tools, automating routine reports, and integrating practical AI assistants into your daily workflow.",
+      "Save hours of repetitive manual work by connecting your existing tools, automating routine reports, and streamlining customer follow-ups.",
     deliverables: [
       "Automated customer inquiries, forms & notifications",
-      "Smart document handling & internal team assistants",
+      "Streamlined document handling & internal workflows",
       "Seamless integration between your existing business tools",
     ],
   },
@@ -106,7 +101,7 @@ export const CAPABILITIES: CapabilityItem[] = [
 export const PROCESS_TABS: ProcessTab[] = [
   {
     id: "approach",
-    tabLabel: "01. Our Approach",
+    tabLabel: "Our Approach",
     label: "Business-First Delivery",
     headline: "Technology built around your business goals, not hype.",
     description:
@@ -114,15 +109,18 @@ export const PROCESS_TABS: ProcessTab[] = [
     points: [
       {
         title: "Plain-English Communication",
-        detail: "Clear weekly updates and decisions explained in business terms, never buried in technical jargon.",
+        detail:
+          "Clear weekly updates and decisions explained in business terms, never buried in technical jargon.",
       },
       {
         title: "Built for Real Users",
-        detail: "Fast loading on mobile and desktop so your clients and staff can get things done effortlessly.",
+        detail:
+          "Fast loading on mobile and desktop so your clients and staff can get things done effortlessly.",
       },
       {
         title: "Scalable Foundation",
-        detail: "Systems designed to grow cleanly as your customer base, team, and transactions expand.",
+        detail:
+          "Systems designed to grow cleanly as your customer base, team, and transactions expand.",
       },
     ],
     highlights: [
@@ -133,7 +131,7 @@ export const PROCESS_TABS: ProcessTab[] = [
   },
   {
     id: "partnership",
-    tabLabel: "02. Client Partnership",
+    tabLabel: "Client Partnership",
     label: "Dedicated IT Partner",
     headline: "A dedicated digital & IT partner you can rely on.",
     description:
@@ -141,15 +139,18 @@ export const PROCESS_TABS: ProcessTab[] = [
     points: [
       {
         title: "Direct Access, Zero Middlemen",
-        detail: "You work directly with the people building your platform, ensuring fast turnarounds.",
+        detail:
+          "You work directly with the people building your platform, ensuring fast turnarounds.",
       },
       {
         title: "Milestone Transparency",
-        detail: "Every phase has a clear deliverable, timeline, and review checkpoint before moving forward.",
+        detail:
+          "Every phase has a clear deliverable, timeline, and review checkpoint before moving forward.",
       },
       {
         title: "Long-Term Support",
-        detail: "We don't disappear after launch—we stay available to maintain, update, and expand your systems.",
+        detail:
+          "We stay available after launch to maintain, update, and expand your systems as your business evolves.",
       },
     ],
     highlights: [
@@ -160,29 +161,32 @@ export const PROCESS_TABS: ProcessTab[] = [
   },
   {
     id: "guarantees",
-    tabLabel: "03. Business Guarantees",
+    tabLabel: "Business Guarantees",
     label: "Trust & Ownership",
     headline: "Full ownership, registered accountability, and dependable quality.",
     description:
       "When you invest in your digital presence with 0906 Technologies, you get complete clarity on ownership, security, and corporate accountability.",
     points: [
       {
-        title: "100% Client Ownership",
-        detail: "Your brand, website, accounts, and all custom assets built for your business belong completely to you.",
+        title: "Full Client Ownership",
+        detail:
+          "Your brand, website, accounts, and all custom assets built for your business belong completely to you.",
       },
       {
         title: "Security & Reliability",
-        detail: "Industry-standard protection for customer data, forms, and business operations from day one.",
+        detail:
+          "Industry-standard protection for customer data, forms, and business operations from day one.",
       },
       {
         title: "Registered Nigerian Entity",
-        detail: "Officially registered with the Corporate Affairs Commission (CAC BN 10046051) for formal business engagements.",
+        detail:
+          "Officially registered with the Corporate Affairs Commission (CAC BN 10046051) for formal business engagements.",
       },
     ],
     highlights: [
-      { label: "Asset Ownership", value: "100% Yours" },
+      { label: "Asset Ownership", value: "Completely Yours" },
       { label: "Corporate Status", value: "CAC Active" },
-      { label: "Response", value: "24h Business Review" },
+      { label: "Response", value: "Prompt Business Review" },
     ],
   },
 ];
@@ -210,6 +214,6 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: "faq-ownership",
     question: "Do we own everything you build for our company?",
     answer:
-      "Yes. Once agreed milestones are completed, 100% of the website, software, accounts, and business assets created for your project belong entirely to your company.",
+      "Yes. Once agreed milestones are completed, all website, software, accounts, and business assets created for your project belong entirely to your company.",
   },
 ];

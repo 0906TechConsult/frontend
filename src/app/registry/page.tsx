@@ -18,19 +18,13 @@ export default function RegistryPage() {
       <Header />
       <main id="main-content" className="flex-1">
         <PageHero
-          index="04"
           routeLabel="Registry"
           badgeText={`CAC BN ${COMPANY_PROFILE.bnNumber} • ${COMPANY_PROFILE.status}`}
           title="Verified Corporate Credentials."
           description="Transparent corporate standing registered with the Corporate Affairs Commission (CAC) of the Federal Republic of Nigeria."
           actions={
-            <ButtonLink
-              href="/contact"
-              variant="primary"
-              size="lg"
-              leftIcon={<span aria-hidden="true">&gt;</span>}
-            >
-              Contact Principal Office
+            <ButtonLink href="/contact" variant="primary" size="lg">
+              Contact Principal Office &rarr;
             </ButtonLink>
           }
         />

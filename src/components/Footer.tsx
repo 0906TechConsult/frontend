@@ -5,11 +5,11 @@ import { COMPANY_PROFILE, NAV_ROUTES } from "@/data/company";
 
 export function Footer() {
   return (
-    <footer className="border-t border-white/10 bg-canvas py-14 text-light">
+    <footer className="border-t border-line bg-canvas py-14 text-light transition-colors duration-300">
       <Container>
-        <div className="grid gap-10 border-b border-white/10 pb-10 md:grid-cols-12">
+        <div className="grid gap-10 border-b border-line pb-10 md:grid-cols-12">
           <div className="md:col-span-5">
-            <p className="font-mono text-xs uppercase tracking-widest text-signal">
+            <p className="font-mono text-xs uppercase tracking-widest text-light">
               0906 TECHNOLOGIES
             </p>
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-light-muted">
@@ -31,7 +31,7 @@ export function Footer() {
                 <li key={route.href}>
                   <Link
                     href={route.href}
-                    className="text-sm text-light/80 transition-colors hover:text-signal"
+                    className="text-sm text-light/85 transition-colors hover:text-light"
                   >
                     {route.label}
                   </Link>
@@ -48,7 +48,7 @@ export function Footer() {
               <li>
                 <a
                   href={`mailto:${COMPANY_PROFILE.email}`}
-                  className="font-mono text-xs text-signal hover:underline"
+                  className="font-mono text-xs font-medium text-light underline underline-offset-4 hover:text-signal"
                 >
                   {COMPANY_PROFILE.email}
                 </a>
@@ -56,7 +56,7 @@ export function Footer() {
               <li>
                 <a
                   href={COMPANY_PROFILE.phoneHref}
-                  className="font-mono text-xs text-light/80 hover:text-signal"
+                  className="font-mono text-xs text-light-muted hover:text-light"
                 >
                   {COMPANY_PROFILE.phone}
                 </a>

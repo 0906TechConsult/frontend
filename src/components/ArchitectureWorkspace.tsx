@@ -9,22 +9,18 @@ import { cn } from "@/lib/cn";
 
 const DELIVERY_STEPS = [
   {
-    step: "01",
     name: "Discovery",
     detail: "We listen to your goals, customer needs, and business priorities.",
   },
   {
-    step: "02",
     name: "Blueprint",
     detail: "You receive a clear plan, timeline, and design before we build.",
   },
   {
-    step: "03",
     name: "Delivery",
     detail: "Weekly progress updates with real previews you can test anytime.",
   },
   {
-    step: "04",
     name: "Launch & Care",
     detail: "Smooth go-live, full ownership handover, and ongoing support.",
   },
@@ -51,49 +47,50 @@ export function ArchitectureWorkspace() {
   };
 
   return (
-    <Section id="how-we-work" surface="dark" className="beam-divider">
+    <Section id="how-we-work" surface="dark-elevated">
       <Reveal>
         <SectionHeader
-          theme="dark"
-          eyebrow="03 // How We Work"
+          eyebrow="How We Work"
           title="Simple, transparent delivery from idea to launch."
-          description="No confusing jargon or surprises. Our four-step process keeps your leadership team informed at every milestone."
+          description="No confusing jargon or surprises. Our delivery process keeps your leadership team informed at every milestone."
         />
       </Reveal>
 
-      {/* Interactive 4-Phase Business Delivery Pipeline */}
+      {/* Interactive Delivery Pipeline (No Numbers) */}
       <Reveal delayMs={80}>
         <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {DELIVERY_STEPS.map((item, idx) => {
             const isCurrent = idx === activeStep;
             return (
               <button
-                key={item.step}
+                key={item.name}
                 type="button"
                 onClick={() => setActiveStep(idx)}
                 className={cn(
                   "rounded-xl border p-5 text-left transition-all duration-200",
                   isCurrent
-                    ? "border-signal/60 bg-surface-card shadow-lg shadow-signal/5"
-                    : "border-white/10 bg-surface/60 hover:border-white/25 hover:bg-surface"
+                    ? "border-signal bg-canvas shadow-lg shadow-black/10"
+                    : "border-line bg-canvas/60 hover:border-line-strong hover:bg-canvas"
                 )}
               >
                 <div className="flex items-center justify-between font-mono text-xs">
-                  <span className={isCurrent ? "text-signal" : "text-light-muted"}>
-                    STEP {item.step}
+                  <span
+                    className={cn(
+                      "font-semibold",
+                      isCurrent ? "text-light" : "text-light-muted"
+                    )}
+                  >
+                    {item.name}
                   </span>
                   <span
                     aria-hidden="true"
                     className={cn(
-                      "h-2 w-2 rounded-full",
-                      isCurrent ? "bg-signal" : "bg-white/15"
+                      "h-2.5 w-2.5 rounded-full",
+                      isCurrent ? "bg-signal" : "bg-line"
                     )}
                   />
                 </div>
-                <p className="mt-2.5 text-base font-semibold text-light">
-                  {item.name}
-                </p>
-                <p className="mt-1.5 text-xs leading-relaxed text-light-muted">
+                <p className="mt-3 text-xs leading-relaxed text-light-muted">
                   {item.detail}
                 </p>
               </button>
@@ -108,7 +105,7 @@ export function ArchitectureWorkspace() {
           <div
             role="tablist"
             aria-label="How 0906 Technologies delivers"
-            className="flex flex-wrap items-center border-b border-white/10 bg-surface"
+            className="flex flex-wrap items-center border-b border-line bg-surface-card"
           >
             {PROCESS_TABS.map((tab, idx) => {
               const selected = idx === activeIndex;
@@ -127,10 +124,10 @@ export function ArchitectureWorkspace() {
                   onClick={() => setActiveIndex(idx)}
                   onKeyDown={(e) => handleKeyDown(e, idx)}
                   className={cn(
-                    "min-h-12 border-r border-white/10 px-6 py-3 font-mono text-xs transition-colors",
+                    "min-h-12 border-r border-line px-6 py-3 font-mono text-xs transition-colors",
                     selected
-                      ? "border-b-2 border-b-signal bg-[#050605] font-semibold text-signal"
-                      : "text-light-muted hover:bg-white/5 hover:text-light"
+                      ? "border-b-2 border-b-signal bg-surface font-semibold text-light"
+                      : "text-light-muted hover:bg-hover-surface hover:text-light"
                   )}
                 >
                   {tab.tabLabel}
@@ -158,7 +155,7 @@ export function ArchitectureWorkspace() {
                 </p>
               </div>
 
-              <dl className="mt-8 space-y-3 border-t border-white/10 pt-6">
+              <dl className="mt-8 space-y-3 border-t border-line pt-6">
                 {activeTab.highlights.map((item) => (
                   <div
                     key={item.label}
@@ -176,20 +173,21 @@ export function ArchitectureWorkspace() {
             </div>
 
             <div className="grid gap-4 lg:col-span-7">
-              {activeTab.points.map((point, idx) => (
+              {activeTab.points.map((point) => (
                 <div
                   key={point.title}
-                  className="rounded-xl border border-white/10 bg-surface p-5"
+                  className="rounded-xl border border-line bg-canvas p-5"
                 >
                   <div className="flex items-center gap-3">
-                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-signal/15 font-mono text-xs font-semibold text-signal">
-                      0{idx + 1}
-                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="h-2 w-2 shrink-0 rounded-full bg-signal"
+                    />
                     <h4 className="text-sm font-semibold text-light">
                       {point.title}
                     </h4>
                   </div>
-                  <p className="mt-2 pl-9 text-xs leading-relaxed text-light-muted sm:text-sm">
+                  <p className="mt-2 pl-5 text-xs leading-relaxed text-light-muted sm:text-sm">
                     {point.detail}
                   </p>
                 </div>

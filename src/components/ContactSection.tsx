@@ -10,10 +10,10 @@ type FieldName = "name" | "email" | "scope" | "message";
 type FieldErrors = Partial<Record<FieldName, string>>;
 
 const SCOPE_OPTIONS = [
-  "I have an idea for a digital product",
-  "I need help choosing the right technology",
-  "I want to connect or improve our business tools",
-  "I want to simplify repetitive work",
+  "Company Website or Customer Portal",
+  "Digital Strategy & IT Consultancy",
+  "Cloud Hosting & System Reliability",
+  "Business Process Automation",
 ] as const;
 
 export function ContactSection() {
@@ -150,28 +150,29 @@ export function ContactSection() {
   };
 
   return (
-    <Section id="contact" surface="light" bordered={false}>
+    <Section id="contact" surface="dark" bordered={false}>
       <div className="grid gap-12 lg:grid-cols-12">
         <Reveal className="lg:col-span-5">
-          <p className="font-mono text-xs uppercase tracking-widest text-ink/70">
-            A good first step
+          <p className="font-mono text-xs uppercase tracking-widest text-light-muted">
+            Initiate Engagement
           </p>
-          <h2 className="mt-3 text-3xl font-semibold tracking-[-0.025em] text-ink sm:text-4xl">
-            Let’s talk about what your business needs.
+          <h2 className="mt-3 text-3xl font-semibold tracking-[-0.025em] text-light sm:text-4xl">
+            Start a project with 0906 Technologies.
           </h2>
-          <p className="mt-4 text-base leading-relaxed text-ink-muted">
-            Tell us what you want to improve or create. We’ll respond personally and help you work out a useful next step.
+          <p className="mt-4 text-base leading-relaxed text-light-muted">
+            Share your business goals, timeline, or IT consultancy needs. You
+            will speak directly with our leadership team—never a sales script.
           </p>
 
-          <dl className="mt-10 space-y-6 border-t border-ink/12 pt-8">
+          <dl className="mt-10 space-y-6 border-t border-line pt-8">
             <div>
-              <dt className="font-mono text-xs uppercase tracking-wider text-ink-muted">
-                Email us
+              <dt className="font-mono text-xs uppercase tracking-wider text-light-muted">
+                Direct Email
               </dt>
               <dd className="mt-1.5">
                 <a
                   href={`mailto:${COMPANY_PROFILE.email}`}
-                  className="font-mono text-sm font-semibold text-ink underline underline-offset-4 hover:text-ink/70"
+                  className="font-mono text-sm font-semibold text-light underline underline-offset-4 hover:text-signal"
                 >
                   {COMPANY_PROFILE.email}
                 </a>
@@ -179,13 +180,13 @@ export function ContactSection() {
             </div>
 
             <div>
-              <dt className="font-mono text-xs uppercase tracking-wider text-ink-muted">
+              <dt className="font-mono text-xs uppercase tracking-wider text-light-muted">
                 Call us
               </dt>
               <dd className="mt-1.5">
                 <a
                   href={COMPANY_PROFILE.phoneHref}
-                  className="font-mono text-sm font-medium text-ink underline-offset-4 hover:underline"
+                  className="font-mono text-sm font-medium text-light underline-offset-4 hover:underline"
                 >
                   {COMPANY_PROFILE.phone}
                 </a>
@@ -193,10 +194,10 @@ export function ContactSection() {
             </div>
 
             <div>
-              <dt className="font-mono text-xs uppercase tracking-wider text-ink-muted">
+              <dt className="font-mono text-xs uppercase tracking-wider text-light-muted">
                 Find us
               </dt>
-              <dd className="mt-1.5 text-sm leading-relaxed text-ink/85">
+              <dd className="mt-1.5 text-sm leading-relaxed text-light/85">
                 {COMPANY_PROFILE.address}
               </dd>
             </div>
@@ -208,13 +209,13 @@ export function ContactSection() {
             onSubmit={handleSubmit}
             noValidate
             aria-labelledby="contact-form-heading"
-            className="rounded-xl border border-ink/12 bg-white p-6 shadow-sm sm:p-8"
+            className="rounded-xl border border-line bg-surface p-6 shadow-sm sm:p-8"
           >
             <h3
               id="contact-form-heading"
-              className="font-mono text-sm font-semibold text-ink"
+              className="text-lg font-semibold text-light"
             >
-              A little about your idea
+              Tell us about your project
             </h3>
 
             <div className="visually-hidden" aria-hidden="true">
@@ -234,9 +235,9 @@ export function ContactSection() {
               <div>
                 <label
                   htmlFor="contact-name"
-                  className="block text-sm font-medium text-ink"
+                  className="block text-sm font-medium text-light"
                 >
-                  Full name <span aria-hidden="true" className="text-rose-600">*</span>
+                  Full name <span aria-hidden="true" className="text-rose-500">*</span>
                 </label>
                 <input
                   ref={nameRef}
@@ -254,11 +255,11 @@ export function ContactSection() {
                   onBlur={(e) => handleBlur("name", e.target.value)}
                   aria-invalid={errors.name ? "true" : undefined}
                   aria-describedby={errors.name ? "contact-name-error" : undefined}
-                  className="form-control mt-2 block min-h-12 w-full rounded-md border border-ink/20 bg-editorial/60 px-3.5 py-2.5 text-base text-ink placeholder:text-ink-muted/60"
+                  className="form-control mt-2 block min-h-12 w-full rounded-md border border-line-strong bg-canvas px-3.5 py-2.5 text-base text-light placeholder:text-light-muted/60"
                   placeholder="Your full name"
                 />
                 {errors.name && (
-                  <p id="contact-name-error" className="mt-1.5 text-xs text-rose-600">
+                  <p id="contact-name-error" className="mt-1.5 text-xs text-rose-500">
                     {errors.name}
                   </p>
                 )}
@@ -267,9 +268,9 @@ export function ContactSection() {
               <div>
                 <label
                   htmlFor="contact-email"
-                  className="block text-sm font-medium text-ink"
+                  className="block text-sm font-medium text-light"
                 >
-                  Email address <span aria-hidden="true" className="text-rose-600">*</span>
+                  Email address <span aria-hidden="true" className="text-rose-500">*</span>
                 </label>
                 <input
                   ref={emailRef}
@@ -290,11 +291,11 @@ export function ContactSection() {
                   onBlur={(e) => handleBlur("email", e.target.value)}
                   aria-invalid={errors.email ? "true" : undefined}
                   aria-describedby={errors.email ? "contact-email-error" : undefined}
-                  className="form-control mt-2 block min-h-12 w-full rounded-md border border-ink/20 bg-editorial/60 px-3.5 py-2.5 text-base text-ink placeholder:text-ink-muted/60"
+                  className="form-control mt-2 block min-h-12 w-full rounded-md border border-line-strong bg-canvas px-3.5 py-2.5 text-base text-light placeholder:text-light-muted/60"
                   placeholder="you@company.com"
                 />
                 {errors.email && (
-                  <p id="contact-email-error" className="mt-1.5 text-xs text-rose-600">
+                  <p id="contact-email-error" className="mt-1.5 text-xs text-rose-500">
                     {errors.email}
                   </p>
                 )}
@@ -303,7 +304,7 @@ export function ContactSection() {
               <div>
                 <label
                   htmlFor="contact-org"
-                  className="block text-sm font-medium text-ink"
+                  className="block text-sm font-medium text-light"
                 >
                   Company or organization (optional)
                 </label>
@@ -315,20 +316,20 @@ export function ContactSection() {
                   enterKeyHint="next"
                   value={organization}
                   onChange={(e) => setOrganization(e.target.value)}
-                  className="mt-2 block min-h-12 w-full rounded-md border border-ink/20 bg-editorial/60 px-3.5 py-2.5 text-base text-ink placeholder:text-ink-muted/60"
+                  className="mt-2 block min-h-12 w-full rounded-md border border-line-strong bg-canvas px-3.5 py-2.5 text-base text-light placeholder:text-light-muted/60"
                   placeholder="Organization name"
                 />
               </div>
 
               <fieldset>
-                <legend className="text-sm font-medium text-ink">
+                <legend className="text-sm font-medium text-light">
                   Primary engagement focus
                 </legend>
                 <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2">
                   {SCOPE_OPTIONS.map((option) => (
                     <label
                       key={option}
-                      className="flex min-h-12 cursor-pointer items-center gap-3 rounded-md border border-ink/15 bg-editorial/50 px-3.5 py-2.5 text-sm text-ink transition-colors has-checked:border-ink has-checked:bg-signal/30"
+                      className="flex min-h-12 cursor-pointer items-center gap-3 rounded-md border border-line bg-canvas px-3.5 py-2.5 text-sm text-light transition-colors has-checked:border-signal has-checked:bg-signal/15"
                     >
                       <input
                         type="radio"
@@ -336,7 +337,7 @@ export function ContactSection() {
                         value={option}
                         checked={scope === option}
                         onChange={(e) => setScope(e.target.value)}
-                        className="h-4 w-4 accent-ink"
+                        className="h-4 w-4 accent-signal"
                       />
                       <span>{option}</span>
                     </label>
@@ -347,13 +348,13 @@ export function ContactSection() {
               <div>
                 <label
                   htmlFor="contact-message"
-                  className="block text-sm font-medium text-ink"
+                  className="block text-sm font-medium text-light"
                 >
-                  Project summary <span aria-hidden="true" className="text-rose-600">*</span>
+                  Project summary <span aria-hidden="true" className="text-rose-500">*</span>
                 </label>
-                <p id="contact-message-hint" className="mt-1 text-xs text-ink-muted">
+                <p id="contact-message-hint" className="mt-1 text-xs text-light-muted">
                   Briefly describe what you are building, your target timeline,
-                  and any existing stack constraints.
+                  and any business goals.
                 </p>
                 <textarea
                   ref={messageRef}
@@ -374,11 +375,11 @@ export function ContactSection() {
                       ? "contact-message-hint contact-message-error"
                       : "contact-message-hint"
                   }
-                  className="form-control mt-2 block w-full rounded-md border border-ink/20 bg-editorial/60 px-3.5 py-2.5 text-base text-ink placeholder:text-ink-muted/60"
+                  className="form-control mt-2 block w-full rounded-md border border-line-strong bg-canvas px-3.5 py-2.5 text-base text-light placeholder:text-light-muted/60"
                   placeholder="Tell us about your project or consultancy requirements..."
                 />
                 {errors.message && (
-                  <p id="contact-message-error" className="mt-1.5 text-xs text-rose-600">
+                  <p id="contact-message-error" className="mt-1.5 text-xs text-rose-500">
                     {errors.message}
                   </p>
                 )}
@@ -390,8 +391,8 @@ export function ContactSection() {
                   aria-live="polite"
                   className={`rounded-md border px-4 py-3 font-mono text-xs leading-relaxed ${
                     statusMessage.type === "success"
-                      ? "border-emerald/45 bg-emerald/10 text-emerald-900"
-                      : "border-rose-400/50 bg-rose-50 text-rose-700"
+                      ? "border-emerald/45 bg-emerald/10 text-emerald"
+                      : "border-rose-400/50 bg-rose-500/10 text-rose-400"
                   }`}
                 >
                   {statusMessage.text}
@@ -401,16 +402,16 @@ export function ContactSection() {
               <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
                 <Button
                   type="submit"
-                  variant="dark"
+                  variant="primary"
                   size="lg"
                   disabled={submitting}
                 >
-                  {submitting ? "Sending brief..." : "> Send Project Brief"}
+                  {submitting ? "Sending brief..." : "Send Project Brief"}
                 </Button>
 
                 <a
                   href={`mailto:${COMPANY_PROFILE.email}?subject=Project%20Inquiry%20-%200906%20Technologies`}
-                  className="font-mono text-xs text-ink-muted underline-offset-4 hover:text-ink hover:underline"
+                  className="font-mono text-xs text-light-muted underline-offset-4 hover:text-light hover:underline"
                 >
                   Or open in email client
                 </a>

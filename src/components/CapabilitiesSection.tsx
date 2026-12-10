@@ -67,14 +67,9 @@ function CapabilityIcon({ id }: { id: string }) {
 
 export function CapabilitiesSection() {
   return (
-    <Section
-      id="capabilities"
-      surface="light"
-      className="bg-engineering-grid-light"
-    >
+    <Section id="capabilities" surface="dark" className="bg-crosshair-grid">
       <Reveal>
         <SectionHeader
-          theme="light"
           eyebrow="Our Services"
           title="Practical digital & IT solutions for your business."
           description="Every engagement is led directly by our senior team—combining clean design, dependable operations, and transparent delivery."
@@ -84,36 +79,31 @@ export function CapabilitiesSection() {
       <div className="mt-12 grid gap-6 md:grid-cols-2">
         {CAPABILITIES.map((cap, idx) => (
           <Reveal key={cap.id} delayMs={idx * 80}>
-            <SpotlightCard theme="light" className="h-full p-6 sm:p-8">
+            <SpotlightCard className="h-full p-6 sm:p-8">
               <article className="flex h-full flex-col justify-between">
                 <div>
-                  <div className="flex items-center justify-between border-b border-ink/10 pb-4">
-                    <div className="flex items-center gap-3">
-                      <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-ink/15 bg-signal">
-                        <CapabilityIcon id={cap.id} />
-                      </span>
-                      <span className="font-mono text-xs font-semibold text-ink">
-                        {cap.index}
-                      </span>
-                    </div>
-                    <span className="rounded border border-ink/12 bg-editorial px-2.5 py-1 font-mono text-[11px] text-ink-muted">
+                  <div className="flex items-center justify-between border-b border-line pb-4">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-ink/15 bg-signal">
+                      <CapabilityIcon id={cap.id} />
+                    </span>
+                    <span className="rounded border border-line bg-surface-card px-2.5 py-1 font-mono text-[11px] text-light-muted">
                       {cap.tag}
                     </span>
                   </div>
 
-                  <h3 className="mt-5 text-xl font-semibold tracking-tight text-ink">
+                  <h3 className="mt-5 text-xl font-semibold tracking-tight text-light">
                     {cap.title}
                   </h3>
-                  <p className="mt-3 text-sm leading-relaxed text-ink-muted">
+                  <p className="mt-3 text-sm leading-relaxed text-light-muted">
                     {cap.summary}
                   </p>
                 </div>
 
-                <ul className="mt-6 space-y-2.5 border-t border-ink/10 pt-5">
+                <ul className="mt-6 space-y-2.5 border-t border-line pt-5">
                   {cap.deliverables.map((item) => (
                     <li
                       key={item}
-                      className="flex items-start gap-2.5 text-sm text-ink/90"
+                      className="flex items-start gap-2.5 text-sm text-light/90"
                     >
                       <span
                         aria-hidden="true"

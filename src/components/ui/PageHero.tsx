@@ -4,7 +4,6 @@ import { Badge } from "./Card";
 import { Container } from "./Container";
 
 interface PageHeroProps {
-  index: string;
   routeLabel: string;
   badgeText?: string;
   title: string;
@@ -13,7 +12,6 @@ interface PageHeroProps {
 }
 
 export function PageHero({
-  index,
   routeLabel,
   badgeText,
   title,
@@ -21,7 +19,7 @@ export function PageHero({
   actions,
 }: PageHeroProps) {
   return (
-    <section className="page-hero relative overflow-hidden border-b border-white/10 py-16 sm:py-20 lg:py-24">
+    <section className="relative overflow-hidden border-b border-line bg-canvas bg-crosshair-grid py-16 sm:py-20">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-36 left-1/2 h-95 w-180 -translate-x-1/2 rounded-full bg-signal/8 blur-[130px]"
@@ -30,20 +28,19 @@ export function PageHero({
         <nav aria-label="Breadcrumb" className="mb-6 font-mono text-xs text-light-muted">
           <ol className="flex items-center gap-2">
             <li>
-              <Link href="/" className="transition-colors hover:text-blue-300">
+              <Link href="/" className="hover:text-light">
                 Home
               </Link>
             </li>
             <li aria-hidden="true">/</li>
-            <li className="text-blue-300" aria-current="page">
-              <span className="mr-2 font-mono text-xs text-blue-200/60" aria-hidden="true">{index}</span>
+            <li className="text-light font-semibold" aria-current="page">
               {routeLabel}
             </li>
           </ol>
         </nav>
 
         {badgeText && (
-          <Badge variant="signal" className="page-hero__badge mb-5">
+          <Badge variant="emerald" pulse className="mb-5">
             {badgeText}
           </Badge>
         )}

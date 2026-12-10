@@ -8,8 +8,8 @@ import { PageHero } from "@/components/ui/PageHero";
 import { COMPANY_PROFILE } from "@/data/company";
 
 export const metadata: Metadata = {
-  title: "Company | 0906 TECHNOLOGIES",
-  description: `Meet ${COMPANY_PROFILE.name}, helping growing businesses connect their goals with useful technology from Lagos, Nigeria.`,
+  title: "About Us | 0906 TECHNOLOGIES",
+  description: `About ${COMPANY_PROFILE.name} — Digital & IT consultancy based in Lagos, Nigeria (CAC BN ${COMPANY_PROFILE.bnNumber}).`,
 };
 
 export default function CompanyPage() {
@@ -18,19 +18,13 @@ export default function CompanyPage() {
       <Header />
       <main id="main-content" className="flex-1">
         <PageHero
-          index="04"
-          routeLabel="About us"
+          routeLabel="About Us"
           badgeText="LAGOS, NIGERIA • WORKING EVERYWHERE"
           title="We help businesses make technology work for them."
           description="0906 Technologies is an independent business and technology practice led by Peter Chima Ogba. We help growing organisations understand their options and turn ideas into practical digital solutions."
           actions={
-            <ButtonLink
-              href="/contact"
-              variant="primary"
-              size="lg"
-              leftIcon={<span aria-hidden="true">&gt;</span>}
-            >
-              Get to know us
+            <ButtonLink href="/contact" variant="primary" size="lg">
+              Get to know us &rarr;
             </ButtonLink>
           }
         />

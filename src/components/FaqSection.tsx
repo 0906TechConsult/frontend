@@ -9,18 +9,17 @@ export function FaqSection() {
   const [openId, setOpenId] = useState<string | null>(FAQ_ITEMS[0].id);
 
   return (
-    <Section id="faq" surface="light" containerSize="md">
+    <Section id="faq" surface="dark" containerSize="md">
       <Reveal>
         <SectionHeader
-          theme="light"
-          eyebrow="Common questions"
-          title="Start with the questions on your mind."
+          eyebrow="Frequently Asked Questions"
+          title="Clear answers before we get started."
         />
       </Reveal>
 
       <Reveal delayMs={100}>
-        <div className="mt-10 divide-y divide-ink/10 rounded-xl border border-ink/12 bg-white shadow-xs">
-          {FAQ_ITEMS.map((item, idx) => {
+        <div className="mt-10 divide-y divide-line rounded-xl border border-line bg-surface shadow-xs">
+          {FAQ_ITEMS.map((item) => {
             const isOpen = openId === item.id;
             const panelId = `${item.id}-panel`;
             return (
@@ -31,17 +30,12 @@ export function FaqSection() {
                     aria-expanded={isOpen}
                     aria-controls={panelId}
                     onClick={() => setOpenId(isOpen ? null : item.id)}
-                    className="flex min-h-14 w-full items-center justify-between gap-4 py-4 text-left text-base font-semibold text-ink transition-colors hover:text-ink/75"
+                    className="flex min-h-14 w-full items-center justify-between gap-4 py-4 text-left text-base font-semibold text-light transition-colors hover:text-light/75"
                   >
-                    <span className="flex items-baseline gap-3">
-                      <span className="font-mono text-xs text-ink-muted">
-                        0{idx + 1}.
-                      </span>
-                      <span>{item.question}</span>
-                    </span>
+                    <span>{item.question}</span>
                     <span
                       aria-hidden="true"
-                      className="shrink-0 font-mono text-lg text-ink"
+                      className="shrink-0 font-mono text-lg text-light"
                     >
                       {isOpen ? "−" : "+"}
                     </span>
@@ -50,7 +44,7 @@ export function FaqSection() {
                 <div
                   id={panelId}
                   hidden={!isOpen}
-                  className="pb-5 pl-8 text-sm leading-relaxed text-ink-muted"
+                  className="pb-5 text-sm leading-relaxed text-light-muted"
                 >
                   {item.answer}
                 </div>

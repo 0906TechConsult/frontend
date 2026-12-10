@@ -9,7 +9,6 @@ import { cn } from "@/lib/cn";
 
 interface ShowcasePillar {
   id: string;
-  index: string;
   headline: string;
   subtitle: string;
   detail: string;
@@ -18,7 +17,6 @@ interface ShowcasePillar {
 const SHOWCASE_PILLARS: ShowcasePillar[] = [
   {
     id: "platforms",
-    index: "[01]",
     headline: "Web & Portals",
     subtitle: "Websites & client platforms built to earn trust",
     detail:
@@ -26,7 +24,6 @@ const SHOWCASE_PILLARS: ShowcasePillar[] = [
   },
   {
     id: "advisory",
-    index: "[02]",
     headline: "IT Advisory",
     subtitle: "Practical digital strategy without guesswork",
     detail:
@@ -34,7 +31,6 @@ const SHOWCASE_PILLARS: ShowcasePillar[] = [
   },
   {
     id: "cloud",
-    index: "[03]",
     headline: "Cloud & Uptime",
     subtitle: "Secure hosting, backups & daily reliability",
     detail:
@@ -42,11 +38,10 @@ const SHOWCASE_PILLARS: ShowcasePillar[] = [
   },
   {
     id: "automation",
-    index: "[04]",
-    headline: "Automation",
+    headline: "Workflow Systems",
     subtitle: "Connected workflows that save hours weekly",
     detail:
-      "Streamlined inquiries, automated reporting, and practical AI assistants integrated cleanly into your daily tools.",
+      "Streamlined inquiries, automated reporting, and connected business tools integrated cleanly into your operations.",
   },
 ];
 
@@ -65,8 +60,11 @@ export function ScrollShowcase() {
         <div className="grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-12">
           <div className="lg:col-span-7">
             <h2 className="text-3xl leading-[1.06] font-semibold tracking-[-0.03em] text-light sm:text-4xl lg:text-[3.1rem]">
-              <span className="text-signal">0906 Technologies,</span> building
-              digital systems and IT solutions for ambitious businesses.
+              <span className="text-ink bg-signal px-2 py-0.5 rounded-sm mr-2 inline-block">
+                0906 Technologies,
+              </span>
+              building digital systems and IT solutions for ambitious
+              businesses.
             </h2>
           </div>
 
@@ -81,7 +79,7 @@ export function ScrollShowcase() {
 
       {/* Matured Split Architectural Showcase Card */}
       <Reveal delayMs={100}>
-        <div className="mt-12 overflow-hidden rounded-2xl border border-white/10 bg-[#0d0f0d] shadow-2xl shadow-black/50">
+        <div className="mt-12 overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl shadow-black/15">
           <div className="grid lg:grid-cols-12">
             {/* Left: Editorial Studio Photograph + Subtle Caption Overlay */}
             <div className="relative min-h-72 overflow-hidden sm:min-h-96 lg:col-span-7 lg:min-h-120">
@@ -93,26 +91,24 @@ export function ScrollShowcase() {
                 className="object-cover object-center transition-transform duration-700 ease-out hover:scale-[1.02]"
                 priority
               />
-              {/* Subtle vignette for text legibility */}
               <div
                 aria-hidden="true"
-                className="absolute inset-0 bg-linear-to-t from-[#080a08]/90 via-[#080a08]/20 to-transparent"
+                className="absolute inset-0 bg-linear-to-t from-[#080a08]/90 via-[#080a08]/25 to-transparent"
               />
 
-              {/* Bottom Editorial Caption */}
               <div className="absolute right-0 bottom-0 left-0 flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-end sm:p-7">
                 <div className="max-w-md">
                   <p className="font-mono text-[11px] uppercase tracking-widest text-signal">
-                    {activePillar.index} {activePillar.headline}
+                    {activePillar.headline}
                   </p>
-                  <p className="mt-1.5 text-sm leading-relaxed text-light/90">
+                  <p className="mt-1.5 text-sm leading-relaxed text-white/90">
                     {activePillar.detail}
                   </p>
                 </div>
 
                 <Link
                   href="/capabilities"
-                  className="inline-flex shrink-0 items-center gap-2 rounded-full border border-white/20 bg-[#080a08]/75 px-4 py-2 font-mono text-xs font-medium text-light backdrop-blur-md transition-colors hover:border-signal hover:text-signal"
+                  className="inline-flex shrink-0 items-center gap-2 rounded-full border border-white/25 bg-[#080a08]/80 px-4 py-2 font-mono text-xs font-medium text-white backdrop-blur-md transition-colors hover:border-signal hover:text-signal"
                 >
                   <span>All Services</span>
                   <span aria-hidden="true">&rarr;</span>
@@ -120,11 +116,11 @@ export function ScrollShowcase() {
               </div>
             </div>
 
-            {/* Right: 4 Stacked Matured Architectural Rows */}
+            {/* Right: 4 Stacked Matured Rows (No Numbers) */}
             <div
               role="tablist"
               aria-label="0906 Technologies core business pillars"
-              className="flex flex-col divide-y divide-white/10 border-t border-white/10 lg:col-span-5 lg:border-t-0 lg:border-l lg:border-white/10"
+              className="flex flex-col divide-y divide-line border-t border-line lg:col-span-5 lg:border-t-0 lg:border-l lg:border-line"
             >
               {SHOWCASE_PILLARS.map((pillar, idx) => {
                 const selected = idx === activeIndex;
@@ -139,18 +135,18 @@ export function ScrollShowcase() {
                     className={cn(
                       "group flex flex-1 flex-col justify-center px-6 py-6 text-left transition-colors duration-200 sm:px-8",
                       selected
-                        ? "bg-white/4"
-                        : "hover:bg-white/2"
+                        ? "bg-hover-surface border-l-2 border-l-signal"
+                        : "hover:bg-hover-surface"
                     )}
                   >
-                    <div className="flex w-full items-start justify-between gap-4">
+                    <div className="flex w-full items-center justify-between gap-4">
                       <div>
                         <span
                           className={cn(
                             "block text-2xl font-semibold tracking-tight transition-colors sm:text-[1.75rem]",
                             selected
-                              ? "text-signal"
-                              : "text-light group-hover:text-signal/90"
+                              ? "text-light"
+                              : "text-light/85 group-hover:text-light"
                           )}
                         >
                           {pillar.headline}
@@ -160,12 +156,15 @@ export function ScrollShowcase() {
                         </span>
                       </div>
                       <span
+                        aria-hidden="true"
                         className={cn(
-                          "font-mono text-xs transition-colors",
-                          selected ? "text-signal" : "text-light-muted/60"
+                          "font-mono text-sm transition-transform duration-200",
+                          selected
+                            ? "translate-x-0 text-light"
+                            : "-translate-x-1 text-light-muted opacity-0 group-hover:translate-x-0 group-hover:opacity-100"
                         )}
                       >
-                        {pillar.index}
+                        &rarr;
                       </span>
                     </div>
                   </button>

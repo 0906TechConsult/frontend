@@ -4,10 +4,10 @@ import { cn } from "@/lib/cn";
 type CardVariant = "default" | "light" | "terminal" | "verified";
 
 const CARD_VARIANT_MAP: Record<CardVariant, string> = {
-  default: "border-white/12 bg-surface text-light",
-  light: "border-ink/12 bg-editorial-card text-ink shadow-xs",
-  terminal: "border-white/15 bg-[#050605] text-light shadow-2xl shadow-black/50",
-  verified: "border-emerald/35 bg-emerald/10 text-ink",
+  default: "border-line bg-surface text-light",
+  light: "border-line bg-surface text-light shadow-xs",
+  terminal: "border-line bg-surface text-light shadow-2xl shadow-black/15",
+  verified: "border-emerald/35 bg-emerald/10 text-light",
 };
 
 interface CardProps {
@@ -20,7 +20,7 @@ export function Card({ variant = "default", className, children }: CardProps) {
   return (
     <div
       className={cn(
-        "rounded-xl border",
+        "rounded-xl border transition-colors duration-300",
         CARD_VARIANT_MAP[variant],
         className
       )}
@@ -33,10 +33,10 @@ export function Card({ variant = "default", className, children }: CardProps) {
 type BadgeVariant = "default" | "signal" | "emerald" | "dark";
 
 const BADGE_VARIANT_MAP: Record<BadgeVariant, string> = {
-  default: "border-white/15 bg-surface-card text-light-muted",
-  signal: "border-signal/40 bg-signal/15 text-signal",
+  default: "border-line bg-surface-card text-light-muted",
+  signal: "border-signal/40 bg-signal/15 text-ink",
   emerald: "border-emerald/35 bg-emerald/10 text-emerald",
-  dark: "border-ink/15 bg-ink/5 text-ink",
+  dark: "border-line bg-surface-card text-light",
 };
 
 interface BadgeProps {
