@@ -1,0 +1,40 @@
+import { NextResponse } from "next/server";
+import { setAuthCookies } from "@/lib/api/auth-cookies";
+import { bffErrorResponse } from "@/lib/api/bff";
+import { backendFetch } from "@/lib/api/client";
+import type { TokenPair } from "@/lib/api/types";
+
+interface LoginBody {
+  email?: string;
+  password?: string;
+}
+
+export async function POST(request: Request) {
+  try {
+    const body = (await request.json()) as LoginBody;
+    const email = (body.email ?? "").trim();
+    const password = body.password ?? "";
+
+    if (!email || !password) {
+      return NextResponse.json(
+        { ok: false, error: "Email and password are required." },
+        { status: 422 }
+      );
+    }
+
+    const pair = await backendFetch<TokenPair>("/api/v1/auth/login", {
+      method: "POST",
+      body: { email, password },
+      cache: "no-store",
+    });
+
+    const res = NextResponse.json(
+      { ok: true, user: pair.user },
+      { status: 200 }
+    );
+    setAuthCookies(res, pair);
+    return res;
+  } catch (err) {
+    return bffErrorResponse(err, "Invalid email or password.");
+  }
+}

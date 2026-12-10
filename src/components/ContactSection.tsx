@@ -5,9 +5,32 @@ import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/Section";
 import { COMPANY_PROFILE } from "@/data/company";
+import type { InquiryType, PresignUploadResult } from "@/lib/api/types";
 
 type FieldName = "name" | "email" | "message";
 type FieldErrors = Partial<Record<FieldName, string>>;
+
+interface UploadedFileItem {
+  attachmentId: string;
+  filename: string;
+  sizeBytes: number;
+}
+
+const INQUIRY_TYPE_OPTIONS: { value: InquiryType; label: string }[] = [
+  { value: "enterprise_client", label: "Enterprise Project" },
+  { value: "founder", label: "Founder / Startup" },
+  { value: "investor", label: "Investor / Partner" },
+  { value: "general", label: "General Inquiry" },
+];
+
+const BUDGET_TIERS = [
+  "",
+  "Under $10k",
+  "$10k – $25k",
+  "$25k – $75k",
+  "$75k+",
+  "Retainer / Advisory",
+] as const;
 
 const QUICK_TOPICS = [
   "I need a website for my business",
@@ -16,11 +39,20 @@ const QUICK_TOPICS = [
 ] as const;
 
 export function ContactSection() {
+  const [inquiryType, setInquiryType] =
+    useState<InquiryType>("enterprise_client");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [company, setCompany] = useState("");
+  const [roleTitle, setRoleTitle] = useState("");
+  const [budgetTier, setBudgetTier] = useState("");
   const [phone, setPhone] = useState("");
   const [message, setMessage] = useState("");
   const [website, setWebsite] = useState("");
+  const [attachments, setAttachments] = useState<UploadedFileItem[]>([]);
+  const [uploadingFile, setUploadingFile] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const idempotencyKeyRef = useRef<string | null>(null);
 
   const [errors, setErrors] = useState<FieldErrors>({});
   const [touched, setTouched] = useState<Partial<Record<FieldName, boolean>>>(
@@ -90,12 +122,82 @@ export function ContactSection() {
   const handleReset = () => {
     setSubmittedRef(null);
     setSubmitError(null);
+    setInquiryType("enterprise_client");
     setName("");
     setEmail("");
+    setCompany("");
+    setRoleTitle("");
+    setBudgetTier("");
     setPhone("");
     setMessage("");
+    setAttachments([]);
+    setUploadError(null);
+    idempotencyKeyRef.current = null;
     setTouched({});
     setErrors({});
+  };
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    setUploadError(null);
+    setUploadingFile(true);
+    try {
+      const presignRes = await fetch("/api/uploads/presign", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          filename: file.name,
+          content_type: file.type || "application/octet-stream",
+          size_bytes: file.size,
+        }),
+      });
+
+      const presignData = (await presignRes.json()) as Partial<PresignUploadResult> & {
+        ok?: boolean;
+        error?: string;
+      };
+
+      if (
+        !presignRes.ok ||
+        !presignData.ok ||
+        !presignData.upload_url ||
+        !presignData.attachment_id
+      ) {
+        setUploadError(
+          presignData.error ?? "Unable to prepare attachment upload."
+        );
+        return;
+      }
+
+      const putRes = await fetch(presignData.upload_url, {
+        method: "PUT",
+        headers: {
+          "Content-Type": file.type || "application/octet-stream",
+        },
+        body: file,
+      });
+
+      if (!putRes.ok) {
+        setUploadError("File upload to storage failed. Please try again.");
+        return;
+      }
+
+      setAttachments((prev) => [
+        ...prev,
+        {
+          attachmentId: presignData.attachment_id!,
+          filename: file.name,
+          sizeBytes: file.size,
+        },
+      ]);
+    } catch {
+      setUploadError("Network error while uploading attachment.");
+    } finally {
+      setUploadingFile(false);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -126,14 +228,30 @@ export function ContactSection() {
 
     setSubmitting(true);
     try {
+      if (!idempotencyKeyRef.current) {
+        idempotencyKeyRef.current =
+          typeof crypto !== "undefined" && "randomUUID" in crypto
+            ? crypto.randomUUID()
+            : `0906-${Date.now()}`;
+      }
+
       const res = await fetch("/api/contact", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "Idempotency-Key": idempotencyKeyRef.current,
+        },
         body: JSON.stringify({
+          inquiryType,
           name: name.trim(),
           email: email.trim(),
-          organization: phone.trim() ? `Phone: ${phone.trim()}` : "",
+          company: company.trim(),
+          roleTitle: roleTitle.trim(),
+          budgetTier: budgetTier.trim(),
+          phone: phone.trim(),
           message: message.trim(),
+          attachmentIds: attachments.map((a) => a.attachmentId),
+          idempotencyKey: idempotencyKeyRef.current,
           website,
         }),
       });
@@ -339,6 +457,38 @@ export function ContactSection() {
               </div>
 
               <div className="mt-6 space-y-5">
+                {/* Inquiry Type Selector */}
+                <div>
+                  <span className="block text-sm font-medium text-light">
+                    Inquiry type
+                  </span>
+                  <div
+                    role="radiogroup"
+                    aria-label="Inquiry type"
+                    className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4"
+                  >
+                    {INQUIRY_TYPE_OPTIONS.map((opt) => {
+                      const active = inquiryType === opt.value;
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
+                          onClick={() => setInquiryType(opt.value)}
+                          className={
+                            active
+                              ? "rounded-xl border border-signal bg-signal-soft px-3 py-2 font-mono text-[11px] font-semibold text-signal transition-colors"
+                              : "rounded-xl border border-line bg-canvas px-3 py-2 font-mono text-[11px] text-light-muted transition-colors hover:border-line-strong hover:text-light"
+                          }
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
                 <div className="grid gap-5 sm:grid-cols-2">
                   <div>
                     <label
@@ -426,24 +576,86 @@ export function ContactSection() {
                   </div>
                 </div>
 
-                <div>
-                  <label
-                    htmlFor="contact-phone"
-                    className="block text-sm font-medium text-light"
-                  >
-                    Phone number (optional)
-                  </label>
-                  <input
-                    id="contact-phone"
-                    name="phone"
-                    type="tel"
-                    autoComplete="tel"
-                    enterKeyHint="next"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    className="mt-2 block min-h-12 w-full rounded-xl border border-line-strong bg-canvas px-4 py-2.5 text-base text-light placeholder:text-light-muted/60"
-                    placeholder="If you'd prefer a quick call back"
-                  />
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="contact-company"
+                      className="block text-sm font-medium text-light"
+                    >
+                      Company / Organization (optional)
+                    </label>
+                    <input
+                      id="contact-company"
+                      name="company"
+                      type="text"
+                      autoComplete="organization"
+                      value={company}
+                      onChange={(e) => setCompany(e.target.value)}
+                      className="mt-2 block min-h-12 w-full rounded-xl border border-line-strong bg-canvas px-4 py-2.5 text-base text-light placeholder:text-light-muted/60"
+                      placeholder="Organization name"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="contact-role"
+                      className="block text-sm font-medium text-light"
+                    >
+                      Role / Title (optional)
+                    </label>
+                    <input
+                      id="contact-role"
+                      name="roleTitle"
+                      type="text"
+                      autoComplete="organization-title"
+                      value={roleTitle}
+                      onChange={(e) => setRoleTitle(e.target.value)}
+                      className="mt-2 block min-h-12 w-full rounded-xl border border-line-strong bg-canvas px-4 py-2.5 text-base text-light placeholder:text-light-muted/60"
+                      placeholder="e.g. Founder, CTO, Head of Ops"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="contact-phone"
+                      className="block text-sm font-medium text-light"
+                    >
+                      Phone number (optional)
+                    </label>
+                    <input
+                      id="contact-phone"
+                      name="phone"
+                      type="tel"
+                      autoComplete="tel"
+                      enterKeyHint="next"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      className="mt-2 block min-h-12 w-full rounded-xl border border-line-strong bg-canvas px-4 py-2.5 text-base text-light placeholder:text-light-muted/60"
+                      placeholder="If you'd prefer a quick call back"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="contact-budget"
+                      className="block text-sm font-medium text-light"
+                    >
+                      Estimated budget (optional)
+                    </label>
+                    <select
+                      id="contact-budget"
+                      name="budgetTier"
+                      value={budgetTier}
+                      onChange={(e) => setBudgetTier(e.target.value)}
+                      className="mt-2 block min-h-12 w-full rounded-xl border border-line-strong bg-canvas px-4 py-2.5 text-base text-light"
+                    >
+                      {BUDGET_TIERS.map((tier) => (
+                        <option key={tier || "none"} value={tier}>
+                          {tier || "Select a range (optional)"}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
 
                 <div>
@@ -507,6 +719,65 @@ export function ContactSection() {
                     >
                       {errors.message}
                     </p>
+                  )}
+                </div>
+
+                {/* Optional Pitch Deck / RFP Upload */}
+                <div className="rounded-xl border border-dashed border-line-strong bg-canvas/60 p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <p className="text-sm font-medium text-light">
+                        Attach RFP, brief, or pitch deck (optional)
+                      </p>
+                      <p className="text-xs text-light-muted">
+                        Direct encrypted upload to 0906 object storage (PDF,
+                        DOCX, PNG/JPG).
+                      </p>
+                    </div>
+                    <label className="cursor-pointer rounded-lg border border-line bg-surface px-3.5 py-2 font-mono text-xs font-semibold text-light transition-colors hover:border-signal hover:text-signal">
+                      <span>{uploadingFile ? "Uploading..." : "Choose File"}</span>
+                      <input
+                        type="file"
+                        disabled={uploadingFile}
+                        onChange={handleFileChange}
+                        className="sr-only"
+                        accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg"
+                      />
+                    </label>
+                  </div>
+
+                  {uploadError && (
+                    <p className="mt-2 text-xs text-rose-400">{uploadError}</p>
+                  )}
+
+                  {attachments.length > 0 && (
+                    <ul className="mt-3 space-y-1.5">
+                      {attachments.map((att) => (
+                        <li
+                          key={att.attachmentId}
+                          className="flex items-center justify-between rounded-lg border border-line bg-surface px-3 py-1.5 text-xs"
+                        >
+                          <span className="truncate font-mono text-light">
+                            ✓ {att.filename} (
+                            {Math.max(1, Math.round(att.sizeBytes / 1024))} KB)
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setAttachments((prev) =>
+                                prev.filter(
+                                  (item) =>
+                                    item.attachmentId !== att.attachmentId
+                                )
+                              )
+                            }
+                            className="ml-3 font-mono text-[11px] text-light-muted hover:text-rose-400"
+                          >
+                            Remove
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
                   )}
                 </div>
 

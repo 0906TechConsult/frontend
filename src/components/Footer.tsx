@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { NewsletterForm } from "@/components/NewsletterForm";
 import { Container } from "@/components/ui/Container";
 import { COMPANY_PROFILE, NAV_ROUTES, SOCIAL_LINKS } from "@/data/company";
 
@@ -158,10 +159,10 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Direct Contact */}
+          {/* Direct Contact & Investor/Company Updates */}
           <div className="lg:col-span-3">
             <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-light">
-              Connect
+              Connect &amp; Updates
             </h2>
             <ul className="mt-4 space-y-3 text-sm">
               <li>
@@ -183,10 +184,14 @@ export function Footer() {
               <li className="text-xs text-light-muted">
                 {COMPANY_PROFILE.cityRegion} • Remote Worldwide
               </li>
-              <li className="text-xs text-light-muted">
-                Mon – Fri, 9:00 AM – 5:00 PM WAT
-              </li>
             </ul>
+
+            <div className="mt-5 border-t border-line pt-4">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-light-muted">
+                Quarterly &amp; Investor Briefs
+              </p>
+              <NewsletterForm />
+            </div>
           </div>
         </div>
 
@@ -206,6 +211,15 @@ export function Footer() {
             <span className="font-mono">
               CAC Registered (BN {COMPANY_PROFILE.bnNumber})
             </span>
+            <span aria-hidden="true" className="hidden sm:inline">
+              •
+            </span>
+            <Link
+              href="/portal"
+              className="font-mono text-xs text-light-muted transition-colors hover:text-signal"
+            >
+              Partner &amp; Staff Portal
+            </Link>
           </div>
 
           <div className="flex w-full items-center justify-between gap-6 sm:w-auto sm:justify-end">

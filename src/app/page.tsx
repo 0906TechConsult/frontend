@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { ArchitectureWorkspace } from "@/components/ArchitectureWorkspace";
 import { FaqSection } from "@/components/FaqSection";
 import { Footer } from "@/components/Footer";
@@ -9,6 +10,12 @@ import { ScrollShowcase } from "@/components/ScrollShowcase";
 import { ButtonLink } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/Section";
+import { getPublicBootstrap } from "@/lib/api/cms";
+
+async function DynamicFaqSection() {
+  const bootstrap = await getPublicBootstrap();
+  return <FaqSection faqs={bootstrap.faqs} />;
+}
 
 export default function HomePage() {
   return (
@@ -19,7 +26,9 @@ export default function HomePage() {
         <ScrollShowcase />
         <PartnersTestimonialsSection />
         <ArchitectureWorkspace />
-        <FaqSection />
+        <Suspense fallback={<FaqSection />}>
+          <DynamicFaqSection />
+        </Suspense>
 
         {/* Ready-to-Partner CTA Band */}
         <Section surface="dark-elevated" bordered={false}>

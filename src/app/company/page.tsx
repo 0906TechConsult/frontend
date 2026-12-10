@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { Suspense } from "react";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { ScrollEnhancer } from "@/components/ScrollEnhancer";
@@ -9,6 +10,53 @@ import { Reveal } from "@/components/ui/Reveal";
 import { Section, SectionHeader } from "@/components/ui/Section";
 import { SpotlightCard } from "@/components/ui/SpotlightCard";
 import { COMPANY_PROFILE, OPERATING_PRINCIPLES } from "@/data/company";
+import { getPublicBootstrap } from "@/lib/api/cms";
+
+async function LeadershipSection() {
+  const { team } = await getPublicBootstrap();
+  if (!team || team.length === 0) return null;
+
+  return (
+    <Section surface="dark-elevated">
+      <Reveal>
+        <SectionHeader
+          eyebrow="Leadership"
+          title="The team behind 0906 Technologies."
+          description="Direct access to senior engineers and advisors."
+        />
+      </Reveal>
+      <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {team.map((member, idx) => (
+          <Reveal key={member.id} delayMs={idx * 70}>
+            <SpotlightCard className="h-full p-6">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-signal">
+                {member.role_title}
+              </p>
+              <h3 className="mt-2 text-xl font-semibold text-light">
+                {member.full_name}
+              </h3>
+              {member.bio && (
+                <p className="mt-3 text-sm leading-relaxed text-light-muted">
+                  {member.bio}
+                </p>
+              )}
+              {member.linkedin_url && (
+                <a
+                  href={member.linkedin_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-4 inline-block font-mono text-xs text-signal hover:underline"
+                >
+                  LinkedIn &rarr;
+                </a>
+              )}
+            </SpotlightCard>
+          </Reveal>
+        ))}
+      </div>
+    </Section>
+  );
+}
 
 export const metadata: Metadata = {
   title: "About Us | 0906 TECHNOLOGIES",
@@ -122,6 +170,11 @@ export default function CompanyPage() {
             ))}
           </div>
         </Section>
+
+        {/* Leadership (Hydrated from CMS when published) */}
+        <Suspense fallback={null}>
+          <LeadershipSection />
+        </Suspense>
 
         {/* Closing CTA Band */}
         <Section surface="dark-elevated" bordered={false}>

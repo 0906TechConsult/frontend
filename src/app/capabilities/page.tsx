@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { CapabilitiesSection } from "@/components/CapabilitiesSection";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
@@ -6,12 +7,18 @@ import { ScrollEnhancer } from "@/components/ScrollEnhancer";
 import { ButtonLink } from "@/components/ui/Button";
 import { PageHero } from "@/components/ui/PageHero";
 import { Section } from "@/components/ui/Section";
+import { getPublicBootstrap } from "@/lib/api/cms";
 
 export const metadata: Metadata = {
   title: "Services | 0906 TECHNOLOGIES",
   description:
     "Digital platforms, IT advisory, reliable cloud hosting, and business process automation by 0906 Technologies.",
 };
+
+async function DynamicCapabilitiesSection() {
+  const bootstrap = await getPublicBootstrap();
+  return <CapabilitiesSection capabilities={bootstrap.capabilities} />;
+}
 
 export default function CapabilitiesPage() {
   return (
@@ -35,7 +42,9 @@ export default function CapabilitiesPage() {
           }
         />
 
-        <CapabilitiesSection />
+        <Suspense fallback={<CapabilitiesSection />}>
+          <DynamicCapabilitiesSection />
+        </Suspense>
 
         <Section surface="dark-elevated" bordered={false}>
           <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">

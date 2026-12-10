@@ -4,11 +4,12 @@ import { useState } from "react";
 import { ButtonLink } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/Section";
-import { FAQ_ITEMS } from "@/data/company";
+import { FAQ_ITEMS, type FaqItem } from "@/data/company";
 import { cn } from "@/lib/cn";
 
-export function FaqSection() {
-  const [openId, setOpenId] = useState<string | null>(FAQ_ITEMS[0].id);
+export function FaqSection({ faqs }: { faqs?: FaqItem[] }) {
+  const items = faqs && faqs.length > 0 ? faqs : FAQ_ITEMS;
+  const [openId, setOpenId] = useState<string | null>(items[0]?.id ?? null);
 
   return (
     <Section id="faq" surface="dark">
@@ -45,7 +46,7 @@ export function FaqSection() {
         {/* Right Smooth Animated Accordion Column */}
         <Reveal delayMs={100} className="lg:col-span-7">
           <div className="space-y-3">
-            {FAQ_ITEMS.map((item) => {
+            {items.map((item) => {
               const isOpen = openId === item.id;
               const panelId = `${item.id}-panel`;
               return (

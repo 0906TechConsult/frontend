@@ -1,0 +1,203 @@
+export type UserRole = "admin" | "staff" | "partner";
+
+export type InquiryType =
+  | "investor"
+  | "founder"
+  | "enterprise_client"
+  | "general";
+
+export type InquiryStatus = "new" | "reviewing" | "contacted" | "archived";
+
+export type AttachmentStatus = "pending" | "verified" | "deleted";
+
+export type SubscriberType = "investor" | "founder" | "enterprise" | "general";
+
+export interface ApiErrorBody {
+  code: string;
+  message: string;
+  fields?: Record<string, string>;
+  request_id?: string;
+}
+
+export interface ApiEnvelope<T> {
+  data?: T;
+  error?: ApiErrorBody;
+}
+
+export interface AuthUser {
+  id: string;
+  email: string;
+  full_name: string;
+  role: UserRole;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface TokenPair {
+  access_token: string;
+  refresh_token: string;
+  expires_in: number;
+  user: AuthUser;
+}
+
+export interface Attachment {
+  id: string;
+  inquiry_id?: string;
+  s3_key: string;
+  filename: string;
+  content_type: string;
+  size_bytes: number;
+  status: AttachmentStatus;
+  created_at: string;
+}
+
+export interface Inquiry {
+  id: string;
+  inquiry_type: InquiryType;
+  full_name: string;
+  email: string;
+  company?: string;
+  role_title?: string;
+  budget_tier?: string;
+  message: string;
+  status: InquiryStatus;
+  assigned_to?: string | null;
+  idempotency_key?: string;
+  metadata?: Record<string, unknown>;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface InquiryWithAttachments extends Inquiry {
+  attachments: Attachment[];
+}
+
+export interface CreateInquiryRequest {
+  inquiry_type: InquiryType;
+  full_name: string;
+  email: string;
+  company?: string;
+  role_title?: string;
+  budget_tier?: string;
+  message: string;
+  attachment_ids?: string[];
+  idempotency_key?: string;
+  metadata?: Record<string, unknown>;
+}
+
+export interface PresignUploadRequest {
+  filename: string;
+  content_type: string;
+  size_bytes: number;
+}
+
+export interface PresignUploadResult {
+  attachment_id: string;
+  upload_url: string;
+  s3_key: string;
+  expires_at: string;
+}
+
+export interface ServiceRecord {
+  id: string;
+  slug: string;
+  title: string;
+  summary: string;
+  deliverables: string[];
+  is_published: boolean;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ProjectRecord {
+  id: string;
+  slug: string;
+  title: string;
+  client_name?: string;
+  industry?: string;
+  summary: string;
+  challenge?: string;
+  solution?: string;
+  outcomes: string[];
+  cover_s3_key?: string;
+  is_featured: boolean;
+  is_published: boolean;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface TeamMemberRecord {
+  id: string;
+  full_name: string;
+  role_title: string;
+  bio?: string;
+  avatar_s3_key?: string;
+  linkedin_url?: string;
+  is_published: boolean;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface FaqRecord {
+  id: string;
+  category: string;
+  question: string;
+  answer: string;
+  is_published: boolean;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SubscriberRecord {
+  id: string;
+  email: string;
+  subscriber_type: SubscriberType;
+  status: "active" | "unsubscribed";
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AuditLogRecord {
+  id: string;
+  actor_id?: string | null;
+  action: string;
+  resource_type: string;
+  resource_id: string;
+  ip_address?: string;
+  user_agent?: string;
+  changes?: Record<string, unknown>;
+  created_at: string;
+}
+
+export interface HeroSetting {
+  headline?: string;
+  subheadline?: string;
+  cta_primary?: string;
+  cta_secondary?: string;
+}
+
+export interface CompanySetting {
+  name?: string;
+  email?: string;
+  tagline?: string;
+  locations?: string[];
+}
+
+export interface SiteSettingsMap {
+  hero?: HeroSetting;
+  company?: CompanySetting;
+  [key: string]: unknown;
+}
+
+export interface PublicBootstrapData {
+  settings: SiteSettingsMap;
+  services: ServiceRecord[];
+  projects: ProjectRecord[];
+  team: TeamMemberRecord[];
+  faqs: FaqRecord[];
+}

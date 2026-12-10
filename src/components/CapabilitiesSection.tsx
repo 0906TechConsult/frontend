@@ -5,12 +5,18 @@ import Link from "next/link";
 import { useState } from "react";
 import { Reveal } from "@/components/ui/Reveal";
 import { Section, SectionHeader } from "@/components/ui/Section";
-import { CAPABILITIES } from "@/data/company";
+import { CAPABILITIES, type CapabilityItem } from "@/data/company";
 import { cn } from "@/lib/cn";
 
-export function CapabilitiesSection() {
+export function CapabilitiesSection({
+  capabilities,
+}: {
+  capabilities?: CapabilityItem[];
+}) {
+  const items =
+    capabilities && capabilities.length > 0 ? capabilities : CAPABILITIES;
   const [activeIndex, setActiveIndex] = useState(0);
-  const activeCap = CAPABILITIES[activeIndex];
+  const activeCap = items[activeIndex] ?? items[0];
 
   return (
     <Section id="capabilities" surface="dark" className="bg-crosshair-grid">
@@ -31,7 +37,7 @@ export function CapabilitiesSection() {
             aria-label="Business solutions"
             className="flex flex-col divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface lg:col-span-5"
           >
-            {CAPABILITIES.map((cap, idx) => {
+            {items.map((cap, idx) => {
               const selected = idx === activeIndex;
               return (
                 <button
@@ -92,7 +98,7 @@ export function CapabilitiesSection() {
           >
             {/* Crossfading Visual Banner */}
             <div className="relative aspect-video w-full overflow-hidden bg-surface-card sm:aspect-21/10">
-              {CAPABILITIES.map((cap, idx) => {
+              {items.map((cap, idx) => {
                 const isActive = idx === activeIndex;
                 return (
                   <Image
