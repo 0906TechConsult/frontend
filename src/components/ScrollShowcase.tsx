@@ -60,7 +60,7 @@ export function ScrollShowcase() {
                 })}
                 <div
                   aria-hidden="true"
-                  className="hidden sm:block absolute inset-0 bg-linear-to-t from-[#09090b]/92 via-[#09090b]/30 to-transparent"
+                  className="hidden sm:block absolute inset-0 bg-linear-to-t from-ink/92 via-ink/30 to-transparent"
                 />
 
                 {/* Desktop/Tablet Overlay Caption with Keyed Transition */}
@@ -76,7 +76,7 @@ export function ScrollShowcase() {
 
                   <Link
                     href="/capabilities"
-                    className="inline-flex shrink-0 items-center gap-2 rounded-full border border-white/25 bg-[#09090b]/80 px-4 py-2 font-mono text-xs font-medium text-white backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-400 hover:text-blue-300"
+                    className="inline-flex shrink-0 items-center gap-2 rounded-full border border-white/25 bg-ink/80 px-4 py-2 font-mono text-xs font-medium text-white backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-400 hover:text-blue-300"
                   >
                     <span>All Services</span>
                     <span aria-hidden="true">&rarr;</span>

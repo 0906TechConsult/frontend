@@ -1,10 +1,13 @@
 export interface CapabilityItem {
   id: string;
+  goalKey: string;
+  goalLabel: string;
   tag: string;
   idealFor: string;
   title: string;
   summary: string;
   deliverables: string[];
+  businessImpact: string;
   image: string;
   imageAlt: string;
 }
@@ -63,61 +66,73 @@ export const NAV_ROUTES = [
 export const CAPABILITIES: CapabilityItem[] = [
   {
     id: "custom-software",
+    goalKey: "customers",
+    goalLabel: "Win & Serve Customers",
     tag: "Digital Platforms",
-    idealFor: "Ideal for businesses launching or modernizing their online presence",
-    title: "Websites, Portals & Custom Business Apps",
+    idealFor: "For businesses ready to elevate customer trust and online conversion",
+    title: "Win more customers with a modern online presence",
     summary:
-      "We design and build fast, reliable websites, customer portals, and internal business tools tailored to how your company actually operates.",
+      "Your website and client portals are often the first thing prospective customers and partners evaluate. We build fast, trustworthy platforms that turn visitors into clients.",
     deliverables: [
-      "Modern, mobile-ready company websites & web apps",
-      "Customer portals, dashboards & booking systems",
-      "Clean user experience built for trust and conversion",
+      "Stronger first impressions that earn immediate client trust",
+      "Easy-to-use customer portals, booking flows & inquiry forms",
+      "Consistent, responsive experience across mobile and desktop",
     ],
+    businessImpact: "Higher client trust & smoother customer onboarding",
     image: "/images/studio-team.jpg",
     imageAlt: "0906 Technologies team designing modern business web platforms",
   },
   {
     id: "technical-consultancy",
+    goalKey: "strategy",
+    goalLabel: "Plan Smart Investments",
     tag: "IT Advisory",
-    idealFor: "Ideal for leadership teams planning digital growth or system upgrades",
-    title: "Digital Strategy & IT Consultancy",
+    idealFor: "For leadership teams planning digital growth or system upgrades",
+    title: "Make confident technology investments without costly detours",
     summary:
-      "Clear, practical guidance for business leaders making technology decisions—helping you choose the right tools, avoid costly mistakes, and scale smoothly.",
+      "Growing businesses shouldn't waste budget on the wrong tools or fragmented vendors. We give leadership clear, practical guidance aligned with your commercial roadmap.",
     deliverables: [
-      "Technology roadmap & digital transformation planning",
-      "Independent review of existing systems & vendors",
-      "Clear IT advisory aligned with your commercial goals",
+      "Clear technology priorities aligned with your budget & timeline",
+      "Honest evaluation of existing systems, software, and vendors",
+      "Actionable digital roadmap your whole team can follow",
     ],
+    businessImpact: "Smarter IT spending & faster executive alignment",
     image: "/images/advisory-session.jpg",
     imageAlt: "Executives and technology advisor reviewing a strategic roadmap",
   },
   {
     id: "cloud-systems",
+    goalKey: "reliability",
+    goalLabel: "Protect Uptime & Data",
     tag: "Cloud & Operations",
-    idealFor: "Ideal for companies requiring dependable uptime and data protection",
-    title: "Reliable Cloud Hosting & System Uptime",
+    idealFor: "For companies requiring dependable uptime and data protection",
+    title: "Keep your business online, fast, and protected every day",
     summary:
-      "We set up secure, dependable hosting and automated backups so your business platforms stay fast, protected, and online around the clock.",
+      "Downtime and lost data hurt revenue and reputation. We manage reliable cloud hosting, automated backups, and continuous monitoring so your team stays focused on customers.",
     deliverables: [
-      "Managed cloud setup & smooth domain/site launches",
-      "Automated backups, security & performance monitoring",
-      "Predictable, low-maintenance ongoing operations",
+      "Dependable uptime for customer-facing websites and portals",
+      "Protected company data with automated daily backups",
+      "Smooth updates without disrupting your team's daily work",
     ],
+    businessImpact: "Business continuity & peace of mind",
     image: "/images/cloud-infrastructure.jpg",
     imageAlt: "Cloud operations and system uptime monitoring workspace",
   },
   {
     id: "automation",
+    goalKey: "efficiency",
+    goalLabel: "Save Team Time",
     tag: "Workflow Systems",
-    idealFor: "Ideal for teams looking to eliminate repetitive manual work",
-    title: "Business Process & Workflow Automation",
+    idealFor: "For teams looking to eliminate repetitive manual work",
+    title: "Eliminate repetitive manual work across your team",
     summary:
-      "Save hours of repetitive manual work by connecting your existing tools, automating routine reports, and streamlining customer follow-ups.",
+      "Stop losing hours to manual data entry, disconnected spreadsheets, and slow follow-ups. We connect your business tools so inquiries, reports, and approvals move automatically.",
     deliverables: [
-      "Automated customer inquiries, forms & notifications",
-      "Streamlined document handling & internal workflows",
-      "Seamless integration between your existing business tools",
+      "Faster response times to customer inquiries and requests",
+      "Connected business tools that reduce manual errors",
+      "Hours saved every week across sales and operations",
     ],
+    businessImpact: "More output from your team with less manual effort",
     image: "/images/workflow-systems.jpg",
     imageAlt: "Operations workspace showing streamlined business workflows",
   },
