@@ -276,23 +276,27 @@ export interface PartnerItem {
 export const CLIENT_PARTNERS: PartnerItem[] = [
   {
     name: "Dexta Africa",
-    category: "Active Client Partner",
-    summary: "Digital systems, web presence, and ongoing IT execution.",
+    category: "Real Estate",
+    summary:
+      "Modern website redesign, email marketing integration, client portals, and streamlined internal operations.",
   },
   {
-    name: "Next.js & Vercel",
-    category: "Platform Ecosystem",
-    summary: "Modern web delivery and global edge performance.",
+    name: "ClaudyGod Music & Ministry",
+    category: "Media & Ministry",
+    summary:
+      "Official web platform, dedicated mobile app, and expanded digital visibility.",
   },
   {
-    name: "AWS & Cloudflare",
-    category: "Cloud & Security",
-    summary: "Dependable hosting, DNS protection, and uptime reliability.",
+    name: "Wisdom Church",
+    category: "Faith & Community",
+    summary:
+      "Digital presence, member engagement channels, and online communication systems.",
   },
   {
-    name: "GitHub Enterprise",
-    category: "Delivery Infrastructure",
-    summary: "Automated quality checks and version-controlled delivery.",
+    name: "MERP Services",
+    category: "Training & Services",
+    summary:
+      "Custom E-Learning Portal built for structured online training and learner delivery.",
   },
 ];
 
@@ -306,17 +310,31 @@ export interface TrustHighlight {
 export const TRUST_HIGHLIGHTS: TrustHighlight[] = [
   {
     quote:
-      "Partnering with 0906 Technologies gives growing teams direct access to dependable digital execution without unnecessary overhead.",
+      "We redeveloped Dexta Africa's website into a modern, user-centered real estate platform, integrated email marketing, and built digital portals that simplified client communication and internal workflows.",
     attribution: "Dexta Africa",
-    role: "Active Client Engagement",
-    tag: "Digital & IT Delivery",
+    role: "Real Estate • Web, Portals & Email Marketing",
+    tag: "Real Estate",
   },
   {
     quote:
-      "Every engagement is structured around clear weekly milestones, transparent communication, and full client ownership of every asset.",
-    attribution: "0906 Delivery Standard",
-    role: "Enterprise & SME Practice",
-    tag: "Accountability",
+      "For ClaudyGod Music & Ministry, we developed their official website, built a dedicated mobile application, and strengthened their digital visibility to connect with a wider global audience.",
+    attribution: "ClaudyGod Music & Ministry",
+    role: "Media & Ministry • Website, Mobile App & Growth",
+    tag: "Web & Mobile App",
+  },
+  {
+    quote:
+      "We partnered with Wisdom Church to elevate their digital presence, streamline member communication, and create reliable online channels that keep their community connected.",
+    attribution: "Wisdom Church",
+    role: "Faith & Community • Digital Presence & Systems",
+    tag: "Community Systems",
+  },
+  {
+    quote:
+      "We are developing a tailored E-Learning Portal for MERP Services—enabling structured course delivery, smooth learner onboarding, and scalable digital training.",
+    attribution: "MERP Services",
+    role: "Corporate Training • E-Learning Portal",
+    tag: "E-Learning Portal",
   },
 ];
 
