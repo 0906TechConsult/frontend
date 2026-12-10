@@ -12,7 +12,7 @@ function CapabilityIcon({ id }: { id: string }) {
         fill="none"
         stroke="currentColor"
         strokeWidth="1.75"
-        className="h-5 w-5 text-ink"
+        className="h-5 w-5 text-signal"
       >
         <rect x="3" y="4" width="18" height="16" rx="2" />
         <path d="M8 9l-3 3 3 3M16 9l3 3-3 3M13 8l-2 8" />
@@ -27,7 +27,7 @@ function CapabilityIcon({ id }: { id: string }) {
         fill="none"
         stroke="currentColor"
         strokeWidth="1.75"
-        className="h-5 w-5 text-ink"
+        className="h-5 w-5 text-signal"
       >
         <circle cx="12" cy="12" r="9" />
         <path d="M12 7v5l3 3" />
@@ -42,7 +42,7 @@ function CapabilityIcon({ id }: { id: string }) {
         fill="none"
         stroke="currentColor"
         strokeWidth="1.75"
-        className="h-5 w-5 text-ink"
+        className="h-5 w-5 text-signal"
       >
         <rect x="3" y="4" width="18" height="6" rx="1.5" />
         <rect x="3" y="14" width="18" height="6" rx="1.5" />
@@ -58,7 +58,7 @@ function CapabilityIcon({ id }: { id: string }) {
       fill="none"
       stroke="currentColor"
       strokeWidth="1.75"
-      className="h-5 w-5 text-ink"
+      className="h-5 w-5 text-signal"
     >
       <path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8" />
     </svg>
@@ -83,10 +83,10 @@ export function CapabilitiesSection() {
               <article className="flex h-full flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between border-b border-line pb-4">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-ink/15 bg-signal">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-signal/25 bg-signal-soft">
                       <CapabilityIcon id={cap.id} />
                     </span>
-                    <span className="rounded border border-line bg-surface-card px-2.5 py-1 font-mono text-[11px] text-light-muted">
+                    <span className="rounded-full border border-line bg-surface-card px-3 py-1 font-mono text-[11px] text-light-muted">
                       {cap.tag}
                     </span>
                   </div>
@@ -107,7 +107,7 @@ export function CapabilitiesSection() {
                     >
                       <span
                         aria-hidden="true"
-                        className="mt-1 font-mono text-xs font-bold text-emerald"
+                        className="mt-0.5 font-mono text-xs font-bold text-emerald"
                       >
                         ✓
                       </span>

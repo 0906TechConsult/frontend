@@ -1,13 +1,8 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { cn } from "@/lib/cn";
 
 type Theme = "dark" | "light";
-
-interface ThemeToggleProps {
-  onSignalHero?: boolean;
-}
 
 function subscribeTheme(callback: () => void) {
   const observer = new MutationObserver(callback);
@@ -27,7 +22,7 @@ function getServerSnapshot(): Theme {
   return "dark";
 }
 
-export function ThemeToggle({ onSignalHero = false }: ThemeToggleProps) {
+export function ThemeToggle() {
   const theme = useSyncExternalStore(
     subscribeTheme,
     getThemeSnapshot,
@@ -52,12 +47,7 @@ export function ThemeToggle({ onSignalHero = false }: ThemeToggleProps) {
         theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
       }
       title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-      className={cn(
-        "inline-flex h-10 w-10 items-center justify-center rounded-full border transition-colors",
-        onSignalHero
-          ? "border-ink/25 bg-ink/8 text-ink hover:bg-ink/15"
-          : "border-line bg-surface-card text-light hover:border-signal/60"
-      )}
+      className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line bg-surface-card text-light transition-colors hover:border-signal"
     >
       {theme === "dark" ? (
         <svg

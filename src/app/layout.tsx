@@ -32,10 +32,6 @@ const ORGANIZATION_SCHEMA = {
   email: COMPANY_PROFILE.email,
   telephone: "+2348086392101",
   foundingDate: "2026-12-02",
-  founder: {
-    "@type": "Person",
-    name: COMPANY_PROFILE.proprietor,
-  },
   address: {
     "@type": "PostalAddress",
     streetAddress: "No 5, Owodunni Street, Onipanu",

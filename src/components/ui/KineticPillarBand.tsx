@@ -41,7 +41,7 @@ export function KineticPillarBand() {
   return (
     <div
       aria-hidden="true"
-      className="relative h-32 w-full shrink-0 overflow-hidden bg-signal sm:h-40 lg:h-44"
+      className="relative h-24 w-full shrink-0 overflow-hidden border-t border-line bg-surface/60 text-light/12 sm:h-32 lg:h-36"
     >
       <div
         ref={scrollShiftRef}
@@ -62,8 +62,8 @@ export function KineticPillarBand() {
               {RIBBON_OFFSETS.map((x) => (
                 <path
                   key={x}
-                  d={`M ${x} 0 C ${x + 14} 52, ${x - 12} 128, ${x} 180 L ${x + 7} 180 C ${x - 5} 128, ${x + 21} 52, ${x + 7} 0 Z`}
-                  fill="#080a08"
+                  d={`M ${x} 0 C ${x + 14} 52, ${x - 12} 128, ${x} 180 L ${x + 6} 180 C ${x - 6} 128, ${x + 20} 52, ${x + 6} 0 Z`}
+                  fill="currentColor"
                 />
               ))}
             </pattern>

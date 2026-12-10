@@ -35,7 +35,6 @@ export const COMPANY_PROFILE = {
   email: "peter4tech@gmail.com",
   phone: "+234 808 639 2101",
   phoneHref: "tel:+2348086392101",
-  proprietor: "Peter Chima Ogba",
   registrar: "Corporate Affairs Commission (CAC), Nigeria",
 } as const;
 

@@ -50,25 +50,18 @@ export function ScrollShowcase() {
   const activePillar = SHOWCASE_PILLARS[activeIndex];
 
   return (
-    <Section
-      id="showcase"
-      surface="dark"
-      className="bg-crosshair-grid border-t-0"
-    >
+    <Section id="showcase" surface="dark-elevated" className="bg-crosshair-grid">
       {/* Top 2-Column Editorial Statement */}
       <Reveal>
         <div className="grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-12">
-          <div className="lg:col-span-7">
-            <h2 className="text-3xl leading-[1.06] font-semibold tracking-[-0.03em] text-light sm:text-4xl lg:text-[3.1rem]">
-              <span className="text-ink bg-signal px-2 py-0.5 rounded-sm mr-2 inline-block">
-                0906 Technologies,
-              </span>
-              building digital systems and IT solutions for ambitious
-              businesses.
+          <div className="min-w-0 lg:col-span-7">
+            <h2 className="text-3xl leading-[1.08] font-semibold tracking-[-0.03em] text-light text-balance sm:text-4xl lg:text-[3rem]">
+              <span className="text-signal">0906 Technologies,</span> building
+              digital systems and IT solutions for ambitious businesses.
             </h2>
           </div>
 
-          <div className="lg:col-span-5 lg:pb-1">
+          <div className="min-w-0 lg:col-span-5 lg:pb-1">
             <p className="max-w-md text-sm leading-relaxed text-light-muted sm:text-base">
               Thoughtful execution, dependable delivery, and real business
               ownership from first conversation to launch.
@@ -79,7 +72,7 @@ export function ScrollShowcase() {
 
       {/* Matured Split Architectural Showcase Card */}
       <Reveal delayMs={100}>
-        <div className="mt-12 overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl shadow-black/15">
+        <div className="mt-10 overflow-hidden rounded-2xl border border-line bg-surface shadow-xl shadow-black/10 sm:mt-12">
           <div className="grid lg:grid-cols-12">
             {/* Left: Editorial Studio Photograph + Subtle Caption Overlay */}
             <div className="relative min-h-72 overflow-hidden sm:min-h-96 lg:col-span-7 lg:min-h-120">
@@ -93,12 +86,12 @@ export function ScrollShowcase() {
               />
               <div
                 aria-hidden="true"
-                className="absolute inset-0 bg-linear-to-t from-[#080a08]/90 via-[#080a08]/25 to-transparent"
+                className="absolute inset-0 bg-linear-to-t from-[#09090b]/90 via-[#09090b]/25 to-transparent"
               />
 
               <div className="absolute right-0 bottom-0 left-0 flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-end sm:p-7">
                 <div className="max-w-md">
-                  <p className="font-mono text-[11px] uppercase tracking-widest text-signal">
+                  <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-blue-400">
                     {activePillar.headline}
                   </p>
                   <p className="mt-1.5 text-sm leading-relaxed text-white/90">
@@ -108,7 +101,7 @@ export function ScrollShowcase() {
 
                 <Link
                   href="/capabilities"
-                  className="inline-flex shrink-0 items-center gap-2 rounded-full border border-white/25 bg-[#080a08]/80 px-4 py-2 font-mono text-xs font-medium text-white backdrop-blur-md transition-colors hover:border-signal hover:text-signal"
+                  className="inline-flex shrink-0 items-center gap-2 rounded-full border border-white/25 bg-[#09090b]/80 px-4 py-2 font-mono text-xs font-medium text-white backdrop-blur-md transition-colors hover:border-blue-400 hover:text-blue-300"
                 >
                   <span>All Services</span>
                   <span aria-hidden="true">&rarr;</span>
@@ -116,7 +109,7 @@ export function ScrollShowcase() {
               </div>
             </div>
 
-            {/* Right: 4 Stacked Matured Rows (No Numbers) */}
+            {/* Right: 4 Stacked Interactive Rows */}
             <div
               role="tablist"
               aria-label="0906 Technologies core business pillars"
@@ -133,25 +126,25 @@ export function ScrollShowcase() {
                     onClick={() => setActiveIndex(idx)}
                     onMouseEnter={() => setActiveIndex(idx)}
                     className={cn(
-                      "group flex flex-1 flex-col justify-center px-6 py-6 text-left transition-colors duration-200 sm:px-8",
+                      "group flex flex-1 flex-col justify-center px-6 py-5 text-left transition-colors duration-200 sm:px-8 sm:py-6",
                       selected
-                        ? "bg-hover-surface border-l-2 border-l-signal"
+                        ? "border-l-2 border-l-signal bg-hover-surface"
                         : "hover:bg-hover-surface"
                     )}
                   >
                     <div className="flex w-full items-center justify-between gap-4">
-                      <div>
+                      <div className="min-w-0">
                         <span
                           className={cn(
-                            "block text-2xl font-semibold tracking-tight transition-colors sm:text-[1.75rem]",
+                            "block text-xl font-semibold tracking-tight transition-colors sm:text-2xl",
                             selected
-                              ? "text-light"
-                              : "text-light/85 group-hover:text-light"
+                              ? "text-signal"
+                              : "text-light group-hover:text-signal"
                           )}
                         >
                           {pillar.headline}
                         </span>
-                        <span className="mt-1.5 block text-sm text-light-muted">
+                        <span className="mt-1 block text-sm text-light-muted">
                           {pillar.subtitle}
                         </span>
                       </div>
@@ -160,7 +153,7 @@ export function ScrollShowcase() {
                         className={cn(
                           "font-mono text-sm transition-transform duration-200",
                           selected
-                            ? "translate-x-0 text-light"
+                            ? "translate-x-0 text-signal"
                             : "-translate-x-1 text-light-muted opacity-0 group-hover:translate-x-0 group-hover:opacity-100"
                         )}
                       >
