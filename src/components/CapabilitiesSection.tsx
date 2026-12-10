@@ -1,69 +1,9 @@
+import Image from "next/image";
+import Link from "next/link";
 import { Reveal } from "@/components/ui/Reveal";
 import { Section, SectionHeader } from "@/components/ui/Section";
-import { SpotlightCard } from "@/components/ui/SpotlightCard";
 import { CAPABILITIES } from "@/data/company";
-
-function CapabilityIcon({ id }: { id: string }) {
-  if (id === "custom-software") {
-    return (
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        className="h-5 w-5 text-signal"
-      >
-        <rect x="3" y="4" width="18" height="16" rx="2" />
-        <path d="M8 9l-3 3 3 3M16 9l3 3-3 3M13 8l-2 8" />
-      </svg>
-    );
-  }
-  if (id === "technical-consultancy") {
-    return (
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        className="h-5 w-5 text-signal"
-      >
-        <circle cx="12" cy="12" r="9" />
-        <path d="M12 7v5l3 3" />
-      </svg>
-    );
-  }
-  if (id === "cloud-systems") {
-    return (
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        className="h-5 w-5 text-signal"
-      >
-        <rect x="3" y="4" width="18" height="6" rx="1.5" />
-        <rect x="3" y="14" width="18" height="6" rx="1.5" />
-        <circle cx="7" cy="7" r="1" fill="currentColor" />
-        <circle cx="7" cy="17" r="1" fill="currentColor" />
-      </svg>
-    );
-  }
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      className="h-5 w-5 text-signal"
-    >
-      <path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8" />
-    </svg>
-  );
-}
+import { cn } from "@/lib/cn";
 
 export function CapabilitiesSection() {
   return (
@@ -76,49 +16,90 @@ export function CapabilitiesSection() {
         />
       </Reveal>
 
-      <div className="mt-12 grid gap-6 md:grid-cols-2">
-        {CAPABILITIES.map((cap, idx) => (
-          <Reveal key={cap.id} delayMs={idx * 80}>
-            <SpotlightCard className="h-full p-6 sm:p-8">
-              <article className="flex h-full flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between border-b border-line pb-4">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-signal/25 bg-signal-soft">
-                      <CapabilityIcon id={cap.id} />
-                    </span>
-                    <span className="rounded-full border border-line bg-surface-card px-3 py-1 font-mono text-[11px] text-light-muted">
+      <div className="mt-12 space-y-8 sm:space-y-10">
+        {CAPABILITIES.map((cap, idx) => {
+          const isReversed = idx % 2 === 1;
+          return (
+            <Reveal key={cap.id} delayMs={idx * 60}>
+              <article className="group overflow-hidden rounded-2xl border border-line bg-surface shadow-sm transition-colors duration-300 hover:border-line-strong">
+                <div className="grid lg:grid-cols-12">
+                  {/* Editorial Visual Column */}
+                  <div
+                    className={cn(
+                      "relative aspect-16/10 w-full overflow-hidden bg-surface-card lg:col-span-6 lg:aspect-auto lg:min-h-92",
+                      isReversed && "lg:order-2"
+                    )}
+                  >
+                    <Image
+                      src={cap.image}
+                      alt={cap.imageAlt}
+                      fill
+                      sizes="(max-width: 1024px) 100vw, 50vw"
+                      className="object-cover object-center transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-linear-to-t from-[#09090b]/60 via-transparent to-transparent"
+                    />
+                    <span className="absolute top-4 left-4 rounded-full border border-white/20 bg-[#09090b]/75 px-3.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-white backdrop-blur-md">
                       {cap.tag}
                     </span>
                   </div>
 
-                  <h3 className="mt-5 text-xl font-semibold tracking-tight text-light">
-                    {cap.title}
-                  </h3>
-                  <p className="mt-3 text-sm leading-relaxed text-light-muted">
-                    {cap.summary}
-                  </p>
-                </div>
+                  {/* User-Centric Content Column */}
+                  <div
+                    className={cn(
+                      "flex flex-col justify-between p-6 sm:p-8 lg:col-span-6 lg:p-10",
+                      isReversed && "lg:order-1"
+                    )}
+                  >
+                    <div>
+                      <p className="font-mono text-[11px] font-medium text-signal">
+                        {cap.idealFor}
+                      </p>
+                      <h3 className="mt-2.5 text-2xl font-semibold tracking-tight text-light sm:text-[1.75rem]">
+                        {cap.title}
+                      </h3>
+                      <p className="mt-3 text-sm leading-relaxed text-light-muted sm:text-base">
+                        {cap.summary}
+                      </p>
 
-                <ul className="mt-6 space-y-2.5 border-t border-line pt-5">
-                  {cap.deliverables.map((item) => (
-                    <li
-                      key={item}
-                      className="flex items-start gap-2.5 text-sm text-light/90"
-                    >
-                      <span
-                        aria-hidden="true"
-                        className="mt-0.5 font-mono text-xs font-bold text-emerald"
+                      <ul className="mt-6 space-y-2.5 border-t border-line pt-5">
+                        {cap.deliverables.map((item) => (
+                          <li
+                            key={item}
+                            className="flex items-start gap-2.5 text-sm text-light/90"
+                          >
+                            <span
+                              aria-hidden="true"
+                              className="mt-0.5 font-mono text-xs font-bold text-emerald"
+                            >
+                              ✓
+                            </span>
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="mt-8 flex items-center justify-between border-t border-line pt-5">
+                      <Link
+                        href="/contact"
+                        className="inline-flex items-center gap-2 font-mono text-xs font-semibold text-signal transition-colors hover:underline"
                       >
-                        ✓
+                        <span>Discuss {cap.tag}</span>
+                        <span aria-hidden="true">&rarr;</span>
+                      </Link>
+                      <span className="text-xs text-light-muted">
+                        Tailored to your business
                       </span>
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
+                    </div>
+                  </div>
+                </div>
               </article>
-            </SpotlightCard>
-          </Reveal>
-        ))}
+            </Reveal>
+          );
+        })}
       </div>
     </Section>
   );

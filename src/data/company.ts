@@ -1,9 +1,12 @@
 export interface CapabilityItem {
   id: string;
   tag: string;
+  idealFor: string;
   title: string;
   summary: string;
   deliverables: string[];
+  image: string;
+  imageAlt: string;
 }
 
 export interface ProcessTab {
@@ -61,6 +64,7 @@ export const CAPABILITIES: CapabilityItem[] = [
   {
     id: "custom-software",
     tag: "Digital Platforms",
+    idealFor: "Ideal for businesses launching or modernizing their online presence",
     title: "Websites, Portals & Custom Business Apps",
     summary:
       "We design and build fast, reliable websites, customer portals, and internal business tools tailored to how your company actually operates.",
@@ -69,10 +73,13 @@ export const CAPABILITIES: CapabilityItem[] = [
       "Customer portals, dashboards & booking systems",
       "Clean user experience built for trust and conversion",
     ],
+    image: "/images/studio-team.jpg",
+    imageAlt: "0906 Technologies team designing modern business web platforms",
   },
   {
     id: "technical-consultancy",
     tag: "IT Advisory",
+    idealFor: "Ideal for leadership teams planning digital growth or system upgrades",
     title: "Digital Strategy & IT Consultancy",
     summary:
       "Clear, practical guidance for business leaders making technology decisions—helping you choose the right tools, avoid costly mistakes, and scale smoothly.",
@@ -81,10 +88,13 @@ export const CAPABILITIES: CapabilityItem[] = [
       "Independent review of existing systems & vendors",
       "Clear IT advisory aligned with your commercial goals",
     ],
+    image: "/images/advisory-session.jpg",
+    imageAlt: "Executives and technology advisor reviewing a strategic roadmap",
   },
   {
     id: "cloud-systems",
     tag: "Cloud & Operations",
+    idealFor: "Ideal for companies requiring dependable uptime and data protection",
     title: "Reliable Cloud Hosting & System Uptime",
     summary:
       "We set up secure, dependable hosting and automated backups so your business platforms stay fast, protected, and online around the clock.",
@@ -93,10 +103,13 @@ export const CAPABILITIES: CapabilityItem[] = [
       "Automated backups, security & performance monitoring",
       "Predictable, low-maintenance ongoing operations",
     ],
+    image: "/images/cloud-infrastructure.jpg",
+    imageAlt: "Cloud operations and system uptime monitoring workspace",
   },
   {
     id: "automation",
     tag: "Workflow Systems",
+    idealFor: "Ideal for teams looking to eliminate repetitive manual work",
     title: "Business Process & Workflow Automation",
     summary:
       "Save hours of repetitive manual work by connecting your existing tools, automating routine reports, and streamlining customer follow-ups.",
@@ -105,6 +118,8 @@ export const CAPABILITIES: CapabilityItem[] = [
       "Streamlined document handling & internal workflows",
       "Seamless integration between your existing business tools",
     ],
+    image: "/images/workflow-systems.jpg",
+    imageAlt: "Operations workspace showing streamlined business workflows",
   },
 ];
 
