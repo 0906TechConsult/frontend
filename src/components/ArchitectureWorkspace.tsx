@@ -4,27 +4,8 @@ import { useRef, useState } from "react";
 import { Card } from "@/components/ui/Card";
 import { Reveal } from "@/components/ui/Reveal";
 import { Section, SectionHeader } from "@/components/ui/Section";
-import { PROCESS_TABS } from "@/data/company";
+import { DELIVERY_STEPS, PROCESS_TABS } from "@/data/company";
 import { cn } from "@/lib/cn";
-
-const DELIVERY_STEPS = [
-  {
-    name: "Discovery",
-    detail: "We listen to your goals, customer needs, and business priorities.",
-  },
-  {
-    name: "Blueprint",
-    detail: "You receive a clear plan, timeline, and design before we build.",
-  },
-  {
-    name: "Delivery",
-    detail: "Weekly progress updates with real previews you can test anytime.",
-  },
-  {
-    name: "Launch & Care",
-    detail: "Smooth go-live, full ownership handover, and ongoing support.",
-  },
-] as const;
 
 export function ArchitectureWorkspace() {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -56,7 +37,7 @@ export function ArchitectureWorkspace() {
         />
       </Reveal>
 
-      {/* Interactive Delivery Pipeline (No Numbers) */}
+      {/* Interactive Delivery Pipeline */}
       <Reveal delayMs={80}>
         <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {DELIVERY_STEPS.map((item, idx) => {
@@ -99,13 +80,13 @@ export function ArchitectureWorkspace() {
         </div>
       </Reveal>
 
-      {/* Business Partnership Tabs */}
+      {/* Business Partnership Tabs (Horizontally scrollable on narrow mobile) */}
       <Reveal delayMs={140}>
         <Card variant="terminal" className="mt-8 overflow-hidden">
           <div
             role="tablist"
             aria-label="How 0906 Technologies delivers"
-            className="flex flex-wrap items-center border-b border-line bg-surface-card"
+            className="flex flex-nowrap items-center overflow-x-auto border-b border-line bg-surface-card"
           >
             {PROCESS_TABS.map((tab, idx) => {
               const selected = idx === activeIndex;
@@ -124,7 +105,7 @@ export function ArchitectureWorkspace() {
                   onClick={() => setActiveIndex(idx)}
                   onKeyDown={(e) => handleKeyDown(e, idx)}
                   className={cn(
-                    "min-h-12 border-r border-line px-6 py-3 font-mono text-xs transition-colors",
+                    "min-h-12 shrink-0 whitespace-nowrap border-r border-line px-5 py-3 font-mono text-xs transition-colors sm:px-6",
                     selected
                       ? "border-b-2 border-b-signal bg-surface font-semibold text-light"
                       : "text-light-muted hover:bg-hover-surface hover:text-light"
@@ -140,9 +121,9 @@ export function ArchitectureWorkspace() {
             id={`panel-${activeTab.id}`}
             role="tabpanel"
             aria-labelledby={`tab-${activeTab.id}`}
-            className="grid gap-8 p-6 lg:grid-cols-12 lg:p-8"
+            className="grid gap-8 p-5 sm:p-6 lg:grid-cols-12 lg:p-8"
           >
-            <div className="flex flex-col justify-between lg:col-span-5">
+            <div className="flex min-w-0 flex-col justify-between lg:col-span-5">
               <div>
                 <span className="font-mono text-xs uppercase tracking-wider text-emerald">
                   {activeTab.label}
@@ -172,7 +153,7 @@ export function ArchitectureWorkspace() {
               </dl>
             </div>
 
-            <div className="grid gap-4 lg:col-span-7">
+            <div className="grid min-w-0 gap-4 lg:col-span-7">
               {activeTab.points.map((point) => (
                 <div
                   key={point.title}

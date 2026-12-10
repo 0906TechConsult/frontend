@@ -19,7 +19,7 @@ export function PageHero({
   actions,
 }: PageHeroProps) {
   return (
-    <section className="relative overflow-hidden border-b border-line bg-canvas bg-crosshair-grid py-16 sm:py-20">
+    <section className="relative overflow-hidden border-b border-line bg-canvas bg-crosshair-grid pt-28 pb-16 sm:pt-32 sm:pb-20">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-36 left-1/2 h-95 w-180 -translate-x-1/2 rounded-full bg-signal/8 blur-[130px]"

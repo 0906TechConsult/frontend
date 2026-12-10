@@ -5,45 +5,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/Section";
+import { SHOWCASE_PILLARS } from "@/data/company";
 import { cn } from "@/lib/cn";
-
-interface ShowcasePillar {
-  id: string;
-  headline: string;
-  subtitle: string;
-  detail: string;
-}
-
-const SHOWCASE_PILLARS: ShowcasePillar[] = [
-  {
-    id: "platforms",
-    headline: "Web & Portals",
-    subtitle: "Websites & client platforms built to earn trust",
-    detail:
-      "Fast, mobile-ready company websites, customer portals, and booking systems tailored to how your business operates.",
-  },
-  {
-    id: "advisory",
-    headline: "IT Advisory",
-    subtitle: "Practical digital strategy without guesswork",
-    detail:
-      "Clear, executive-level technology guidance so your business invests in tools that deliver measurable return.",
-  },
-  {
-    id: "cloud",
-    headline: "Cloud & Uptime",
-    subtitle: "Secure hosting, backups & daily reliability",
-    detail:
-      "Protected company data, automated backups, and dependable uptime so your operations run smoothly every day.",
-  },
-  {
-    id: "automation",
-    headline: "Workflow Systems",
-    subtitle: "Connected workflows that save hours weekly",
-    detail:
-      "Streamlined inquiries, automated reporting, and connected business tools integrated cleanly into your operations.",
-  },
-];
 
 export function ScrollShowcase() {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -53,7 +16,7 @@ export function ScrollShowcase() {
     <Section id="showcase" surface="dark-elevated" className="bg-crosshair-grid">
       {/* Top 2-Column Editorial Statement */}
       <Reveal>
-        <div className="grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-12">
+        <div className="grid gap-6 lg:grid-cols-12 lg:items-end lg:gap-12">
           <div className="min-w-0 lg:col-span-7">
             <h2 className="text-3xl leading-[1.08] font-semibold tracking-[-0.03em] text-light text-balance sm:text-4xl lg:text-[3rem]">
               <span className="text-signal">0906 Technologies,</span> building
@@ -74,34 +37,53 @@ export function ScrollShowcase() {
       <Reveal delayMs={100}>
         <div className="mt-10 overflow-hidden rounded-2xl border border-line bg-surface shadow-xl shadow-black/10 sm:mt-12">
           <div className="grid lg:grid-cols-12">
-            {/* Left: Editorial Studio Photograph + Subtle Caption Overlay */}
-            <div className="relative min-h-72 overflow-hidden sm:min-h-96 lg:col-span-7 lg:min-h-120">
-              <Image
-                src="/images/studio-team.jpg"
-                alt="0906 Technologies team collaborating on business digital systems"
-                fill
-                sizes="(max-width: 1024px) 100vw, 58vw"
-                className="object-cover object-center transition-transform duration-700 ease-out hover:scale-[1.02]"
-                priority
-              />
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 bg-linear-to-t from-[#09090b]/90 via-[#09090b]/25 to-transparent"
-              />
+            {/* Left: Editorial Studio Photograph + Responsive Caption */}
+            <div className="flex flex-col lg:col-span-7">
+              <div className="relative aspect-16/10 w-full overflow-hidden sm:aspect-auto sm:min-h-96 lg:h-full lg:min-h-120">
+                <Image
+                  src="/images/studio-team.jpg"
+                  alt="0906 Technologies team collaborating on business digital systems"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 58vw"
+                  className="object-cover object-center transition-transform duration-700 ease-out hover:scale-[1.02]"
+                />
+                <div
+                  aria-hidden="true"
+                  className="hidden sm:block absolute inset-0 bg-linear-to-t from-[#09090b]/90 via-[#09090b]/25 to-transparent"
+                />
 
-              <div className="absolute right-0 bottom-0 left-0 flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-end sm:p-7">
-                <div className="max-w-md">
-                  <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-blue-400">
-                    {activePillar.headline}
-                  </p>
-                  <p className="mt-1.5 text-sm leading-relaxed text-white/90">
-                    {activePillar.detail}
-                  </p>
+                {/* Desktop/Tablet Overlay Caption */}
+                <div className="hidden sm:flex absolute right-0 bottom-0 left-0 flex-row items-end justify-between gap-4 p-7">
+                  <div className="max-w-md">
+                    <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-blue-400">
+                      {activePillar.headline}
+                    </p>
+                    <p className="mt-1.5 text-sm leading-relaxed text-white/90">
+                      {activePillar.detail}
+                    </p>
+                  </div>
+
+                  <Link
+                    href="/capabilities"
+                    className="inline-flex shrink-0 items-center gap-2 rounded-full border border-white/25 bg-[#09090b]/80 px-4 py-2 font-mono text-xs font-medium text-white backdrop-blur-md transition-colors hover:border-blue-400 hover:text-blue-300"
+                  >
+                    <span>All Services</span>
+                    <span aria-hidden="true">&rarr;</span>
+                  </Link>
                 </div>
+              </div>
 
+              {/* Mobile Caption Below Image (Never overlaps photo) */}
+              <div className="border-t border-line bg-surface-card p-5 sm:hidden">
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-signal">
+                  {activePillar.headline}
+                </p>
+                <p className="mt-1.5 text-sm leading-relaxed text-light-muted">
+                  {activePillar.detail}
+                </p>
                 <Link
                   href="/capabilities"
-                  className="inline-flex shrink-0 items-center gap-2 rounded-full border border-white/25 bg-[#09090b]/80 px-4 py-2 font-mono text-xs font-medium text-white backdrop-blur-md transition-colors hover:border-blue-400 hover:text-blue-300"
+                  className="mt-4 inline-flex items-center gap-2 rounded-full border border-line-strong bg-surface px-4 py-2 font-mono text-xs font-medium text-light"
                 >
                   <span>All Services</span>
                   <span aria-hidden="true">&rarr;</span>
@@ -126,7 +108,7 @@ export function ScrollShowcase() {
                     onClick={() => setActiveIndex(idx)}
                     onMouseEnter={() => setActiveIndex(idx)}
                     className={cn(
-                      "group flex flex-1 flex-col justify-center px-6 py-5 text-left transition-colors duration-200 sm:px-8 sm:py-6",
+                      "group flex flex-1 flex-col justify-center px-5 py-4 text-left transition-colors duration-200 sm:px-8 sm:py-6",
                       selected
                         ? "border-l-2 border-l-signal bg-hover-surface"
                         : "hover:bg-hover-surface"
@@ -136,7 +118,7 @@ export function ScrollShowcase() {
                       <div className="min-w-0">
                         <span
                           className={cn(
-                            "block text-xl font-semibold tracking-tight transition-colors sm:text-2xl",
+                            "block text-lg font-semibold tracking-tight transition-colors sm:text-2xl",
                             selected
                               ? "text-signal"
                               : "text-light group-hover:text-signal"
@@ -144,7 +126,7 @@ export function ScrollShowcase() {
                         >
                           {pillar.headline}
                         </span>
-                        <span className="mt-1 block text-sm text-light-muted">
+                        <span className="mt-1 block text-xs text-light-muted sm:text-sm">
                           {pillar.subtitle}
                         </span>
                       </div>

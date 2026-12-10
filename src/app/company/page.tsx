@@ -8,33 +8,12 @@ import { PageHero } from "@/components/ui/PageHero";
 import { Reveal } from "@/components/ui/Reveal";
 import { Section, SectionHeader } from "@/components/ui/Section";
 import { SpotlightCard } from "@/components/ui/SpotlightCard";
-import { COMPANY_PROFILE } from "@/data/company";
+import { COMPANY_PROFILE, OPERATING_PRINCIPLES } from "@/data/company";
 
 export const metadata: Metadata = {
   title: "About Us | 0906 TECHNOLOGIES",
   description: `${COMPANY_PROFILE.name} — Helping growing organizations and enterprises build dependable digital platforms, streamline operations, and scale their IT experience.`,
 };
-
-const OPERATING_PRINCIPLES = [
-  {
-    tag: "Clarity",
-    title: "Business Outcomes First",
-    description:
-      "Every technology recommendation is anchored in measurable commercial value—helping your team serve customers faster, reduce manual friction, and scale with confidence.",
-  },
-  {
-    tag: "Accountability",
-    title: "Direct, Transparent Delivery",
-    description:
-      "No bloated layers or confusing jargon. You receive clear timelines, weekly milestone visibility, and direct access to the team delivering your platform.",
-  },
-  {
-    tag: "Ownership",
-    title: "Built for Long-Term Value",
-    description:
-      "We engineer dependable, maintainable digital systems with full client ownership—ensuring your business retains complete control over its assets and growth.",
-  },
-] as const;
 
 export default function CompanyPage() {
   return (

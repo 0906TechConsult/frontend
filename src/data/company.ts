@@ -190,6 +190,102 @@ export const PROCESS_TABS: ProcessTab[] = [
   },
 ];
 
+export interface ShowcasePillar {
+  id: string;
+  headline: string;
+  subtitle: string;
+  detail: string;
+}
+
+export interface DeliveryStep {
+  name: string;
+  detail: string;
+}
+
+export interface OperatingPrinciple {
+  tag: string;
+  title: string;
+  description: string;
+}
+
+export const HERO_PILLARS = [
+  { label: "SERVICES", value: "Digital & IT Solutions" },
+  { label: "FOCUS", value: "Reliable & Scalable" },
+  { label: "APPROACH", value: "Direct & Transparent" },
+  { label: "LOCATION", value: "Lagos • Global" },
+] as const;
+
+export const SHOWCASE_PILLARS: ShowcasePillar[] = [
+  {
+    id: "platforms",
+    headline: "Web & Portals",
+    subtitle: "Websites & client platforms built to earn trust",
+    detail:
+      "Fast, mobile-ready company websites, customer portals, and booking systems tailored to how your business operates.",
+  },
+  {
+    id: "advisory",
+    headline: "IT Advisory",
+    subtitle: "Practical digital strategy without guesswork",
+    detail:
+      "Clear, executive-level technology guidance so your business invests in tools that deliver measurable return.",
+  },
+  {
+    id: "cloud",
+    headline: "Cloud & Uptime",
+    subtitle: "Secure hosting, backups & daily reliability",
+    detail:
+      "Protected company data, automated backups, and dependable uptime so your operations run smoothly every day.",
+  },
+  {
+    id: "automation",
+    headline: "Workflow Systems",
+    subtitle: "Connected workflows that save hours weekly",
+    detail:
+      "Streamlined inquiries, automated reporting, and connected business tools integrated cleanly into your operations.",
+  },
+];
+
+export const DELIVERY_STEPS: DeliveryStep[] = [
+  {
+    name: "Discovery",
+    detail: "We listen to your goals, customer needs, and business priorities.",
+  },
+  {
+    name: "Blueprint",
+    detail: "You receive a clear plan, timeline, and design before we build.",
+  },
+  {
+    name: "Delivery",
+    detail: "Weekly progress updates with real previews you can test anytime.",
+  },
+  {
+    name: "Launch & Care",
+    detail: "Smooth go-live, full ownership handover, and ongoing support.",
+  },
+];
+
+export const OPERATING_PRINCIPLES: OperatingPrinciple[] = [
+  {
+    tag: "Clarity",
+    title: "Business Outcomes First",
+    description:
+      "Every technology recommendation is anchored in measurable commercial value—helping your team serve customers faster, reduce manual friction, and scale with confidence.",
+  },
+  {
+    tag: "Accountability",
+    title: "Direct, Transparent Delivery",
+    description:
+      "No bloated layers or confusing jargon. You receive clear timelines, weekly milestone visibility, and direct access to the team delivering your platform.",
+  },
+  {
+    tag: "Ownership",
+    title: "Built for Long-Term Value",
+    description:
+      "We engineer dependable, maintainable digital systems with full client ownership—ensuring your business retains complete control over its assets and growth.",
+  },
+];
+
 export const FAQ_ITEMS: FaqItem[] = [
   {
     id: "faq-services",
