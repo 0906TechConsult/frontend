@@ -60,6 +60,7 @@ export const NAV_ROUTES = [
   { label: "Services", href: "/capabilities" },
   { label: "Case Studies", href: "/projects" },
   { label: "How We Work", href: "/architecture" },
+  { label: "Careers", href: "/careers" },
   { label: "About Us", href: "/company" },
   { label: "Contact", href: "/contact" },
 ] as const;

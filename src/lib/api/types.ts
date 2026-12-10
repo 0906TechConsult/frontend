@@ -4,6 +4,7 @@ export type InquiryType =
   | "investor"
   | "founder"
   | "enterprise_client"
+  | "training"
   | "general";
 
 export type InquiryStatus = "new" | "reviewing" | "contacted" | "archived";
