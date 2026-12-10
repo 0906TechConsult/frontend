@@ -37,9 +37,9 @@ export function ScrollShowcase() {
       <Reveal delayMs={100}>
         <div className="mt-10 overflow-hidden rounded-2xl border border-line bg-surface shadow-xl shadow-black/10 sm:mt-12">
           <div className="grid lg:grid-cols-12">
-            {/* Left: Crossfading Editorial Photographs + Responsive Caption */}
+            {/* Left: Smooth Blur/Scale Crossfading Photographs + Keyed Caption */}
             <div className="flex flex-col lg:col-span-7">
-              <div className="relative aspect-16/10 w-full overflow-hidden sm:aspect-auto sm:min-h-96 lg:h-full lg:min-h-120">
+              <div className="relative aspect-16/10 w-full overflow-hidden sm:aspect-auto sm:min-h-96 lg:h-full lg:min-h-124">
                 {SHOWCASE_PILLARS.map((pillar, idx) => {
                   const isActive = idx === activeIndex;
                   return (
@@ -50,33 +50,33 @@ export function ScrollShowcase() {
                       fill
                       sizes="(max-width: 1024px) 100vw, 58vw"
                       className={cn(
-                        "object-cover object-center transition-all duration-700 ease-out",
+                        "object-cover object-center transition-all duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform",
                         isActive
-                          ? "scale-100 opacity-100"
-                          : "pointer-events-none scale-[1.03] opacity-0"
+                          ? "scale-100 opacity-100 blur-none"
+                          : "pointer-events-none scale-105 opacity-0 blur-[6px]"
                       )}
                     />
                   );
                 })}
                 <div
                   aria-hidden="true"
-                  className="hidden sm:block absolute inset-0 bg-linear-to-t from-[#09090b]/90 via-[#09090b]/25 to-transparent"
+                  className="hidden sm:block absolute inset-0 bg-linear-to-t from-[#09090b]/92 via-[#09090b]/30 to-transparent"
                 />
 
-                {/* Desktop/Tablet Overlay Caption */}
+                {/* Desktop/Tablet Overlay Caption with Keyed Transition */}
                 <div className="hidden sm:flex absolute right-0 bottom-0 left-0 flex-row items-end justify-between gap-4 p-7">
-                  <div className="max-w-md">
+                  <div key={activePillar.id} className="panel-fade-in max-w-md">
                     <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-blue-400">
                       {activePillar.headline}
                     </p>
-                    <p className="mt-1.5 text-sm leading-relaxed text-white/90">
+                    <p className="mt-1.5 text-sm leading-relaxed text-white/95">
                       {activePillar.detail}
                     </p>
                   </div>
 
                   <Link
                     href="/capabilities"
-                    className="inline-flex shrink-0 items-center gap-2 rounded-full border border-white/25 bg-[#09090b]/80 px-4 py-2 font-mono text-xs font-medium text-white backdrop-blur-md transition-colors hover:border-blue-400 hover:text-blue-300"
+                    className="inline-flex shrink-0 items-center gap-2 rounded-full border border-white/25 bg-[#09090b]/80 px-4 py-2 font-mono text-xs font-medium text-white backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-400 hover:text-blue-300"
                   >
                     <span>All Services</span>
                     <span aria-hidden="true">&rarr;</span>
@@ -86,12 +86,14 @@ export function ScrollShowcase() {
 
               {/* Mobile Caption Below Image */}
               <div className="border-t border-line bg-surface-card p-5 sm:hidden">
-                <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-signal">
-                  {activePillar.headline}
-                </p>
-                <p className="mt-1.5 text-sm leading-relaxed text-light-muted">
-                  {activePillar.detail}
-                </p>
+                <div key={activePillar.id} className="panel-fade-in">
+                  <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-signal">
+                    {activePillar.headline}
+                  </p>
+                  <p className="mt-1.5 text-sm leading-relaxed text-light-muted">
+                    {activePillar.detail}
+                  </p>
+                </div>
                 <Link
                   href="/capabilities"
                   className="mt-4 inline-flex items-center gap-2 rounded-full border border-line-strong bg-surface px-4 py-2 font-mono text-xs font-medium text-light"
@@ -119,17 +121,24 @@ export function ScrollShowcase() {
                     onClick={() => setActiveIndex(idx)}
                     onMouseEnter={() => setActiveIndex(idx)}
                     className={cn(
-                      "group flex flex-1 flex-col justify-center px-5 py-4 text-left transition-colors duration-200 sm:px-8 sm:py-6",
+                      "group relative flex flex-1 flex-col justify-center px-5 py-4 text-left transition-all duration-300 ease-out sm:px-8 sm:py-6",
                       selected
-                        ? "border-l-2 border-l-signal bg-hover-surface"
-                        : "hover:bg-hover-surface"
+                        ? "bg-hover-surface"
+                        : "hover:bg-hover-surface/60"
                     )}
                   >
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "absolute top-0 bottom-0 left-0 w-0.5 bg-signal transition-transform duration-300 ease-out origin-center",
+                        selected ? "scale-y-100" : "scale-y-0"
+                      )}
+                    />
                     <div className="flex w-full items-center justify-between gap-4">
                       <div className="min-w-0">
                         <span
                           className={cn(
-                            "block text-lg font-semibold tracking-tight transition-colors sm:text-2xl",
+                            "block text-lg font-semibold tracking-tight transition-colors duration-200 sm:text-2xl",
                             selected
                               ? "text-signal"
                               : "text-light group-hover:text-signal"
@@ -144,10 +153,10 @@ export function ScrollShowcase() {
                       <span
                         aria-hidden="true"
                         className={cn(
-                          "font-mono text-sm transition-transform duration-200",
+                          "font-mono text-sm transition-all duration-300 ease-out",
                           selected
-                            ? "translate-x-0 text-signal"
-                            : "-translate-x-1 text-light-muted opacity-0 group-hover:translate-x-0 group-hover:opacity-100"
+                            ? "translate-x-0 text-signal opacity-100"
+                            : "-translate-x-2 text-light-muted opacity-0 group-hover:translate-x-0 group-hover:opacity-100"
                         )}
                       >
                         &rarr;
