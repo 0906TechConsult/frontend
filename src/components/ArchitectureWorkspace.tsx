@@ -33,7 +33,7 @@ export function ArchitectureWorkspace() {
         <SectionHeader
           eyebrow="How We Work"
           title="Simple, transparent delivery from idea to launch."
-          description="No confusing jargon or surprises. Our delivery process keeps your leadership team informed at every milestone."
+          description="Our delivery process keeps your leadership team informed, aligned, and in control at every milestone."
         />
       </Reveal>
 

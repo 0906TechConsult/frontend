@@ -8,7 +8,7 @@ import { PageHero } from "@/components/ui/PageHero";
 export const metadata: Metadata = {
   title: "Contact Us | 0906 TECHNOLOGIES",
   description:
-    "Reach 0906 Technologies at No 5, Owodunni Street, Onipanu, Lagos State, Nigeria—or send a quick message to start a business conversation.",
+    "Send a quick message or reach 0906 Technologies by email or phone to discuss your business website, digital tools, or IT needs.",
 };
 
 export default function ContactPage() {
@@ -18,9 +18,9 @@ export default function ContactPage() {
       <main id="main-content" className="flex-1">
         <PageHero
           routeLabel="Contact"
-          badgeText="DIRECT ACCESS • LAGOS, NIGERIA"
-          title="Let's talk about your business goals."
-          description="No complicated forms or technical jargon. Tell us what you need in plain language, or reach our Lagos office directly."
+          badgeText="DIRECT RESPONSE • LAGOS & WORLDWIDE"
+          title="Let's talk about your business."
+          description="Share what you're looking to build or improve for your business, and our team will respond within one business day."
         />
 
         <ContactSection />

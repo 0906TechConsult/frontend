@@ -34,7 +34,6 @@ const ORGANIZATION_SCHEMA = {
   foundingDate: "2026-12-02",
   address: {
     "@type": "PostalAddress",
-    streetAddress: "No 5, Owodunni Street, Onipanu",
     addressLocality: "Lagos",
     addressRegion: "Lagos State",
     addressCountry: "NG",

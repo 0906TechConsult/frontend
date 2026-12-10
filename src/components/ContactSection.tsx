@@ -5,72 +5,20 @@ import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/Section";
 import { COMPANY_PROFILE } from "@/data/company";
-import { cn } from "@/lib/cn";
 
 type FieldName = "name" | "email" | "message";
 type FieldErrors = Partial<Record<FieldName, string>>;
-type CopiedKey = "email" | "phone" | "address" | null;
 
-const SCOPE_OPTIONS = [
-  "Company Website or Client Portal",
-  "IT & Digital Strategy Advice",
-  "Cloud Hosting & System Care",
-  "Streamlining Daily Workflows",
-] as const;
-
-const TIMELINE_OPTIONS = [
-  "As soon as possible",
-  "Within 1–2 months",
-  "3+ months / Exploring",
-] as const;
-
-const CHANNEL_OPTIONS = ["Email", "Phone Call", "WhatsApp"] as const;
-
-const MESSAGE_STARTERS = [
-  {
-    label: "New company website",
-    template:
-      "We are looking to build a modern, trustworthy website for our business so customers can learn about what we do and contact us easily.",
-  },
-  {
-    label: "Improve existing tools",
-    template:
-      "We currently use a few separate tools for our daily operations and would like help connecting or upgrading them so our team saves time.",
-  },
-  {
-    label: "Not sure yet — need advice",
-    template:
-      "We have a business goal in mind and would like a straightforward conversation to understand our best technology options and budget.",
-  },
-] as const;
-
-const WHAT_HAPPENS_NEXT = [
-  {
-    title: "Share Your Goal",
-    detail:
-      "Tell us what you want to achieve in plain language—no technical terms needed.",
-  },
-  {
-    title: "Discovery Conversation",
-    detail:
-      "We review your message and follow up via your preferred channel within one business day.",
-  },
-  {
-    title: "Clear Plan & Proposal",
-    detail:
-      "You receive a straightforward roadmap with transparent timelines before any commitment.",
-  },
+const QUICK_TOPICS = [
+  "I need a website for my business",
+  "I want to improve our business tools",
+  "I'd like to ask a question first",
 ] as const;
 
 export function ContactSection() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [organization, setOrganization] = useState("");
-  const [scope, setScope] = useState<string>(SCOPE_OPTIONS[0]);
-  const [timeline, setTimeline] = useState<string>(TIMELINE_OPTIONS[1]);
-  const [preferredChannel, setPreferredChannel] = useState<string>(
-    CHANNEL_OPTIONS[0]
-  );
+  const [phone, setPhone] = useState("");
   const [message, setMessage] = useState("");
   const [website, setWebsite] = useState("");
 
@@ -81,47 +29,38 @@ export function ContactSection() {
   const [submitting, setSubmitting] = useState(false);
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [copiedKey, setCopiedKey] = useState<CopiedKey>(null);
+  const [copied, setCopied] = useState<"email" | "phone" | null>(null);
 
   const nameRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   const messageRef = useRef<HTMLTextAreaElement>(null);
 
-  const mapsUrl = `https://maps.google.com/?q=${encodeURIComponent(
-    COMPANY_PROFILE.address
-  )}`;
-  const mapsEmbedUrl = `https://www.google.com/maps?q=${encodeURIComponent(
-    COMPANY_PROFILE.address
-  )}&output=embed`;
-
-  const handleCopy = async (key: Exclude<CopiedKey, null>, value: string) => {
+  const handleCopy = async (key: "email" | "phone", value: string) => {
     try {
       await navigator.clipboard.writeText(value);
-      setCopiedKey(key);
-      setTimeout(() => setCopiedKey(null), 1800);
+      setCopied(key);
+      setTimeout(() => setCopied(null), 1800);
     } catch {
-      setCopiedKey(null);
+      setCopied(null);
     }
   };
 
   const validateField = (field: FieldName, value: string): string | undefined => {
     const trimmed = value.trim();
     if (field === "name") {
-      if (!trimmed)
-        return "Please let us know your name so we can address you properly.";
+      if (!trimmed) return "Please enter your name.";
       if (trimmed.length < 2) return "Please enter at least 2 characters.";
     }
     if (field === "email") {
-      if (!trimmed)
-        return "Please enter an email address where we can reach you.";
+      if (!trimmed) return "Please enter your email address.";
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
-        return "That doesn't look like a complete email (e.g. name@company.com).";
+        return "Please enter a valid email address (e.g. name@company.com).";
       }
     }
     if (field === "message") {
-      if (!trimmed) return "Please share a quick note about how we can help.";
+      if (!trimmed) return "Please write a short message about how we can help.";
       if (trimmed.length < 15) {
-        return "A couple more words will help us prepare for our conversation.";
+        return "Please share a little more detail (at least a short sentence).";
       }
     }
     return undefined;
@@ -142,8 +81,8 @@ export function ContactSection() {
     }
   };
 
-  const handleApplyStarter = (template: string) => {
-    setMessage(template);
+  const handleApplyTopic = (topic: string) => {
+    setMessage(`${topic}. `);
     setErrors((prev) => ({ ...prev, message: undefined }));
     messageRef.current?.focus();
   };
@@ -153,7 +92,7 @@ export function ContactSection() {
     setSubmitError(null);
     setName("");
     setEmail("");
-    setOrganization("");
+    setPhone("");
     setMessage("");
     setTouched({});
     setErrors({});
@@ -193,10 +132,7 @@ export function ContactSection() {
         body: JSON.stringify({
           name: name.trim(),
           email: email.trim(),
-          organization: organization.trim(),
-          scope,
-          timeline,
-          preferredChannel,
+          organization: phone.trim() ? `Phone: ${phone.trim()}` : "",
           message: message.trim(),
           website,
         }),
@@ -219,7 +155,7 @@ export function ContactSection() {
       setSubmittedRef(data.referenceId ?? "0906-LOGGED");
     } catch {
       setSubmitError(
-        `Connection issue while sending. You can reach us directly at ${COMPANY_PROFILE.email}.`
+        `Connection issue while sending. You can email us directly at ${COMPANY_PROFILE.email}.`
       );
     } finally {
       setSubmitting(false);
@@ -228,107 +164,28 @@ export function ContactSection() {
 
   return (
     <Section id="contact" surface="dark" bordered={false}>
-      {/* Connected Executive Process Strip */}
-      <Reveal>
-        <div className="mb-12 grid divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface md:grid-cols-3 md:divide-x md:divide-y-0">
-          {WHAT_HAPPENS_NEXT.map((step) => (
-            <div key={step.title} className="p-6">
-              <div className="flex items-center gap-2.5">
-                <span
-                  aria-hidden="true"
-                  className="h-2 w-2 rounded-full bg-signal"
-                />
-                <h2 className="text-sm font-semibold text-light">
-                  {step.title}
-                </h2>
-              </div>
-              <p className="mt-2 text-xs leading-relaxed text-light-muted sm:text-sm">
-                {step.detail}
-              </p>
-            </div>
-          ))}
-        </div>
-      </Reveal>
-
       <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
-        {/* Left Column: Unified Executive Contact & Location Panel */}
+        {/* Left Column: Clean, Calm Direct Contact Panel */}
         <Reveal className="lg:col-span-5">
           <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
-            {/* Header */}
             <div className="border-b border-line p-6 sm:p-7">
               <p className="font-mono text-xs uppercase tracking-widest text-signal">
-                Direct Channels
+                Get in Touch
               </p>
               <h2 className="mt-2 text-2xl font-semibold tracking-tight text-light">
-                Visit or reach our Lagos office.
+                We&apos;re easy to reach.
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-light-muted">
-                Available Monday to Friday, 9:00 AM – 5:00 PM WAT for scheduled
-                consultations and calls.
+                Based in Lagos, Nigeria and working remotely with businesses
+                everywhere. Reach out by email, phone, or the simple form here.
               </p>
             </div>
 
-            {/* Interactive Map Preview */}
-            <div className="relative h-48 w-full border-b border-line bg-surface-card">
-              <iframe
-                title="0906 Technologies Lagos Office Location"
-                src={mapsEmbedUrl}
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                className="h-full w-full border-0 grayscale contrast-110"
-              />
-            </div>
-
-            {/* Structured Contact Rows */}
             <div className="divide-y divide-line">
-              {/* Address */}
-              <div className="flex items-start justify-between gap-4 p-5 sm:px-7">
-                <div className="flex items-start gap-3.5">
-                  <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-surface-card text-signal">
-                    <svg
-                      aria-hidden="true"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.75"
-                      className="h-4 w-4"
-                    >
-                      <path d="M12 21s-7-5.5-7-11a7 7 0 1 1 14 0c0 5.5-7 11-7 11z" />
-                      <circle cx="12" cy="10" r="2.5" />
-                    </svg>
-                  </span>
-                  <div>
-                    <p className="font-mono text-[11px] uppercase tracking-wider text-light-muted">
-                      Office Address
-                    </p>
-                    <p className="mt-1 text-sm leading-relaxed font-medium text-light">
-                      {COMPANY_PROFILE.address}
-                    </p>
-                    <a
-                      href={mapsUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-2 inline-flex items-center gap-1 font-mono text-xs font-medium text-signal hover:underline"
-                    >
-                      <span>Open in Google Maps</span>
-                      <span aria-hidden="true">↗</span>
-                    </a>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => handleCopy("address", COMPANY_PROFILE.address)}
-                  aria-label="Copy office address"
-                  className="shrink-0 rounded-lg border border-line bg-canvas px-2.5 py-1.5 font-mono text-[11px] text-light-muted transition-colors hover:border-signal hover:text-light"
-                >
-                  {copiedKey === "address" ? "Copied ✓" : "Copy"}
-                </button>
-              </div>
-
               {/* Email */}
               <div className="flex items-center justify-between gap-4 p-5 sm:px-7">
                 <div className="flex min-w-0 items-center gap-3.5">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-surface-card text-signal">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-line bg-surface-card text-signal">
                     <svg
                       aria-hidden="true"
                       viewBox="0 0 24 24"
@@ -342,9 +199,7 @@ export function ContactSection() {
                     </svg>
                   </span>
                   <div className="min-w-0">
-                    <p className="font-mono text-[11px] uppercase tracking-wider text-light-muted">
-                      Email
-                    </p>
+                    <p className="text-xs text-light-muted">Email</p>
                     <a
                       href={`mailto:${COMPANY_PROFILE.email}`}
                       className="mt-0.5 block truncate font-mono text-sm font-semibold text-light hover:text-signal"
@@ -356,17 +211,16 @@ export function ContactSection() {
                 <button
                   type="button"
                   onClick={() => handleCopy("email", COMPANY_PROFILE.email)}
-                  aria-label="Copy email address"
-                  className="shrink-0 rounded-lg border border-line bg-canvas px-2.5 py-1.5 font-mono text-[11px] text-light-muted transition-colors hover:border-signal hover:text-light"
+                  className="shrink-0 rounded-lg border border-line bg-canvas px-3 py-1.5 font-mono text-xs text-light-muted transition-colors hover:border-signal hover:text-light"
                 >
-                  {copiedKey === "email" ? "Copied ✓" : "Copy"}
+                  {copied === "email" ? "Copied ✓" : "Copy"}
                 </button>
               </div>
 
               {/* Phone */}
               <div className="flex items-center justify-between gap-4 p-5 sm:px-7">
                 <div className="flex min-w-0 items-center gap-3.5">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-surface-card text-signal">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-line bg-surface-card text-signal">
                     <svg
                       aria-hidden="true"
                       viewBox="0 0 24 24"
@@ -379,9 +233,7 @@ export function ContactSection() {
                     </svg>
                   </span>
                   <div className="min-w-0">
-                    <p className="font-mono text-[11px] uppercase tracking-wider text-light-muted">
-                      Telephone
-                    </p>
+                    <p className="text-xs text-light-muted">Phone / WhatsApp</p>
                     <a
                       href={COMPANY_PROFILE.phoneHref}
                       className="mt-0.5 block font-mono text-sm font-semibold text-light hover:text-signal"
@@ -393,40 +245,63 @@ export function ContactSection() {
                 <button
                   type="button"
                   onClick={() => handleCopy("phone", COMPANY_PROFILE.phone)}
-                  aria-label="Copy phone number"
-                  className="shrink-0 rounded-lg border border-line bg-canvas px-2.5 py-1.5 font-mono text-[11px] text-light-muted transition-colors hover:border-signal hover:text-light"
+                  className="shrink-0 rounded-lg border border-line bg-canvas px-3 py-1.5 font-mono text-xs text-light-muted transition-colors hover:border-signal hover:text-light"
                 >
-                  {copiedKey === "phone" ? "Copied ✓" : "Copy"}
+                  {copied === "phone" ? "Copied ✓" : "Copy"}
                 </button>
+              </div>
+
+              {/* Location & Hours */}
+              <div className="flex items-center gap-3.5 p-5 sm:px-7">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-line bg-surface-card text-emerald">
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.75"
+                    className="h-4 w-4"
+                  >
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 7v5l3 3" />
+                  </svg>
+                </span>
+                <div>
+                  <p className="text-xs text-light-muted">Availability</p>
+                  <p className="mt-0.5 text-sm font-medium text-light">
+                    {COMPANY_PROFILE.cityRegion} • Remote Worldwide
+                  </p>
+                  <p className="text-xs text-light-muted">
+                    Mon – Fri, 9:00 AM – 5:00 PM WAT
+                  </p>
+                </div>
               </div>
             </div>
           </div>
         </Reveal>
 
-        {/* Right Column: User-Centric Guided Inquiry Form */}
+        {/* Right Column: Simple, Effortless 4-Field Contact Form */}
         <Reveal delayMs={100} className="lg:col-span-7">
           {submittedRef ? (
             <div
               role="status"
               aria-live="polite"
-              className="flex h-full flex-col justify-center rounded-2xl border border-emerald/40 bg-surface p-8 text-center shadow-lg sm:p-10"
+              className="flex flex-col justify-center rounded-2xl border border-emerald/40 bg-surface p-8 text-center shadow-lg sm:p-12"
             >
               <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald/15 font-mono text-lg font-bold text-emerald">
                 ✓
               </div>
               <h3 className="mt-5 text-2xl font-semibold tracking-tight text-light">
-                Thank you—your inquiry has been received.
+                Message sent—thank you!
               </h3>
               <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-light-muted">
-                Reference{" "}
-                <strong className="font-mono text-light">{submittedRef}</strong>.
-                Our team will review your message and follow up via{" "}
-                <strong className="text-light">{preferredChannel}</strong> within
-                one business day.
+                We&apos;ve received your note (Reference{" "}
+                <strong className="font-mono text-light">{submittedRef}</strong>
+                ) and will reply within one business day.
               </p>
               <div className="mt-8 flex justify-center">
                 <Button onClick={handleReset} variant="outline" size="md">
-                  Send another inquiry
+                  Send another message
                 </Button>
               </div>
             </div>
@@ -442,11 +317,11 @@ export function ContactSection() {
                   id="contact-form-heading"
                   className="text-xl font-semibold text-light"
                 >
-                  Tell us how we can help
+                  Send us a quick message
                 </h3>
                 <p className="mt-1 text-sm text-light-muted">
-                  Fill in what you know—if you&apos;re unsure about anything,
-                  we&apos;ll figure it out together on a call.
+                  Just share your name, email, and a short note. We&apos;ll
+                  take it from there.
                 </p>
               </div>
 
@@ -463,7 +338,7 @@ export function ContactSection() {
                 />
               </div>
 
-              <div className="mt-6 space-y-6">
+              <div className="mt-6 space-y-5">
                 <div className="grid gap-5 sm:grid-cols-2">
                   <div>
                     <label
@@ -493,8 +368,8 @@ export function ContactSection() {
                       aria-describedby={
                         errors.name ? "contact-name-error" : undefined
                       }
-                      className="form-control mt-2 block min-h-12 w-full rounded-lg border border-line-strong bg-canvas px-3.5 py-2.5 text-base text-light placeholder:text-light-muted/60"
-                      placeholder="Your full name"
+                      className="form-control mt-2 block min-h-12 w-full rounded-xl border border-line-strong bg-canvas px-4 py-2.5 text-base text-light placeholder:text-light-muted/60"
+                      placeholder="Full name"
                     />
                     {errors.name && (
                       <p
@@ -537,7 +412,7 @@ export function ContactSection() {
                       aria-describedby={
                         errors.email ? "contact-email-error" : undefined
                       }
-                      className="form-control mt-2 block min-h-12 w-full rounded-lg border border-line-strong bg-canvas px-3.5 py-2.5 text-base text-light placeholder:text-light-muted/60"
+                      className="form-control mt-2 block min-h-12 w-full rounded-xl border border-line-strong bg-canvas px-4 py-2.5 text-base text-light placeholder:text-light-muted/60"
                       placeholder="you@company.com"
                     />
                     {errors.email && (
@@ -553,133 +428,45 @@ export function ContactSection() {
 
                 <div>
                   <label
-                    htmlFor="contact-org"
+                    htmlFor="contact-phone"
                     className="block text-sm font-medium text-light"
                   >
-                    Company or organization (optional)
+                    Phone number (optional)
                   </label>
                   <input
-                    id="contact-org"
-                    name="organization"
-                    type="text"
-                    autoComplete="organization"
+                    id="contact-phone"
+                    name="phone"
+                    type="tel"
+                    autoComplete="tel"
                     enterKeyHint="next"
-                    value={organization}
-                    onChange={(e) => setOrganization(e.target.value)}
-                    className="mt-2 block min-h-12 w-full rounded-lg border border-line-strong bg-canvas px-3.5 py-2.5 text-base text-light placeholder:text-light-muted/60"
-                    placeholder="Your company name"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    className="mt-2 block min-h-12 w-full rounded-xl border border-line-strong bg-canvas px-4 py-2.5 text-base text-light placeholder:text-light-muted/60"
+                    placeholder="If you'd prefer a quick call back"
                   />
                 </div>
 
-                <fieldset>
-                  <legend className="text-sm font-medium text-light">
-                    What are you looking to do?
-                  </legend>
-                  <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2">
-                    {SCOPE_OPTIONS.map((option) => (
-                      <label
-                        key={option}
-                        className="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border border-line bg-canvas px-3.5 py-2.5 text-sm text-light transition-all duration-150 hover:border-line-strong has-checked:border-signal has-checked:bg-signal-soft"
-                      >
-                        <input
-                          type="radio"
-                          name="scope"
-                          value={option}
-                          checked={scope === option}
-                          onChange={(e) => setScope(e.target.value)}
-                          className="h-4 w-4 accent-signal"
-                        />
-                        <span>{option}</span>
-                      </label>
-                    ))}
-                  </div>
-                </fieldset>
-
-                <div className="grid gap-6 sm:grid-cols-2">
-                  <fieldset>
-                    <legend className="text-sm font-medium text-light">
-                      Preferred way to reach you
-                    </legend>
-                    <div className="mt-2.5 flex flex-wrap gap-2">
-                      {CHANNEL_OPTIONS.map((ch) => (
-                        <label
-                          key={ch}
-                          className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border border-line bg-canvas px-3.5 py-1.5 text-xs font-medium text-light transition-all has-checked:border-signal has-checked:bg-signal has-checked:text-white"
-                        >
-                          <input
-                            type="radio"
-                            name="preferredChannel"
-                            value={ch}
-                            checked={preferredChannel === ch}
-                            onChange={(e) => setPreferredChannel(e.target.value)}
-                            className="sr-only"
-                          />
-                          <span>{ch}</span>
-                        </label>
-                      ))}
-                    </div>
-                  </fieldset>
-
-                  <fieldset>
-                    <legend className="text-sm font-medium text-light">
-                      Ideal timeline
-                    </legend>
-                    <div className="mt-2.5 flex flex-wrap gap-2">
-                      {TIMELINE_OPTIONS.map((tl) => (
-                        <label
-                          key={tl}
-                          className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border border-line bg-canvas px-3.5 py-1.5 text-xs font-medium text-light transition-all has-checked:border-signal has-checked:bg-signal has-checked:text-white"
-                        >
-                          <input
-                            type="radio"
-                            name="timeline"
-                            value={tl}
-                            checked={timeline === tl}
-                            onChange={(e) => setTimeline(e.target.value)}
-                            className="sr-only"
-                          />
-                          <span>{tl}</span>
-                        </label>
-                      ))}
-                    </div>
-                  </fieldset>
-                </div>
-
-                {/* Guided Quick-Start Helpers */}
                 <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <label
-                      htmlFor="contact-message"
-                      className="block text-sm font-medium text-light"
-                    >
-                      Your message{" "}
-                      <span aria-hidden="true" className="text-rose-500">
-                        *
-                      </span>
-                    </label>
-                    <span
-                      className={cn(
-                        "font-mono text-[11px]",
-                        message.trim().length >= 15
-                          ? "text-emerald"
-                          : "text-light-muted"
-                      )}
-                    >
-                      {message.trim().length >= 15
-                        ? "Ready to send ✓"
-                        : "Quick helpers below"}
+                  <label
+                    htmlFor="contact-message"
+                    className="block text-sm font-medium text-light"
+                  >
+                    How can we help?{" "}
+                    <span aria-hidden="true" className="text-rose-500">
+                      *
                     </span>
-                  </div>
+                  </label>
 
+                  {/* Simple 1-click topic starters */}
                   <div className="mt-2 flex flex-wrap gap-2">
-                    {MESSAGE_STARTERS.map((starter) => (
+                    {QUICK_TOPICS.map((topic) => (
                       <button
-                        key={starter.label}
+                        key={topic}
                         type="button"
-                        onClick={() => handleApplyStarter(starter.template)}
+                        onClick={() => handleApplyTopic(topic)}
                         className="rounded-full border border-line bg-surface-card px-3 py-1 text-xs text-light-muted transition-colors hover:border-signal hover:text-light"
                       >
-                        + {starter.label}
+                        + {topic}
                       </button>
                     ))}
                   </div>
@@ -703,15 +490,15 @@ export function ContactSection() {
                         ? "contact-message-hint contact-message-error"
                         : "contact-message-hint"
                     }
-                    className="form-control mt-3 block w-full rounded-lg border border-line-strong bg-canvas px-3.5 py-2.5 text-base text-light placeholder:text-light-muted/60"
-                    placeholder="Tell us about your business and what you'd like to achieve..."
+                    className="form-control mt-3 block w-full rounded-xl border border-line-strong bg-canvas px-4 py-3 text-base text-light placeholder:text-light-muted/60"
+                    placeholder="Write in your own words—for example, what your business needs or any questions you have..."
                   />
                   <p
                     id="contact-message-hint"
                     className="mt-1.5 text-xs text-light-muted"
                   >
-                    Click a helper above to get started, or write in your own
-                    words.
+                    Share your goals, timeline, or any questions you have for
+                    our team.
                   </p>
                   {errors.message && (
                     <p
@@ -727,28 +514,25 @@ export function ContactSection() {
                   <div
                     role="status"
                     aria-live="polite"
-                    className="rounded-lg border border-rose-400/50 bg-rose-500/10 px-4 py-3 font-mono text-xs leading-relaxed text-rose-400"
+                    className="rounded-lg border border-rose-400/50 bg-rose-500/10 px-4 py-3 text-xs text-rose-400"
                   >
                     {submitError}
                   </div>
                 )}
 
-                <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-5">
+                <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
                   <Button
                     type="submit"
                     variant="primary"
                     size="lg"
                     disabled={submitting}
                   >
-                    {submitting ? "Sending your message..." : "Send Message →"}
+                    {submitting ? "Sending..." : "Send Message →"}
                   </Button>
 
-                  <a
-                    href={`mailto:${COMPANY_PROFILE.email}?subject=Business%20Inquiry%20-%200906%20Technologies`}
-                    className="font-mono text-xs text-light-muted underline-offset-4 hover:text-light hover:underline"
-                  >
-                    Or open in email app
-                  </a>
+                  <span className="text-xs text-light-muted">
+                    Typical response: within 1 business day
+                  </span>
                 </div>
               </div>
             </form>

@@ -38,6 +38,17 @@ export const COMPANY_PROFILE = {
   registrar: "Corporate Affairs Commission (CAC), Nigeria",
 } as const;
 
+export const SOCIAL_LINKS = [
+  { id: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com" },
+  { id: "x", label: "X (Twitter)", href: "https://x.com" },
+  { id: "github", label: "GitHub", href: "https://github.com" },
+  {
+    id: "whatsapp",
+    label: "WhatsApp",
+    href: "https://wa.me/2348086392101",
+  },
+] as const;
+
 export const NAV_ROUTES = [
   { label: "Overview", href: "/" },
   { label: "Services", href: "/capabilities" },
@@ -68,7 +79,7 @@ export const CAPABILITIES: CapabilityItem[] = [
     deliverables: [
       "Technology roadmap & digital transformation planning",
       "Independent review of existing systems & vendors",
-      "Practical IT advisory without confusing jargon",
+      "Clear IT advisory aligned with your commercial goals",
     ],
   },
   {
@@ -109,7 +120,7 @@ export const PROCESS_TABS: ProcessTab[] = [
       {
         title: "Plain-English Communication",
         detail:
-          "Clear weekly updates and decisions explained in business terms, never buried in technical jargon.",
+          "Clear weekly updates and strategic decisions framed around your business priorities.",
       },
       {
         title: "Built for Real Users",
@@ -276,7 +287,7 @@ export const OPERATING_PRINCIPLES: OperatingPrinciple[] = [
     tag: "Accountability",
     title: "Direct, Transparent Delivery",
     description:
-      "No bloated layers or confusing jargon. You receive clear timelines, weekly milestone visibility, and direct access to the team delivering your platform.",
+      "You receive clear timelines, weekly milestone visibility, and direct access to the team delivering your platform.",
   },
   {
     tag: "Ownership",
