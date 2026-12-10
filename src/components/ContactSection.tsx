@@ -4,7 +4,6 @@ import { useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/Section";
-import { SpotlightCard } from "@/components/ui/SpotlightCard";
 import { COMPANY_PROFILE } from "@/data/company";
 import { cn } from "@/lib/cn";
 
@@ -48,15 +47,18 @@ const MESSAGE_STARTERS = [
 const WHAT_HAPPENS_NEXT = [
   {
     title: "Share Your Goal",
-    detail: "Tell us what you want to achieve in plain language—no technical terms needed.",
+    detail:
+      "Tell us what you want to achieve in plain language—no technical terms needed.",
   },
   {
-    title: "Friendly Discovery Call",
-    detail: "We review your message and reach out via your preferred channel within one business day.",
+    title: "Discovery Conversation",
+    detail:
+      "We review your message and follow up via your preferred channel within one business day.",
   },
   {
-    title: "Clear Plan & Quote",
-    detail: "You receive a simple roadmap with transparent timelines and pricing before any commitment.",
+    title: "Clear Plan & Proposal",
+    detail:
+      "You receive a straightforward roadmap with transparent timelines before any commitment.",
   },
 ] as const;
 
@@ -66,12 +68,16 @@ export function ContactSection() {
   const [organization, setOrganization] = useState("");
   const [scope, setScope] = useState<string>(SCOPE_OPTIONS[0]);
   const [timeline, setTimeline] = useState<string>(TIMELINE_OPTIONS[1]);
-  const [preferredChannel, setPreferredChannel] = useState<string>(CHANNEL_OPTIONS[0]);
+  const [preferredChannel, setPreferredChannel] = useState<string>(
+    CHANNEL_OPTIONS[0]
+  );
   const [message, setMessage] = useState("");
   const [website, setWebsite] = useState("");
 
   const [errors, setErrors] = useState<FieldErrors>({});
-  const [touched, setTouched] = useState<Partial<Record<FieldName, boolean>>>({});
+  const [touched, setTouched] = useState<Partial<Record<FieldName, boolean>>>(
+    {}
+  );
   const [submitting, setSubmitting] = useState(false);
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -81,7 +87,12 @@ export function ContactSection() {
   const emailRef = useRef<HTMLInputElement>(null);
   const messageRef = useRef<HTMLTextAreaElement>(null);
 
-  const mapsUrl = `https://maps.google.com/?q=${encodeURIComponent(COMPANY_PROFILE.address)}`;
+  const mapsUrl = `https://maps.google.com/?q=${encodeURIComponent(
+    COMPANY_PROFILE.address
+  )}`;
+  const mapsEmbedUrl = `https://www.google.com/maps?q=${encodeURIComponent(
+    COMPANY_PROFILE.address
+  )}&output=embed`;
 
   const handleCopy = async (key: Exclude<CopiedKey, null>, value: string) => {
     try {
@@ -96,11 +107,13 @@ export function ContactSection() {
   const validateField = (field: FieldName, value: string): string | undefined => {
     const trimmed = value.trim();
     if (field === "name") {
-      if (!trimmed) return "Please let us know your name so we can address you properly.";
+      if (!trimmed)
+        return "Please let us know your name so we can address you properly.";
       if (trimmed.length < 2) return "Please enter at least 2 characters.";
     }
     if (field === "email") {
-      if (!trimmed) return "Please enter an email address where we can reach you.";
+      if (!trimmed)
+        return "Please enter an email address where we can reach you.";
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
         return "That doesn't look like a complete email (e.g. name@company.com).";
       }
@@ -215,14 +228,11 @@ export function ContactSection() {
 
   return (
     <Section id="contact" surface="dark" bordered={false}>
-      {/* Guided 3-Step Expectation Bar */}
+      {/* Connected Executive Process Strip */}
       <Reveal>
-        <div className="mb-12 grid gap-4 md:grid-cols-3">
+        <div className="mb-12 grid divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface md:grid-cols-3 md:divide-x md:divide-y-0">
           {WHAT_HAPPENS_NEXT.map((step) => (
-            <div
-              key={step.title}
-              className="rounded-xl border border-line bg-surface p-5 transition-colors hover:border-signal/40"
-            >
+            <div key={step.title} className="p-6">
               <div className="flex items-center gap-2.5">
                 <span
                   aria-hidden="true"
@@ -240,105 +250,157 @@ export function ContactSection() {
         </div>
       </Reveal>
 
-      <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
-        {/* Left Column: Interactive Office & Direct Contact Cards */}
-        <Reveal className="space-y-4 lg:col-span-5">
-          <div>
-            <p className="font-mono text-xs uppercase tracking-widest text-signal">
-              Direct Channels
-            </p>
-            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-light sm:text-3xl">
-              Reach our team directly.
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-light-muted">
-              Prefer a quick call, email, or in-person visit? Use any of the
-              channels below.
-            </p>
+      <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
+        {/* Left Column: Unified Executive Contact & Location Panel */}
+        <Reveal className="lg:col-span-5">
+          <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
+            {/* Header */}
+            <div className="border-b border-line p-6 sm:p-7">
+              <p className="font-mono text-xs uppercase tracking-widest text-signal">
+                Direct Channels
+              </p>
+              <h2 className="mt-2 text-2xl font-semibold tracking-tight text-light">
+                Visit or reach our Lagos office.
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-light-muted">
+                Available Monday to Friday, 9:00 AM – 5:00 PM WAT for scheduled
+                consultations and calls.
+              </p>
+            </div>
+
+            {/* Interactive Map Preview */}
+            <div className="relative h-48 w-full border-b border-line bg-surface-card">
+              <iframe
+                title="0906 Technologies Lagos Office Location"
+                src={mapsEmbedUrl}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                className="h-full w-full border-0 grayscale contrast-110"
+              />
+            </div>
+
+            {/* Structured Contact Rows */}
+            <div className="divide-y divide-line">
+              {/* Address */}
+              <div className="flex items-start justify-between gap-4 p-5 sm:px-7">
+                <div className="flex items-start gap-3.5">
+                  <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-surface-card text-signal">
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.75"
+                      className="h-4 w-4"
+                    >
+                      <path d="M12 21s-7-5.5-7-11a7 7 0 1 1 14 0c0 5.5-7 11-7 11z" />
+                      <circle cx="12" cy="10" r="2.5" />
+                    </svg>
+                  </span>
+                  <div>
+                    <p className="font-mono text-[11px] uppercase tracking-wider text-light-muted">
+                      Office Address
+                    </p>
+                    <p className="mt-1 text-sm leading-relaxed font-medium text-light">
+                      {COMPANY_PROFILE.address}
+                    </p>
+                    <a
+                      href={mapsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-2 inline-flex items-center gap-1 font-mono text-xs font-medium text-signal hover:underline"
+                    >
+                      <span>Open in Google Maps</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleCopy("address", COMPANY_PROFILE.address)}
+                  aria-label="Copy office address"
+                  className="shrink-0 rounded-lg border border-line bg-canvas px-2.5 py-1.5 font-mono text-[11px] text-light-muted transition-colors hover:border-signal hover:text-light"
+                >
+                  {copiedKey === "address" ? "Copied ✓" : "Copy"}
+                </button>
+              </div>
+
+              {/* Email */}
+              <div className="flex items-center justify-between gap-4 p-5 sm:px-7">
+                <div className="flex min-w-0 items-center gap-3.5">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-surface-card text-signal">
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.75"
+                      className="h-4 w-4"
+                    >
+                      <rect x="3" y="5" width="18" height="14" rx="2" />
+                      <path d="m3 7 9 6 9-6" />
+                    </svg>
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-mono text-[11px] uppercase tracking-wider text-light-muted">
+                      Email
+                    </p>
+                    <a
+                      href={`mailto:${COMPANY_PROFILE.email}`}
+                      className="mt-0.5 block truncate font-mono text-sm font-semibold text-light hover:text-signal"
+                    >
+                      {COMPANY_PROFILE.email}
+                    </a>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleCopy("email", COMPANY_PROFILE.email)}
+                  aria-label="Copy email address"
+                  className="shrink-0 rounded-lg border border-line bg-canvas px-2.5 py-1.5 font-mono text-[11px] text-light-muted transition-colors hover:border-signal hover:text-light"
+                >
+                  {copiedKey === "email" ? "Copied ✓" : "Copy"}
+                </button>
+              </div>
+
+              {/* Phone */}
+              <div className="flex items-center justify-between gap-4 p-5 sm:px-7">
+                <div className="flex min-w-0 items-center gap-3.5">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-surface-card text-signal">
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.75"
+                      className="h-4 w-4"
+                    >
+                      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
+                    </svg>
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-mono text-[11px] uppercase tracking-wider text-light-muted">
+                      Telephone
+                    </p>
+                    <a
+                      href={COMPANY_PROFILE.phoneHref}
+                      className="mt-0.5 block font-mono text-sm font-semibold text-light hover:text-signal"
+                    >
+                      {COMPANY_PROFILE.phone}
+                    </a>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleCopy("phone", COMPANY_PROFILE.phone)}
+                  aria-label="Copy phone number"
+                  className="shrink-0 rounded-lg border border-line bg-canvas px-2.5 py-1.5 font-mono text-[11px] text-light-muted transition-colors hover:border-signal hover:text-light"
+                >
+                  {copiedKey === "phone" ? "Copied ✓" : "Copy"}
+                </button>
+              </div>
+            </div>
           </div>
-
-          {/* Office Location Card */}
-          <SpotlightCard className="p-5">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="font-mono text-[11px] uppercase tracking-wider text-signal">
-                  Find Us (Lagos Office)
-                </p>
-                <p className="mt-1.5 text-sm leading-relaxed font-medium text-light">
-                  {COMPANY_PROFILE.address}
-                </p>
-                <p className="mt-1 text-xs text-light-muted">
-                  Monday – Friday • 9:00 AM – 5:00 PM WAT
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-4 flex flex-wrap gap-2">
-              <a
-                href={mapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-canvas px-3.5 py-1.5 font-mono text-xs font-medium text-light transition-colors hover:border-signal hover:text-signal"
-              >
-                <span>Open in Maps</span>
-                <span aria-hidden="true">&nearr;</span>
-              </a>
-              <button
-                type="button"
-                onClick={() => handleCopy("address", COMPANY_PROFILE.address)}
-                className="inline-flex items-center rounded-full border border-line bg-surface-card px-3.5 py-1.5 font-mono text-xs text-light-muted transition-colors hover:border-signal hover:text-light"
-              >
-                {copiedKey === "address" ? "Address copied ✓" : "Copy address"}
-              </button>
-            </div>
-          </SpotlightCard>
-
-          {/* Email Card */}
-          <SpotlightCard className="p-5">
-            <div className="flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <p className="font-mono text-[11px] uppercase tracking-wider text-light-muted">
-                  Email Us
-                </p>
-                <a
-                  href={`mailto:${COMPANY_PROFILE.email}`}
-                  className="mt-1 block truncate font-mono text-sm font-semibold text-light underline-offset-4 hover:text-signal hover:underline"
-                >
-                  {COMPANY_PROFILE.email}
-                </a>
-              </div>
-              <button
-                type="button"
-                onClick={() => handleCopy("email", COMPANY_PROFILE.email)}
-                className="shrink-0 rounded-full border border-line bg-surface-card px-3 py-1.5 font-mono text-xs text-light-muted transition-colors hover:border-signal hover:text-light"
-              >
-                {copiedKey === "email" ? "Copied ✓" : "Copy"}
-              </button>
-            </div>
-          </SpotlightCard>
-
-          {/* Phone Card */}
-          <SpotlightCard className="p-5">
-            <div className="flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <p className="font-mono text-[11px] uppercase tracking-wider text-light-muted">
-                  Call or Message
-                </p>
-                <a
-                  href={COMPANY_PROFILE.phoneHref}
-                  className="mt-1 block font-mono text-sm font-semibold text-light underline-offset-4 hover:text-signal hover:underline"
-                >
-                  {COMPANY_PROFILE.phone}
-                </a>
-              </div>
-              <button
-                type="button"
-                onClick={() => handleCopy("phone", COMPANY_PROFILE.phone)}
-                className="shrink-0 rounded-full border border-line bg-surface-card px-3 py-1.5 font-mono text-xs text-light-muted transition-colors hover:border-signal hover:text-light"
-              >
-                {copiedKey === "phone" ? "Copied ✓" : "Copy"}
-              </button>
-            </div>
-          </SpotlightCard>
         </Reveal>
 
         {/* Right Column: User-Centric Guided Inquiry Form */}
@@ -356,7 +418,8 @@ export function ContactSection() {
                 Thank you—your inquiry has been received.
               </h3>
               <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-light-muted">
-                Reference <strong className="font-mono text-light">{submittedRef}</strong>.
+                Reference{" "}
+                <strong className="font-mono text-light">{submittedRef}</strong>.
                 Our team will review your message and follow up via{" "}
                 <strong className="text-light">{preferredChannel}</strong> within
                 one business day.
@@ -407,7 +470,10 @@ export function ContactSection() {
                       htmlFor="contact-name"
                       className="block text-sm font-medium text-light"
                     >
-                      Your name <span aria-hidden="true" className="text-rose-500">*</span>
+                      Your name{" "}
+                      <span aria-hidden="true" className="text-rose-500">
+                        *
+                      </span>
                     </label>
                     <input
                       ref={nameRef}
@@ -424,12 +490,17 @@ export function ContactSection() {
                       }}
                       onBlur={(e) => handleBlur("name", e.target.value)}
                       aria-invalid={errors.name ? "true" : undefined}
-                      aria-describedby={errors.name ? "contact-name-error" : undefined}
+                      aria-describedby={
+                        errors.name ? "contact-name-error" : undefined
+                      }
                       className="form-control mt-2 block min-h-12 w-full rounded-lg border border-line-strong bg-canvas px-3.5 py-2.5 text-base text-light placeholder:text-light-muted/60"
-                      placeholder="e.g. Chidi Okonkwo"
+                      placeholder="Your full name"
                     />
                     {errors.name && (
-                      <p id="contact-name-error" className="mt-1.5 text-xs text-rose-500">
+                      <p
+                        id="contact-name-error"
+                        className="mt-1.5 text-xs text-rose-500"
+                      >
                         {errors.name}
                       </p>
                     )}
@@ -440,7 +511,10 @@ export function ContactSection() {
                       htmlFor="contact-email"
                       className="block text-sm font-medium text-light"
                     >
-                      Email address <span aria-hidden="true" className="text-rose-500">*</span>
+                      Email address{" "}
+                      <span aria-hidden="true" className="text-rose-500">
+                        *
+                      </span>
                     </label>
                     <input
                       ref={emailRef}
@@ -460,12 +534,17 @@ export function ContactSection() {
                       }}
                       onBlur={(e) => handleBlur("email", e.target.value)}
                       aria-invalid={errors.email ? "true" : undefined}
-                      aria-describedby={errors.email ? "contact-email-error" : undefined}
+                      aria-describedby={
+                        errors.email ? "contact-email-error" : undefined
+                      }
                       className="form-control mt-2 block min-h-12 w-full rounded-lg border border-line-strong bg-canvas px-3.5 py-2.5 text-base text-light placeholder:text-light-muted/60"
                       placeholder="you@company.com"
                     />
                     {errors.email && (
-                      <p id="contact-email-error" className="mt-1.5 text-xs text-rose-500">
+                      <p
+                        id="contact-email-error"
+                        className="mt-1.5 text-xs text-rose-500"
+                      >
                         {errors.email}
                       </p>
                     )}
@@ -573,7 +652,10 @@ export function ContactSection() {
                       htmlFor="contact-message"
                       className="block text-sm font-medium text-light"
                     >
-                      Your message <span aria-hidden="true" className="text-rose-500">*</span>
+                      Your message{" "}
+                      <span aria-hidden="true" className="text-rose-500">
+                        *
+                      </span>
                     </label>
                     <span
                       className={cn(
@@ -589,7 +671,6 @@ export function ContactSection() {
                     </span>
                   </div>
 
-                  {/* Clickable Starter Prompts for Non-Technical Users */}
                   <div className="mt-2 flex flex-wrap gap-2">
                     {MESSAGE_STARTERS.map((starter) => (
                       <button
@@ -625,11 +706,18 @@ export function ContactSection() {
                     className="form-control mt-3 block w-full rounded-lg border border-line-strong bg-canvas px-3.5 py-2.5 text-base text-light placeholder:text-light-muted/60"
                     placeholder="Tell us about your business and what you'd like to achieve..."
                   />
-                  <p id="contact-message-hint" className="mt-1.5 text-xs text-light-muted">
-                    Click a helper above to get started, or write in your own words.
+                  <p
+                    id="contact-message-hint"
+                    className="mt-1.5 text-xs text-light-muted"
+                  >
+                    Click a helper above to get started, or write in your own
+                    words.
                   </p>
                   {errors.message && (
-                    <p id="contact-message-error" className="mt-1.5 text-xs text-rose-500">
+                    <p
+                      id="contact-message-error"
+                      className="mt-1.5 text-xs text-rose-500"
+                    >
                       {errors.message}
                     </p>
                   )}
