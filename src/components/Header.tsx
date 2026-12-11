@@ -2,226 +2,283 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
-import { NAV_ROUTES } from "@/data/company";
+import { useEffect, useRef, useState } from "react";
+import {
+  ArrowRightIcon,
+  MenuToggleIcon,
+  PlusIcon,
+} from "@/components/ui/Icons";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { COMPANY_PROFILE, NAV_ROUTES } from "@/data/company";
 import { cn } from "@/lib/cn";
+
+const ROUTE_DESCRIPTIONS: Record<string, string> = {
+  "/": "Practice overview & client focus",
+  "/capabilities": "Websites, IT advisory & workflow systems",
+  "/projects": "Real client partnerships & outcomes",
+  "/architecture": "Our 4-stage delivery approach",
+  "/careers": "Corporate team training & future roles",
+  "/company": "Our story, standards & registration",
+  "/contact": "Start a conversation with our team",
+};
 
 export function Header() {
   const pathname = usePathname();
-  const isHome = pathname === "/";
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [hidden, setHidden] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    let lastY = window.scrollY;
     const onScroll = () => {
-      const y = window.scrollY;
-      setScrolled(y > 48);
-      setHidden(y > 180 && y > lastY + 3 && !mobileMenuOpen);
-      lastY = y;
+      setScrolled(window.scrollY > 36);
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, [mobileMenuOpen]);
+  }, []);
 
   useEffect(() => {
-    if (!mobileMenuOpen) return;
+    if (!menuOpen) return;
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        setMobileMenuOpen(false);
+        setMenuOpen(false);
       }
     };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [mobileMenuOpen]);
 
-  const isLightHeader = isHome && !scrolled && !mobileMenuOpen;
+    const onPointerDown = (e: MouseEvent | TouchEvent) => {
+      if (
+        headerRef.current &&
+        !headerRef.current.contains(e.target as Node)
+      ) {
+        setMenuOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("touchstart", onPointerDown);
+
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("touchstart", onPointerDown);
+    };
+  }, [menuOpen]);
 
   return (
     <header
+      ref={headerRef}
       className={cn(
-        "sticky top-0 z-40 w-full transition-all duration-500 ease-out",
-        hidden && !mobileMenuOpen && "-translate-y-full",
-        scrolled ? "px-3 pt-3 sm:px-6" : "px-0 pt-0",
-        isLightHeader ? "bg-signal" : "bg-transparent"
+        "fixed top-0 right-0 left-0 z-50 transition-all duration-300 ease-out",
+        scrolled ? "px-3 pt-3 sm:px-6" : "px-0 pt-0"
       )}
     >
-      {/* Top-level bar that morphs between full-bleed expanded and floating compact pill */}
       <div
         className={cn(
-          "mx-auto transition-all duration-500 ease-out",
+          "mx-auto transition-all duration-300 ease-out",
           scrolled
-            ? "max-w-5xl rounded-full border border-white/15 bg-[#080a08]/88 px-4 py-2.5 text-light shadow-2xl shadow-black/50 backdrop-blur-xl sm:px-6"
-            : isLightHeader
-              ? "max-w-7xl px-4 py-5 text-ink sm:px-6 lg:px-8"
-              : "max-w-full border-b border-white/10 bg-[#080a08]/95 px-4 py-4 text-light backdrop-blur-md sm:px-6 lg:px-8"
+            ? "max-w-4xl rounded-full border border-line bg-surface/90 px-4 py-2 text-light shadow-xl shadow-black/15 backdrop-blur-xl sm:px-5"
+            : "max-w-7xl border-b border-transparent bg-transparent px-4 py-5 text-light sm:px-6 lg:px-8"
         )}
       >
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
-          {/* Left: Editorial Monogram */}
+        <div className="flex items-center justify-between gap-3">
+          {/* Brand Monogram */}
           <Link
             href="/"
+            scroll
             aria-label="0906 Technologies Home"
-            className="group inline-flex items-center gap-3"
+            onClick={(e) => {
+              setMenuOpen(false);
+              if (pathname === "/") {
+                e.preventDefault();
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }
+            }}
+            className="group inline-flex shrink-0 items-center gap-2.5"
           >
             <span
               className={cn(
-                "flex items-center justify-center rounded-full font-mono font-bold tracking-tighter transition-all duration-300 group-hover:scale-105",
-                scrolled ? "h-8 w-8 text-xs" : "h-10 w-10 text-sm",
-                isLightHeader ? "bg-ink text-signal" : "bg-signal text-ink"
+                "flex items-center justify-center rounded-full bg-contrast-bg font-mono font-bold tracking-tighter text-contrast-text transition-all duration-300 group-hover:scale-105",
+                scrolled ? "h-8 w-8 text-[11px]" : "h-9 w-9 text-xs"
               )}
             >
-              09.
+              0906
             </span>
-            <span
-              className={cn(
-                "hidden font-mono text-xs font-semibold tracking-widest transition-all duration-300 sm:inline-block",
-                scrolled && "lg:inline-block sm:hidden",
-                isLightHeader ? "text-ink" : "text-light"
-              )}
-            >
-              0906 TECH
+            <span className="hidden font-mono text-xs font-semibold tracking-widest text-light min-[380px]:inline-block">
+              TECHNOLOGIES
             </span>
           </Link>
 
-          {/* Center: Clean Editorial Navigation */}
-          <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
-            {NAV_ROUTES.map((route) => {
-              const isActive =
-                route.href === "/"
-                  ? pathname === "/"
-                  : pathname.startsWith(route.href);
+          {/* Clean Action Cluster: Theme + Primary CTA + Menu Button */}
+          <div className="flex shrink-0 items-center gap-2">
+            <ThemeToggle className={scrolled ? "h-9 w-9" : "h-10 w-10"} />
 
-              return (
-                <Link
-                  key={route.href}
-                  href={route.href}
-                  aria-current={isActive ? "page" : undefined}
-                  className={cn(
-                    "rounded-full px-3.5 py-1.5 text-sm font-medium transition-all duration-200",
-                    isLightHeader
-                      ? isActive
-                        ? "bg-ink/12 text-ink font-semibold"
-                        : "text-ink/80 hover:bg-ink/6 hover:text-ink"
-                      : isActive
-                        ? "bg-signal text-ink font-semibold"
-                        : "text-light-muted hover:bg-white/6 hover:text-light"
-                  )}
-                >
-                  {route.label}
-                </Link>
-              );
-            })}
-          </nav>
-
-          {/* Right: Pill CTA + Mobile Trigger */}
-          <div className="flex items-center gap-3">
             <Link
               href="/contact"
+              onClick={() => setMenuOpen(false)}
               className={cn(
-                "btn-shine hidden items-center gap-2.5 rounded-full font-semibold transition-all duration-300 hover:-translate-y-0.5 sm:inline-flex",
-                scrolled ? "min-h-9 pl-4 pr-2 py-1.5 text-xs" : "min-h-11 pl-5 pr-2.5 py-2 text-xs",
-                isLightHeader
-                  ? "bg-ink text-light hover:bg-ink/90"
-                  : "bg-signal text-ink hover:bg-[#ffe047]"
+                "btn-shine relative hidden items-center gap-2 overflow-hidden rounded-full bg-signal font-semibold whitespace-nowrap text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-signal-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-canvas sm:inline-flex",
+                scrolled ? "h-9 pr-2 pl-4 text-xs" : "h-10 pr-2.5 pl-4 text-xs"
               )}
             >
               <span>Start a project</span>
               <span
                 aria-hidden="true"
                 className={cn(
-                  "flex items-center justify-center rounded-full text-xs transition-transform duration-200 group-hover:rotate-90",
-                  scrolled ? "h-5 w-5" : "h-6 w-6",
-                  isLightHeader
-                    ? "bg-white/15 text-light"
-                    : "bg-ink/15 text-ink"
+                  "flex items-center justify-center rounded-full bg-white/20 text-white",
+                  scrolled ? "h-5 w-5" : "h-6 w-6"
                 )}
               >
-                +
+                <PlusIcon className="h-3.5 w-3.5" />
               </span>
             </Link>
 
             <button
               type="button"
-              aria-expanded={mobileMenuOpen}
-              aria-controls="mobile-navigation"
+              aria-expanded={menuOpen}
+              aria-controls="site-navigation-menu"
               aria-label={
-                mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"
+                menuOpen ? "Close navigation menu" : "Open navigation menu"
               }
-              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              onClick={() => setMenuOpen((prev) => !prev)}
               className={cn(
-                "inline-flex min-h-10 min-w-10 items-center justify-center rounded-full border px-4 font-mono text-xs font-semibold md:hidden",
-                isLightHeader
-                  ? "border-ink/25 bg-ink/8 text-ink"
-                  : "border-white/15 bg-surface-card text-light"
+                "inline-flex cursor-pointer items-center gap-2 rounded-full border font-mono text-xs font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-canvas",
+                scrolled ? "h-9 px-3.5" : "h-10 px-4",
+                menuOpen
+                  ? "border-signal bg-signal text-white shadow-sm"
+                  : "border-line bg-surface/85 text-light backdrop-blur-md hover:border-signal"
               )}
             >
-              {mobileMenuOpen ? "ESC" : "MENU"}
+              <MenuToggleIcon open={menuOpen} />
+              <span>{menuOpen ? "Close" : "Menu"}</span>
             </button>
           </div>
         </div>
-
-        {/* Scroll progress bar tucked cleanly at the bottom of the header */}
-        {!scrolled && (
-          <div
-            aria-hidden="true"
-            className={cn(
-              "scroll-progress-bar mt-3 h-0.5 w-full rounded-full",
-              isLightHeader
-                ? "bg-ink/20"
-                : "bg-linear-to-r from-signal via-lime to-emerald"
-            )}
-          />
-        )}
       </div>
 
-      {/* Mobile Navigation Drawer */}
-      {mobileMenuOpen && (
-        <nav
-          id="mobile-navigation"
-          aria-label="Mobile"
-          className="mt-2 rounded-2xl border border-white/10 bg-[#080a08] px-4 py-5 text-light shadow-2xl md:hidden"
+      {/* Scroll Progress Indicator — appears only on scroll */}
+      {scrolled && !menuOpen && (
+        <div
+          aria-hidden="true"
+          className="mx-auto mt-1 max-w-3xl overflow-hidden rounded-full px-4"
         >
-          <ul className="flex flex-col gap-1">
-            {NAV_ROUTES.map((route) => {
-              const isActive =
-                route.href === "/"
-                  ? pathname === "/"
-                  : pathname.startsWith(route.href);
+          <div className="scroll-progress-bar h-0.5 w-full rounded-full bg-linear-to-r from-signal via-sky-400 to-emerald opacity-75" />
+        </div>
+      )}
 
-              return (
-                <li key={route.href}>
-                  <Link
-                    href={route.href}
-                    aria-current={isActive ? "page" : undefined}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className={cn(
-                      "flex min-h-11 items-center rounded-lg px-4 py-2.5 text-sm font-medium transition-colors",
-                      isActive
-                        ? "bg-white/10 text-light"
-                        : "text-light-muted hover:bg-white/5 hover:text-light"
-                    )}
-                  >
-                    {route.label}
-                  </Link>
-                </li>
-              );
-            })}
-            <li className="mt-3 border-t border-white/10 pt-3">
+      {/* User-Centric Navigation Panel */}
+      <div
+        className={cn(
+          "mx-auto max-w-4xl px-3 transition-all duration-250 ease-out sm:px-6",
+          menuOpen
+            ? "pointer-events-auto mt-2.5 translate-y-0 opacity-100"
+            : "pointer-events-none -translate-y-2 opacity-0"
+        )}
+      >
+        {menuOpen && (
+          <nav
+            id="site-navigation-menu"
+            aria-label="Primary Navigation"
+            className="rounded-3xl border border-line bg-surface/95 p-4 text-light shadow-2xl shadow-black/25 backdrop-blur-xl sm:p-6"
+          >
+            <div className="mb-3 flex items-center justify-between border-b border-line pb-3">
+              <span className="font-mono text-[11px] font-semibold tracking-widest text-light-muted uppercase">
+                Explore {COMPANY_PROFILE.shortName}
+              </span>
+              <span className="hidden font-mono text-[11px] text-light-muted sm:inline">
+                Press Esc to close
+              </span>
+            </div>
+
+            <ul className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 sm:gap-2">
+              {NAV_ROUTES.map((route) => {
+                const isActive =
+                  route.href === "/"
+                    ? pathname === "/"
+                    : pathname.startsWith(route.href);
+                const description = ROUTE_DESCRIPTIONS[route.href];
+
+                return (
+                  <li key={route.href}>
+                    <Link
+                      href={route.href}
+                      aria-current={isActive ? "page" : undefined}
+                      onClick={() => setMenuOpen(false)}
+                      className={cn(
+                        "group flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 transition-all duration-200",
+                        isActive
+                          ? "border-contrast-bg bg-contrast-bg text-contrast-text shadow-sm"
+                          : "border-transparent bg-transparent text-light hover:border-line hover:bg-hover-surface"
+                      )}
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-semibold">
+                            {route.label}
+                          </span>
+                          {isActive && (
+                            <span
+                              aria-hidden="true"
+                              className="h-1.5 w-1.5 rounded-full bg-signal"
+                            />
+                          )}
+                        </div>
+                        {description && (
+                          <p
+                            className={cn(
+                              "mt-0.5 truncate text-xs",
+                              isActive
+                                ? "text-contrast-text/75"
+                                : "text-light-muted"
+                            )}
+                          >
+                            {description}
+                          </p>
+                        )}
+                      </div>
+                      <ArrowRightIcon
+                        className={cn(
+                          "transition-transform duration-200 group-hover:translate-x-0.5",
+                          isActive
+                            ? "text-contrast-text"
+                            : "text-light-muted group-hover:text-light"
+                        )}
+                      />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+
+            <div className="mt-4 flex flex-col gap-3 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-light-muted">
+                <a
+                  href={`mailto:${COMPANY_PROFILE.email}`}
+                  className="transition-colors hover:text-light"
+                >
+                  {COMPANY_PROFILE.email}
+                </a>
+                <a
+                  href={COMPANY_PROFILE.phoneHref}
+                  className="transition-colors hover:text-light"
+                >
+                  {COMPANY_PROFILE.phone}
+                </a>
+              </div>
+
               <Link
                 href="/contact"
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-signal px-5 py-3 text-sm font-semibold text-ink"
+                onClick={() => setMenuOpen(false)}
+                className="flex min-h-11 items-center justify-center gap-2 rounded-full bg-signal px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-signal-hover sm:hidden"
               >
                 <span>Start a project</span>
-                <span aria-hidden="true">+</span>
+                <PlusIcon className="h-3.5 w-3.5" />
               </Link>
-            </li>
-          </ul>
-        </nav>
-      )}
+            </div>
+          </nav>
+        )}
+      </div>
     </header>
   );
 }

@@ -6,10 +6,10 @@ type SurfaceVariant = "dark" | "dark-elevated" | "light" | "light-subtle";
 type SectionSpacing = "sm" | "md" | "lg";
 
 const SURFACE_MAP: Record<SurfaceVariant, string> = {
-  dark: "bg-canvas text-light border-white/10",
-  "dark-elevated": "bg-surface text-light border-white/10",
-  light: "bg-editorial text-ink border-ink/10",
-  "light-subtle": "bg-[#ebebe7] text-ink border-ink/10",
+  dark: "bg-canvas text-light border-line",
+  "dark-elevated": "bg-surface text-light border-line",
+  light: "bg-canvas text-light border-line",
+  "light-subtle": "bg-surface text-light border-line",
 };
 
 const SPACING_MAP: Record<SectionSpacing, string> = {
@@ -41,6 +41,7 @@ export function Section({
     <section
       id={id}
       className={cn(
+        "transition-colors duration-300",
         SURFACE_MAP[surface],
         SPACING_MAP[spacing],
         bordered && "border-b",
@@ -64,36 +65,18 @@ export function SectionHeader({
   eyebrow,
   title,
   description,
-  theme = "dark",
   className,
 }: SectionHeaderProps) {
-  const isLight = theme === "light";
-
   return (
     <div className={cn("max-w-2xl", className)}>
-      <p
-        className={cn(
-          "font-mono text-xs uppercase tracking-widest",
-          isLight ? "text-ink/70" : "text-signal"
-        )}
-      >
+      <p className="font-mono text-xs uppercase tracking-widest text-light-muted">
         {eyebrow}
       </p>
-      <h2
-        className={cn(
-          "mt-3 text-3xl font-semibold tracking-[-0.025em] sm:text-4xl",
-          isLight ? "text-ink" : "text-light"
-        )}
-      >
+      <h2 className="mt-3 text-3xl font-semibold tracking-[-0.025em] text-light sm:text-4xl">
         {title}
       </h2>
       {description && (
-        <p
-          className={cn(
-            "mt-4 text-base leading-relaxed",
-            isLight ? "text-ink-muted" : "text-light-muted"
-          )}
-        >
+        <p className="mt-4 text-base leading-relaxed text-light-muted">
           {description}
         </p>
       )}

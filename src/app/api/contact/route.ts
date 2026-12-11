@@ -1,58 +1,112 @@
 import { NextResponse } from "next/server";
+import { bffErrorResponse } from "@/lib/api/bff";
+import { backendFetch } from "@/lib/api/client";
+import type { CreateInquiryRequest, Inquiry, InquiryType } from "@/lib/api/types";
 
-interface ContactPayload {
+interface ContactBffPayload {
+  inquiryType?: InquiryType;
   name?: string;
   email?: string;
-  organization?: string;
-  scope?: string;
+  company?: string;
+  roleTitle?: string;
+  budgetTier?: string;
+  phone?: string;
   message?: string;
+  attachmentIds?: string[];
+  idempotencyKey?: string;
   website?: string;
 }
 
 export async function POST(request: Request) {
   try {
-    const body = (await request.json()) as ContactPayload;
+    const body = (await request.json()) as ContactBffPayload;
 
     // Honeypot check
     if (body.website && body.website.trim().length > 0) {
       return NextResponse.json({ ok: true, referenceId: "0906-FILTERED" });
     }
 
-    const name = (body.name ?? "").trim();
+    const fullName = (body.name ?? "").trim();
     const email = (body.email ?? "").trim();
     const message = (body.message ?? "").trim();
 
-    if (name.length < 2) {
+    if (fullName.length < 2) {
       return NextResponse.json(
-        { ok: false, error: "Please provide your full name." },
-        { status: 400 }
+        {
+          ok: false,
+          error: "Please provide your full name.",
+          fields: { full_name: "must be at least 2 characters" },
+        },
+        { status: 422 }
       );
     }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return NextResponse.json(
-        { ok: false, error: "Please provide a valid email address." },
-        { status: 400 }
+        {
+          ok: false,
+          error: "Please provide a valid email address.",
+          fields: { email: "must be a valid email address" },
+        },
+        { status: 422 }
       );
     }
 
-    if (message.length < 15) {
+    if (message.length < 10) {
       return NextResponse.json(
-        { ok: false, error: "Project summary must be at least 15 characters." },
-        { status: 400 }
+        {
+          ok: false,
+          error: "Please share a little more detail (at least 10 characters).",
+          fields: { message: "must be at least 10 characters" },
+        },
+        { status: 422 }
       );
     }
 
-    const referenceId = `0906-${Date.now().toString(36).toUpperCase()}`;
+    const payload: CreateInquiryRequest = {
+      inquiry_type: body.inquiryType ?? "general",
+      full_name: fullName,
+      email,
+      company: body.company?.trim() || undefined,
+      role_title: body.roleTitle?.trim() || undefined,
+      budget_tier: body.budgetTier?.trim() || undefined,
+      message,
+      attachment_ids:
+        Array.isArray(body.attachmentIds) && body.attachmentIds.length > 0
+          ? body.attachmentIds
+          : undefined,
+      idempotency_key: body.idempotencyKey?.trim() || undefined,
+      metadata: {
+        source: "web_contact_form",
+        ...(body.phone?.trim() ? { phone: body.phone.trim() } : {}),
+      },
+    };
 
-    return NextResponse.json({
-      ok: true,
-      referenceId,
+    const headers: Record<string, string> = {};
+    const idemKey =
+      request.headers.get("Idempotency-Key") || body.idempotencyKey;
+    if (idemKey) {
+      headers["Idempotency-Key"] = idemKey;
+    }
+
+    const inquiry = await backendFetch<Inquiry>("/api/v1/inquiries", {
+      method: "POST",
+      headers,
+      body: payload,
     });
-  } catch {
+
     return NextResponse.json(
-      { ok: false, error: "Invalid request payload." },
-      { status: 400 }
+      {
+        ok: true,
+        referenceId: inquiry.id,
+        inquiry,
+      },
+      { status: 201 }
+    );
+  } catch (err) {
+    return bffErrorResponse(
+      err,
+      "Unable to reach the inquiry service right now. Please try again shortly."
     );
   }
 }

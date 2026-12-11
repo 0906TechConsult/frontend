@@ -1,13 +1,21 @@
+import { Suspense } from "react";
 import { ArchitectureWorkspace } from "@/components/ArchitectureWorkspace";
 import { FaqSection } from "@/components/FaqSection";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { HeroSection } from "@/components/HeroSection";
+import { PartnersTestimonialsSection } from "@/components/PartnersTestimonialsSection";
 import { ScrollEnhancer } from "@/components/ScrollEnhancer";
 import { ScrollShowcase } from "@/components/ScrollShowcase";
 import { ButtonLink } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/Section";
+import { getPublicBootstrap } from "@/lib/api/cms";
+
+async function DynamicFaqSection() {
+  const bootstrap = await getPublicBootstrap();
+  return <FaqSection faqs={bootstrap.faqs} />;
+}
 
 export default function HomePage() {
   return (
@@ -16,35 +24,34 @@ export default function HomePage() {
       <main id="main-content" className="flex-1">
         <HeroSection />
         <ScrollShowcase />
+        <PartnersTestimonialsSection />
         <ArchitectureWorkspace />
-        <FaqSection />
+        <Suspense fallback={<FaqSection />}>
+          <DynamicFaqSection />
+        </Suspense>
 
-        {/* Ready-to-Build CTA Band */}
+        {/* Ready-to-Partner CTA Band */}
         <Section surface="dark-elevated" bordered={false}>
           <Reveal>
-            <div className="flex flex-col items-start justify-between gap-8 rounded-2xl border border-signal/30 bg-canvas p-8 sm:p-10 lg:flex-row lg:items-center">
+            <div className="flex flex-col items-start justify-between gap-8 rounded-2xl border border-line bg-canvas p-8 sm:p-10 lg:flex-row lg:items-center">
               <div className="max-w-2xl">
-                <p className="font-mono text-xs uppercase tracking-widest text-signal">
-                  A good place to start
+                <p className="font-mono text-xs uppercase tracking-widest text-light-muted">
+                  Ready to Partner
                 </p>
                 <h2 className="mt-3 text-2xl font-semibold tracking-tight text-light sm:text-3xl">
-                  Have an idea or business challenge in mind?
+                  Ready to upgrade your company&apos;s digital &amp; IT experience?
                 </h2>
                 <p className="mt-3 text-sm leading-relaxed text-light-muted sm:text-base">
-                  Tell us what you’re working towards. We’ll help you explore where technology can make a meaningful difference.
+                  Start a direct conversation with 0906 Technologies—practical
+                  solutions, clear timelines, and dependable support.
                 </p>
               </div>
               <div className="flex flex-wrap gap-4">
-                <ButtonLink
-                  href="/contact"
-                  variant="primary"
-                  size="lg"
-                  leftIcon={<span aria-hidden="true">&gt;</span>}
-                >
-                  Start a conversation
+                <ButtonLink href="/contact" variant="primary" size="lg">
+                  Start a Project &rarr;
                 </ButtonLink>
                 <ButtonLink href="/company" variant="outline" size="lg">
-                  About 0906 Tech
+                  About Us
                 </ButtonLink>
               </div>
             </div>

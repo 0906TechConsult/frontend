@@ -4,35 +4,34 @@ import { cn } from "@/lib/cn";
 
 export type ButtonVariant =
   | "primary"
-  | "dark"
+  | "contrast"
   | "secondary"
   | "outline"
-  | "outline-light"
   | "ghost";
-export type ButtonSize = "sm" | "md" | "lg";
+export type ButtonSize = "sm" | "md" | "lg" | "icon";
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "bg-[#2f83e6] text-white font-semibold hover:bg-[#4695f2] active:translate-y-px shadow-lg shadow-blue-950/25 hover:shadow-xl hover:shadow-blue-950/30",
-  dark:
-    "bg-ink text-editorial font-semibold hover:bg-[#222622] active:translate-y-px",
+    "bg-signal text-white font-semibold shadow-sm shadow-signal/20 hover:bg-signal-hover hover:-translate-y-0.5 active:translate-y-0",
+  contrast:
+    "bg-contrast-bg text-contrast-text font-semibold hover:bg-contrast-hover hover:-translate-y-0.5 active:translate-y-0",
   secondary:
-    "border border-signal/50 bg-signal/10 text-signal font-semibold hover:bg-signal hover:text-ink",
+    "border border-signal/40 bg-signal-soft text-signal font-semibold hover:bg-signal hover:text-white",
   outline:
-    "border border-white/35 bg-white/5 text-white hover:border-white/70 hover:bg-white/10",
-  "outline-light":
-    "border border-ink/20 bg-white text-ink hover:border-ink hover:bg-ink/5",
-  ghost: "text-light-muted hover:bg-white/5 hover:text-light",
+    "border border-line-strong bg-surface text-light font-medium hover:border-signal hover:bg-hover-surface",
+  ghost:
+    "text-light-muted hover:bg-hover-surface hover:text-light",
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: "min-h-10 px-3.5 py-2 text-xs",
+  sm: "min-h-9 px-4 py-2 text-xs",
   md: "min-h-11 px-5 py-2.5 text-xs sm:text-sm",
   lg: "min-h-12 px-6 py-3 text-sm",
+  icon: "h-10 w-10 p-0",
 };
 
 const BASE_CLASSES =
-  "inline-flex items-center justify-center gap-2 rounded-full font-sans font-semibold transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-300";
+  "group relative inline-flex cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-full font-sans whitespace-nowrap select-none transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:pointer-events-none disabled:opacity-55";
 
 interface SharedButtonProps {
   variant?: ButtonVariant;
@@ -68,9 +67,15 @@ export function Button({
       )}
       {...props}
     >
-      {leftIcon}
-      <span>{children}</span>
-      {rightIcon}
+      {leftIcon && (
+        <span className="inline-flex shrink-0 items-center">{leftIcon}</span>
+      )}
+      {children}
+      {rightIcon && (
+        <span className="inline-flex shrink-0 items-center transition-transform duration-200 group-hover:translate-x-0.5">
+          {rightIcon}
+        </span>
+      )}
     </button>
   );
 }
@@ -78,6 +83,8 @@ export function Button({
 export interface ButtonLinkProps extends SharedButtonProps {
   href: string;
   external?: boolean;
+  onClick?: () => void;
+  ariaLabel?: string;
 }
 
 export function ButtonLink({
@@ -87,6 +94,8 @@ export function ButtonLink({
   leftIcon,
   rightIcon,
   external,
+  onClick,
+  ariaLabel,
   className,
   children,
 }: ButtonLinkProps) {
@@ -97,21 +106,31 @@ export function ButtonLink({
     className
   );
 
+  const content = (
+    <>
+      {leftIcon && (
+        <span className="inline-flex shrink-0 items-center">{leftIcon}</span>
+      )}
+      {children}
+      {rightIcon && (
+        <span className="inline-flex shrink-0 items-center transition-transform duration-200 group-hover:translate-x-0.5">
+          {rightIcon}
+        </span>
+      )}
+    </>
+  );
+
   if (external) {
     return (
-      <a href={href} className={classes}>
-        {leftIcon}
-        <span>{children}</span>
-        {rightIcon}
+      <a href={href} onClick={onClick} aria-label={ariaLabel} className={classes}>
+        {content}
       </a>
     );
   }
 
   return (
-    <Link href={href} className={classes}>
-      {leftIcon}
-      <span>{children}</span>
-      {rightIcon}
+    <Link href={href} onClick={onClick} aria-label={ariaLabel} className={classes}>
+      {content}
     </Link>
   );
 }

@@ -1,10 +1,17 @@
+import type { ProjectRecord } from "@/lib/api/types";
+
 export interface CapabilityItem {
   id: string;
-  index: string;
+  goalKey: string;
+  goalLabel: string;
   tag: string;
+  idealFor: string;
   title: string;
   summary: string;
   deliverables: string[];
+  businessImpact: string;
+  image: string;
+  imageAlt: string;
 }
 
 export interface ProcessTab {
@@ -36,77 +43,109 @@ export const COMPANY_PROFILE = {
   email: "peter4tech@gmail.com",
   phone: "+234 808 639 2101",
   phoneHref: "tel:+2348086392101",
-  proprietor: "Peter Chima Ogba",
   registrar: "Corporate Affairs Commission (CAC), Nigeria",
 } as const;
 
+export const SOCIAL_LINKS = [
+  { id: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com" },
+  { id: "x", label: "X (Twitter)", href: "https://x.com" },
+  { id: "github", label: "GitHub", href: "https://github.com" },
+  {
+    id: "whatsapp",
+    label: "WhatsApp",
+    href: "https://wa.me/2348086392101",
+  },
+] as const;
+
 export const NAV_ROUTES = [
-  { index: "01", label: "Overview", href: "/" },
-  { index: "02", label: "Services", href: "/capabilities" },
-  { index: "03", label: "How We Work", href: "/architecture" },
-  { index: "04", label: "About Us", href: "/company" },
-  { index: "05", label: "Contact", href: "/contact" },
+  { label: "Overview", href: "/" },
+  { label: "Services", href: "/capabilities" },
+  { label: "Projects", href: "/projects" },
+  { label: "How We Work", href: "/architecture" },
+  { label: "Careers", href: "/careers" },
+  { label: "About Us", href: "/company" },
+  { label: "Contact", href: "/contact" },
 ] as const;
 
 export const CAPABILITIES: CapabilityItem[] = [
   {
     id: "custom-software",
-    index: "01",
+    goalKey: "customers",
+    goalLabel: "Win & Serve Customers",
     tag: "Digital Platforms",
-    title: "Websites, Portals & Custom Business Apps",
+    idealFor: "For businesses ready to elevate customer trust and online conversion",
+    title: "Win more customers with a modern online presence",
     summary:
-      "We design and build fast, reliable websites, customer portals, and internal business tools tailored to how your company actually operates.",
+      "Your website and client portals are often the first thing prospective customers and partners evaluate. We build fast, trustworthy platforms that turn visitors into clients.",
     deliverables: [
-      "Modern, mobile-ready company websites & web apps",
-      "Customer portals, dashboards & booking systems",
-      "Clean user experience built for trust and conversion",
+      "Stronger first impressions that earn immediate client trust",
+      "Easy-to-use customer portals, booking flows & inquiry forms",
+      "Consistent, responsive experience across mobile and desktop",
     ],
+    businessImpact: "Higher client trust & smoother customer onboarding",
+    image: "/images/studio-team.jpg",
+    imageAlt: "0906 Technologies team designing modern business web platforms",
   },
   {
     id: "technical-consultancy",
-    index: "02",
+    goalKey: "strategy",
+    goalLabel: "Plan Smart Investments",
     tag: "IT Advisory",
-    title: "Digital Strategy & IT Consultancy",
+    idealFor: "For leadership teams planning digital growth or system upgrades",
+    title: "Make confident technology investments without costly detours",
     summary:
-      "Clear, practical guidance for business leaders making technology decisions—helping you choose the right tools, avoid costly mistakes, and scale smoothly.",
+      "Growing businesses shouldn't waste budget on the wrong tools or fragmented vendors. We give leadership clear, practical guidance aligned with your commercial roadmap.",
     deliverables: [
-      "Technology roadmap & digital transformation planning",
-      "Independent review of existing systems & vendors",
-      "Practical IT advisory without confusing jargon",
+      "Clear technology priorities aligned with your budget & timeline",
+      "Honest evaluation of existing systems, software, and vendors",
+      "Actionable digital roadmap your whole team can follow",
     ],
+    businessImpact: "Smarter IT spending & faster executive alignment",
+    image: "/images/advisory-session.jpg",
+    imageAlt: "Executives and technology advisor reviewing a strategic roadmap",
   },
   {
     id: "cloud-systems",
-    index: "03",
+    goalKey: "reliability",
+    goalLabel: "Protect Uptime & Data",
     tag: "Cloud & Operations",
-    title: "Reliable Cloud Hosting & System Uptime",
+    idealFor: "For companies requiring dependable uptime and data protection",
+    title: "Keep your business online, fast, and protected every day",
     summary:
-      "We set up secure, dependable hosting and automated backups so your business platforms stay fast, protected, and online around the clock.",
+      "Downtime and lost data hurt revenue and reputation. We manage reliable cloud hosting, automated backups, and continuous monitoring so your team stays focused on customers.",
     deliverables: [
-      "Managed cloud setup & smooth domain/site launches",
-      "Automated backups, security & performance monitoring",
-      "Predictable, low-maintenance ongoing operations",
+      "Dependable uptime for customer-facing websites and portals",
+      "Protected company data with automated daily backups",
+      "Smooth updates without disrupting your team's daily work",
     ],
+    businessImpact: "Business continuity & peace of mind",
+    image: "/images/cloud-infrastructure.jpg",
+    imageAlt: "Cloud operations and system uptime monitoring workspace",
   },
   {
-    id: "ai-automation",
-    index: "04",
-    tag: "Smart Automation",
-    title: "Workflow Automation & AI Integration",
+    id: "automation",
+    goalKey: "efficiency",
+    goalLabel: "Save Team Time",
+    tag: "Workflow Systems",
+    idealFor: "For teams looking to eliminate repetitive manual work",
+    title: "Eliminate repetitive manual work across your team",
     summary:
-      "Save hours of repetitive manual work by connecting your tools, automating routine reports, and integrating practical AI assistants into your daily workflow.",
+      "Stop losing hours to manual data entry, disconnected spreadsheets, and slow follow-ups. We connect your business tools so inquiries, reports, and approvals move automatically.",
     deliverables: [
-      "Automated customer inquiries, forms & notifications",
-      "Smart document handling & internal team assistants",
-      "Seamless integration between your existing business tools",
+      "Faster response times to customer inquiries and requests",
+      "Connected business tools that reduce manual errors",
+      "Hours saved every week across sales and operations",
     ],
+    businessImpact: "More output from your team with less manual effort",
+    image: "/images/workflow-systems.jpg",
+    imageAlt: "Operations workspace showing streamlined business workflows",
   },
 ];
 
 export const PROCESS_TABS: ProcessTab[] = [
   {
     id: "approach",
-    tabLabel: "01. Our Approach",
+    tabLabel: "Our Approach",
     label: "Business-First Delivery",
     headline: "Technology built around your business goals, not hype.",
     description:
@@ -114,15 +153,18 @@ export const PROCESS_TABS: ProcessTab[] = [
     points: [
       {
         title: "Plain-English Communication",
-        detail: "Clear weekly updates and decisions explained in business terms, never buried in technical jargon.",
+        detail:
+          "Clear weekly updates and strategic decisions framed around your business priorities.",
       },
       {
         title: "Built for Real Users",
-        detail: "Fast loading on mobile and desktop so your clients and staff can get things done effortlessly.",
+        detail:
+          "Fast loading on mobile and desktop so your clients and staff can get things done effortlessly.",
       },
       {
         title: "Scalable Foundation",
-        detail: "Systems designed to grow cleanly as your customer base, team, and transactions expand.",
+        detail:
+          "Systems designed to grow cleanly as your customer base, team, and transactions expand.",
       },
     ],
     highlights: [
@@ -133,7 +175,7 @@ export const PROCESS_TABS: ProcessTab[] = [
   },
   {
     id: "partnership",
-    tabLabel: "02. Client Partnership",
+    tabLabel: "Client Partnership",
     label: "Dedicated IT Partner",
     headline: "A dedicated digital & IT partner you can rely on.",
     description:
@@ -141,15 +183,18 @@ export const PROCESS_TABS: ProcessTab[] = [
     points: [
       {
         title: "Direct Access, Zero Middlemen",
-        detail: "You work directly with the people building your platform, ensuring fast turnarounds.",
+        detail:
+          "You work directly with the people building your platform, ensuring fast turnarounds.",
       },
       {
         title: "Milestone Transparency",
-        detail: "Every phase has a clear deliverable, timeline, and review checkpoint before moving forward.",
+        detail:
+          "Every phase has a clear deliverable, timeline, and review checkpoint before moving forward.",
       },
       {
         title: "Long-Term Support",
-        detail: "We don't disappear after launch—we stay available to maintain, update, and expand your systems.",
+        detail:
+          "We stay available after launch to maintain, update, and expand your systems as your business evolves.",
       },
     ],
     highlights: [
@@ -160,29 +205,256 @@ export const PROCESS_TABS: ProcessTab[] = [
   },
   {
     id: "guarantees",
-    tabLabel: "03. Business Guarantees",
+    tabLabel: "Business Guarantees",
     label: "Trust & Ownership",
     headline: "Full ownership, registered accountability, and dependable quality.",
     description:
       "When you invest in your digital presence with 0906 Technologies, you get complete clarity on ownership, security, and corporate accountability.",
     points: [
       {
-        title: "100% Client Ownership",
-        detail: "Your brand, website, accounts, and all custom assets built for your business belong completely to you.",
+        title: "Full Client Ownership",
+        detail:
+          "Your brand, website, accounts, and all custom assets built for your business belong completely to you.",
       },
       {
         title: "Security & Reliability",
-        detail: "Industry-standard protection for customer data, forms, and business operations from day one.",
+        detail:
+          "Industry-standard protection for customer data, forms, and business operations from day one.",
       },
       {
         title: "Registered Nigerian Entity",
-        detail: "Officially registered with the Corporate Affairs Commission (CAC BN 10046051) for formal business engagements.",
+        detail:
+          "Officially registered with the Corporate Affairs Commission (CAC BN 10046051) for formal business engagements.",
       },
     ],
     highlights: [
-      { label: "Asset Ownership", value: "100% Yours" },
+      { label: "Asset Ownership", value: "Completely Yours" },
       { label: "Corporate Status", value: "CAC Active" },
-      { label: "Response", value: "24h Business Review" },
+      { label: "Response", value: "Prompt Business Review" },
+    ],
+  },
+];
+
+export interface ShowcasePillar {
+  id: string;
+  headline: string;
+  subtitle: string;
+  detail: string;
+  image: string;
+  imageAlt: string;
+}
+
+export interface DeliveryStep {
+  name: string;
+  detail: string;
+}
+
+export interface OperatingPrinciple {
+  tag: string;
+  title: string;
+  description: string;
+}
+
+export const HERO_PILLARS = [
+  { label: "SERVICES", value: "Digital & IT Solutions" },
+  { label: "FOCUS", value: "Reliable & Scalable" },
+  { label: "APPROACH", value: "Direct & Transparent" },
+  { label: "LOCATION", value: "Lagos • Global" },
+] as const;
+
+export const SHOWCASE_PILLARS: ShowcasePillar[] = [
+  {
+    id: "platforms",
+    headline: "Web & Portals",
+    subtitle: "Websites & client platforms built to earn trust",
+    detail:
+      "Fast, mobile-ready company websites, customer portals, and booking systems tailored to how your business operates.",
+    image: "/images/studio-team.jpg",
+    imageAlt: "0906 Technologies team collaborating on business web platforms",
+  },
+  {
+    id: "advisory",
+    headline: "IT Advisory",
+    subtitle: "Practical digital strategy without guesswork",
+    detail:
+      "Clear, executive-level technology guidance so your business invests in tools that deliver measurable return.",
+    image: "/images/advisory-session.jpg",
+    imageAlt: "Technology advisory session reviewing a business digital roadmap",
+  },
+  {
+    id: "cloud",
+    headline: "Cloud & Uptime",
+    subtitle: "Secure hosting, backups & daily reliability",
+    detail:
+      "Protected company data, automated backups, and dependable uptime so your operations run smoothly every day.",
+    image: "/images/cloud-infrastructure.jpg",
+    imageAlt: "Modern cloud infrastructure and reliability monitoring workspace",
+  },
+  {
+    id: "automation",
+    headline: "Workflow Systems",
+    subtitle: "Connected workflows that save hours weekly",
+    detail:
+      "Streamlined inquiries, automated reporting, and connected business tools integrated cleanly into your operations.",
+    image: "/images/workflow-systems.jpg",
+    imageAlt: "Streamlined business workflow and analytics dashboard workspace",
+  },
+];
+
+export interface PartnerItem {
+  name: string;
+  category: string;
+  summary: string;
+}
+
+export const CLIENT_PARTNERS: PartnerItem[] = [
+  {
+    name: "Dexta Africa",
+    category: "Real Estate",
+    summary:
+      "Modern website redesign, email marketing integration, client portals, and streamlined internal operations.",
+  },
+  {
+    name: "ClaudyGod Music & Ministry",
+    category: "Media & Ministry",
+    summary:
+      "Official web platform, dedicated mobile app, and expanded digital visibility.",
+  },
+  {
+    name: "Wisdom Church",
+    category: "Faith & Community",
+    summary:
+      "Digital presence, member engagement channels, and online communication systems.",
+  },
+  {
+    name: "MERP Services",
+    category: "Training & Services",
+    summary:
+      "Custom E-Learning Portal built for structured online training and learner delivery.",
+  },
+];
+
+export interface TrustHighlight {
+  quote: string;
+  attribution: string;
+  role: string;
+  tag: string;
+}
+
+export const TRUST_HIGHLIGHTS: TrustHighlight[] = [
+  {
+    quote:
+      "We redeveloped Dexta Africa's website into a modern, user-centered real estate platform, integrated email marketing, and built digital portals that simplified client communication and internal workflows.",
+    attribution: "Dexta Africa",
+    role: "Real Estate • Web, Portals & Email Marketing",
+    tag: "Real Estate",
+  },
+  {
+    quote:
+      "For ClaudyGod Music & Ministry, we developed their official website, built a dedicated mobile application, and strengthened their digital visibility to connect with a wider global audience.",
+    attribution: "ClaudyGod Music & Ministry",
+    role: "Media & Ministry • Website, Mobile App & Growth",
+    tag: "Web & Mobile App",
+  },
+  {
+    quote:
+      "We partnered with Wisdom Church to elevate their digital presence, streamline member communication, and create reliable online channels that keep their community connected.",
+    attribution: "Wisdom Church",
+    role: "Faith & Community • Digital Presence & Systems",
+    tag: "Community Systems",
+  },
+  {
+    quote:
+      "We are developing a tailored E-Learning Portal for MERP Services—enabling structured course delivery, smooth learner onboarding, and scalable digital training.",
+    attribution: "MERP Services",
+    role: "Corporate Training • E-Learning Portal",
+    tag: "E-Learning Portal",
+  },
+];
+
+export const DELIVERY_STEPS: DeliveryStep[] = [
+  {
+    name: "Discovery",
+    detail: "We listen to your goals, customer needs, and business priorities.",
+  },
+  {
+    name: "Blueprint",
+    detail: "You receive a clear plan, timeline, and design before we build.",
+  },
+  {
+    name: "Delivery",
+    detail: "Weekly progress updates with real previews you can test anytime.",
+  },
+  {
+    name: "Launch & Care",
+    detail: "Smooth go-live, full ownership handover, and ongoing support.",
+  },
+];
+
+export const OPERATING_PRINCIPLES: OperatingPrinciple[] = [
+  {
+    tag: "Clarity",
+    title: "Business Outcomes First",
+    description:
+      "Every technology recommendation is anchored in measurable commercial value—helping your team serve customers faster, reduce manual friction, and scale with confidence.",
+  },
+  {
+    tag: "Accountability",
+    title: "Direct, Transparent Delivery",
+    description:
+      "You receive clear timelines, weekly milestone visibility, and direct access to the team delivering your platform.",
+  },
+  {
+    tag: "Ownership",
+    title: "Built for Long-Term Value",
+    description:
+      "We engineer dependable, maintainable digital systems with full client ownership—ensuring your business retains complete control over its assets and growth.",
+  },
+];
+
+export interface TrainingProgram {
+  id: string;
+  audience: string;
+  title: string;
+  summary: string;
+  outcomes: string[];
+}
+
+export const TRAINING_PROGRAMS: TrainingProgram[] = [
+  {
+    id: "workplace-productivity",
+    audience: "Operations & Admin Teams",
+    title: "Digital Workplace & Productivity",
+    summary:
+      "Practical training to help your staff work faster with modern cloud tools, shared documentation, and organized daily workflows.",
+    outcomes: [
+      "Confident everyday use of cloud & collaboration tools",
+      "Cleaner internal communication and file organization",
+      "Fewer bottlenecks across day-to-day business tasks",
+    ],
+  },
+  {
+    id: "web-digital-growth",
+    audience: "Marketing & Client Teams",
+    title: "Web Platforms & Digital Visibility",
+    summary:
+      "Hands-on guidance for teams managing company websites, client portals, email marketing, and online customer engagement.",
+    outcomes: [
+      "Manage website updates and content independently",
+      "Run structured email marketing & client follow-ups",
+      "Improve digital visibility and customer experience",
+    ],
+  },
+  {
+    id: "custom-workshops",
+    audience: "Tailored for Your Business",
+    title: "Custom Corporate IT Workshops",
+    summary:
+      "Bespoke on-site or remote training sessions built around your company's exact tools, goals, and team experience level.",
+    outcomes: [
+      "Curriculum tailored to your industry and team",
+      "Live Q&A and practical hands-on exercises",
+      "Post-workshop reference guides for your staff",
     ],
   },
 ];
@@ -210,6 +482,106 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: "faq-ownership",
     question: "Do we own everything you build for our company?",
     answer:
-      "Yes. Once agreed milestones are completed, 100% of the website, software, accounts, and business assets created for your project belong entirely to your company.",
+      "Yes. Once agreed milestones are completed, all website, software, accounts, and business assets created for your project belong entirely to your company.",
+  },
+];
+
+export const CASE_STUDIES: ProjectRecord[] = [
+  {
+    id: "case-dexta-africa",
+    slug: "dexta-africa",
+    title: "Modern Real Estate Website, Client Portals & Email Marketing",
+    client_name: "Dexta Africa",
+    industry: "Real Estate",
+    summary:
+      "Redeveloped Dexta Africa's website into a modern, user-centered real estate platform, integrated structured email marketing, and introduced digital portals to simplify client communication and internal workflows.",
+    challenge:
+      "Prospective property buyers and partners needed a clearer, more trustworthy digital experience, while internal teams spent significant time handling manual client follow-ups and scattered property inquiries.",
+    solution:
+      "We redesigned the company website around buyer clarity and mobile speed, integrated automated email marketing journeys, and built dedicated digital portals that connect client requests directly to internal team workflows.",
+    outcomes: [
+      "User-centered real estate website",
+      "Integrated email marketing",
+      "Client communication portals",
+      "Streamlined internal processes",
+    ],
+    cover_s3_key: "/images/studio-team.jpg",
+    is_featured: true,
+    is_published: true,
+    sort_order: 1,
+    created_at: "2026-01-15T00:00:00Z",
+    updated_at: "2026-01-15T00:00:00Z",
+  },
+  {
+    id: "case-claudygod",
+    slug: "claudygod-music-ministry",
+    title: "Official Web Platform, Mobile App & Digital Visibility",
+    client_name: "ClaudyGod Music & Ministry",
+    industry: "Media & Ministry",
+    summary:
+      "Built the official website and dedicated mobile application for ClaudyGod Music & Ministry, strengthening digital visibility and connecting their content seamlessly with a global audience.",
+    challenge:
+      "Audiences across regions needed one dependable home to discover releases, follow ministry updates, and engage on both web and mobile without fragmented links.",
+    solution:
+      "We designed and delivered a cohesive web platform paired with a dedicated mobile application, structured content publishing, and search-ready visibility across key digital channels.",
+    outcomes: [
+      "Official web platform launch",
+      "Dedicated mobile application",
+      "Expanded global digital visibility",
+    ],
+    cover_s3_key: "/images/advisory-session.jpg",
+    is_featured: true,
+    is_published: true,
+    sort_order: 2,
+    created_at: "2026-01-20T00:00:00Z",
+    updated_at: "2026-01-20T00:00:00Z",
+  },
+  {
+    id: "case-wisdom-church",
+    slug: "wisdom-church",
+    title: "Digital Presence & Connected Member Communication Systems",
+    client_name: "Wisdom Church",
+    industry: "Faith & Community",
+    summary:
+      "Elevated Wisdom Church's digital presence and introduced reliable online communication channels that keep members and newcomers connected throughout the week.",
+    challenge:
+      "Important announcements, events, and community updates needed a clearer, more accessible online channel so members and first-time visitors could stay informed effortlessly.",
+    solution:
+      "We refreshed their digital presence with an approachable web experience, clear visitor pathways, and structured online communication tools built for consistent weekly engagement.",
+    outcomes: [
+      "Modern community web presence",
+      "Clearer member communication",
+      "Accessible visitor pathways",
+    ],
+    cover_s3_key: "/images/cloud-infrastructure.jpg",
+    is_featured: false,
+    is_published: true,
+    sort_order: 3,
+    created_at: "2026-01-25T00:00:00Z",
+    updated_at: "2026-01-25T00:00:00Z",
+  },
+  {
+    id: "case-merp-services",
+    slug: "merp-services",
+    title: "Custom E-Learning Portal for Structured Digital Training",
+    client_name: "MERP Services",
+    industry: "Corporate Training",
+    summary:
+      "Designing and building a tailored E-Learning Portal for MERP Services to support structured course delivery, smooth learner onboarding, and scalable online training.",
+    challenge:
+      "Delivering structured corporate and professional training online required a dependable portal where learners could enroll, access course materials cleanly, and progress without technical friction.",
+    solution:
+      "We are engineering a dedicated E-Learning Portal tailored to MERP Services' curriculum—combining intuitive learner onboarding, organized course modules, and simple administrative management.",
+    outcomes: [
+      "Custom E-Learning Portal",
+      "Smooth learner onboarding",
+      "Scalable course delivery",
+    ],
+    cover_s3_key: "/images/workflow-systems.jpg",
+    is_featured: false,
+    is_published: true,
+    sort_order: 4,
+    created_at: "2026-02-01T00:00:00Z",
+    updated_at: "2026-02-01T00:00:00Z",
   },
 ];

@@ -30,6 +30,35 @@ export function CustomCursor() {
     const interactiveSelector =
       'a, button, [role="tab"], input, textarea, select, label[for]';
 
+    const render = () => {
+      const dx = mouseX - ringX;
+      const dy = mouseY - ringY;
+      ringX += dx * 0.55;
+      ringY += dy * 0.55;
+
+      const ringScale = isPressed ? 0.82 : isHovering ? 1.35 : 1;
+      const dotScale = isPressed ? 1.25 : isHovering ? 0.65 : 1;
+
+      ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%) scale(${ringScale})`;
+      dot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0) translate(-50%, -50%) scale(${dotScale})`;
+
+      // Stop RAF loop when settled to save CPU/battery
+      if (Math.abs(dx) > 0.15 || Math.abs(dy) > 0.15) {
+        rafId = window.requestAnimationFrame(render);
+      } else {
+        ringX = mouseX;
+        ringY = mouseY;
+        ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%) scale(${ringScale})`;
+        rafId = 0;
+      }
+    };
+
+    const scheduleRender = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(render);
+      }
+    };
+
     const onPointerMove = (e: PointerEvent) => {
       mouseX = e.clientX;
       mouseY = e.clientY;
@@ -43,14 +72,17 @@ export function CustomCursor() {
 
       const target = e.target as HTMLElement | null;
       isHovering = Boolean(target?.closest(interactiveSelector));
+      scheduleRender();
     };
 
     const onPointerDown = () => {
       isPressed = true;
+      scheduleRender();
     };
 
     const onPointerUp = () => {
       isPressed = false;
+      scheduleRender();
     };
 
     const onPointerLeave = () => {
@@ -59,23 +91,10 @@ export function CustomCursor() {
       dot.style.opacity = "0";
     };
 
-    const render = () => {
-      // High-sensitivity tight tracking (0.55 lerp) so the user stays in full control
-      ringX += (mouseX - ringX) * 0.55;
-      ringY += (mouseY - ringY) * 0.55;
-
-      const scale = isPressed ? 0.82 : isHovering ? 1.35 : 1;
-      ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%) scale(${scale})`;
-      dot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0) translate(-50%, -50%) scale(${isPressed ? 1.25 : isHovering ? 0.65 : 1})`;
-
-      rafId = window.requestAnimationFrame(render);
-    };
-
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("pointerdown", onPointerDown, { passive: true });
     window.addEventListener("pointerup", onPointerUp, { passive: true });
     document.addEventListener("mouseleave", onPointerLeave);
-    rafId = window.requestAnimationFrame(render);
 
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);

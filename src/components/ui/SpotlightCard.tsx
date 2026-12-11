@@ -10,7 +10,6 @@ interface SpotlightCardProps {
 }
 
 export function SpotlightCard({
-  theme = "dark",
   className,
   children,
 }: SpotlightCardProps) {
@@ -27,10 +26,7 @@ export function SpotlightCard({
     <div
       onPointerMove={handlePointerMove}
       className={cn(
-        "spotlight-card rounded-xl border transition-all duration-200",
-        theme === "light"
-          ? "border-ink/12 bg-white text-ink shadow-xs hover:-translate-y-0.5 hover:border-ink/35 hover:shadow-md"
-          : "border-white/10 bg-surface text-foreground hover:border-signal/40 hover:bg-surface-elevated",
+        "spotlight-card rounded-xl border border-line bg-surface text-light shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-md",
         className
       )}
     >

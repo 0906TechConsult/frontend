@@ -6,8 +6,9 @@ import { ScrollEnhancer } from "@/components/ScrollEnhancer";
 import { PageHero } from "@/components/ui/PageHero";
 
 export const metadata: Metadata = {
-  title: "Let’s Talk | 0906 TECHNOLOGIES",
-  description: "Tell us what your business is working towards and explore how the right technology can help.",
+  title: "Contact Us | 0906 TECHNOLOGIES",
+  description:
+    "Send a quick message or reach 0906 Technologies by email or phone to discuss your business website, digital tools, or IT needs.",
 };
 
 export default function ContactPage() {
@@ -16,11 +17,10 @@ export default function ContactPage() {
       <Header />
       <main id="main-content" className="flex-1">
         <PageHero
-          index="05"
           routeLabel="Contact"
-          badgeText="LET’S START WITH A CONVERSATION"
-          title="Tell us what you’re hoping to make possible."
-          description="Share a little about your business, idea, or challenge. You don’t need a technical brief to get started."
+          badgeText="DIRECT RESPONSE • LAGOS & WORLDWIDE"
+          title="Let's talk about your business."
+          description="Share what you're looking to build or improve for your business, and our team will respond within one business day."
         />
 
         <ContactSection />
