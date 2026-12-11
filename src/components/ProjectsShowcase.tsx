@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ButtonLink } from "@/components/ui/Button";
+import { ArrowRightIcon, CheckIcon } from "@/components/ui/Icons";
 import { Reveal } from "@/components/ui/Reveal";
 import { TiltMotionCard } from "@/components/ui/TiltMotionCard";
 import type { ProjectRecord } from "@/lib/api/types";
@@ -57,7 +58,7 @@ export function ProjectsShowcase({ projects }: { projects: ProjectRecord[] }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div
           role="tablist"
-          aria-label="Filter case studies by industry"
+          aria-label="Filter projects by industry"
           className="flex flex-wrap items-center gap-2"
         >
           {industries.map((industry) => {
@@ -124,7 +125,7 @@ export function ProjectsShowcase({ projects }: { projects: ProjectRecord[] }) {
                     {featured.client_name || "Featured Client"}
                   </p>
                   <span className="font-mono text-[11px] text-white/80">
-                    Open Case Study &rarr;
+                    View Project &rarr;
                   </span>
                 </div>
               </Link>
@@ -150,9 +151,7 @@ export function ProjectsShowcase({ projects }: { projects: ProjectRecord[] }) {
                             key={outcome}
                             className="inline-flex items-center gap-1.5 rounded-full border border-line bg-canvas px-3 py-1 font-mono text-[11px] text-light"
                           >
-                            <span className="text-emerald" aria-hidden="true">
-                              ✓
-                            </span>
+                            <CheckIcon className="h-3.5 w-3.5 text-emerald" />
                             <span>{outcome}</span>
                           </li>
                         ))}
@@ -161,13 +160,15 @@ export function ProjectsShowcase({ projects }: { projects: ProjectRecord[] }) {
                 </div>
 
                 <div className="mt-6 flex flex-wrap items-center gap-4 border-t border-line pt-4">
-                  <Link
+                  <ButtonLink
                     href={`/projects/${featured.slug}`}
-                    className="inline-flex items-center gap-2 rounded-full bg-signal px-5 py-2.5 font-mono text-xs font-semibold text-white transition-all hover:bg-signal-hover"
+                    variant="primary"
+                    size="sm"
+                    rightIcon={<ArrowRightIcon className="h-3.5 w-3.5" />}
+                    className="font-mono"
                   >
-                    <span>Read Case Study</span>
-                    <span aria-hidden="true">&rarr;</span>
-                  </Link>
+                    View Project
+                  </ButtonLink>
                   <Link
                     href="/contact"
                     className="font-mono text-xs font-medium text-light-muted transition-colors hover:text-light"
@@ -181,7 +182,7 @@ export function ProjectsShowcase({ projects }: { projects: ProjectRecord[] }) {
         </Reveal>
       )}
 
-      {/* Compact 3D Motion Case Studies Row */}
+      {/* Compact 3D Motion Projects Row */}
       {gridProjects.length > 0 && (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {gridProjects.map((project, idx) => (
@@ -234,10 +235,10 @@ export function ProjectsShowcase({ projects }: { projects: ProjectRecord[] }) {
                 <div className="mt-5 flex items-center justify-between border-t border-line pt-4">
                   <Link
                     href={`/projects/${project.slug}`}
-                    className="inline-flex items-center gap-2 font-mono text-xs font-semibold text-signal transition-colors hover:text-light"
+                    className="group/link inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-signal transition-colors hover:text-light"
                   >
-                    <span>Read Case Study</span>
-                    <span aria-hidden="true">&rarr;</span>
+                    <span>View Project</span>
+                    <ArrowRightIcon className="h-3.5 w-3.5 transition-transform duration-200 group-hover/link:translate-x-0.5" />
                   </Link>
                   {project.outcomes?.[0] && (
                     <span className="truncate pl-3 font-mono text-[10px] text-light-muted">

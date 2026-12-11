@@ -184,7 +184,7 @@ export async function getProjectBySlug(
     );
     if (project) return project;
   } catch {
-    // Fall back to curated case studies below
+    // Fall back to curated client projects below
   }
   return CASE_STUDIES.find((c) => c.slug === slug) ?? null;
 }

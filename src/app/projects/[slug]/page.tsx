@@ -20,7 +20,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const project = await getProjectBySlug(slug);
   if (!project) {
-    return { title: "Case Study | 0906 TECHNOLOGIES" };
+    return { title: "Project | 0906 TECHNOLOGIES" };
   }
   return {
     title: `${project.client_name ? `${project.client_name} — ` : ""}${project.title} | 0906 TECHNOLOGIES`,
@@ -37,7 +37,7 @@ async function ProjectDetailContent({ slug }: { slug: string }) {
   return (
     <>
       <PageHero
-        routeLabel="Case Study"
+        routeLabel="Project"
         badgeText={project.industry || "CLIENT ENGAGEMENT"}
         title={project.title}
         description={project.summary}
@@ -47,7 +47,7 @@ async function ProjectDetailContent({ slug }: { slug: string }) {
               Build Something Similar &rarr;
             </ButtonLink>
             <ButtonLink href="/projects" variant="outline" size="lg">
-              All Case Studies
+              All Projects
             </ButtonLink>
           </>
         }
@@ -155,7 +155,7 @@ async function ProjectDetailContent({ slug }: { slug: string }) {
                   href="/projects"
                   className="font-mono text-xs text-signal hover:underline"
                 >
-                  &larr; Back to all case studies
+                  &larr; Back to all projects
                 </Link>
               </div>
             </div>

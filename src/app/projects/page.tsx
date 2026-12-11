@@ -10,7 +10,7 @@ import { Section, SectionHeader } from "@/components/ui/Section";
 import { getPublishedProjects } from "@/lib/api/cms";
 
 export const metadata: Metadata = {
-  title: "Case Studies | 0906 TECHNOLOGIES",
+  title: "Projects | 0906 TECHNOLOGIES",
   description:
     "Explore how 0906 Technologies helps real estate firms, ministries, and training providers modernize their websites, portals, and digital operations.",
 };
@@ -26,7 +26,7 @@ export default function ProjectsPage() {
       <Header />
       <main id="main-content" className="flex-1">
         <PageHero
-          routeLabel="Case Studies"
+          routeLabel="Projects"
           badgeText="CLIENT WORK • REAL BUSINESS OUTCOMES"
           title="Digital platforms and systems built for real business growth."
           description="See how we partner with growing organizations to redesign websites, launch client and learning portals, and simplify everyday operations."

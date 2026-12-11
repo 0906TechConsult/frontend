@@ -60,7 +60,7 @@ export const SOCIAL_LINKS = [
 export const NAV_ROUTES = [
   { label: "Overview", href: "/" },
   { label: "Services", href: "/capabilities" },
-  { label: "Case Studies", href: "/projects" },
+  { label: "Projects", href: "/projects" },
   { label: "How We Work", href: "/architecture" },
   { label: "Careers", href: "/careers" },
   { label: "About Us", href: "/company" },

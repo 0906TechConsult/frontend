@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
+import { cn } from "@/lib/cn";
 
 export type Theme = "dark" | "light";
 export type ThemePreference = "light" | "dark" | "system";
@@ -61,7 +62,7 @@ function getServerSnapshot(): Theme {
   return "dark";
 }
 
-export function ThemeToggle() {
+export function ThemeToggle({ className }: { className?: string }) {
   const theme = useSyncExternalStore(
     subscribeTheme,
     getThemeSnapshot,
@@ -95,7 +96,10 @@ export function ThemeToggle() {
         theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
       }
       title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-      className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line bg-surface-card text-light transition-colors hover:border-signal"
+      className={cn(
+        "inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-line bg-surface-card text-light transition-all duration-200 hover:border-signal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-canvas",
+        className
+      )}
     >
       {theme === "dark" ? (
         <svg

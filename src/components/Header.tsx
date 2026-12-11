@@ -3,6 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import {
+  ArrowRightIcon,
+  MenuToggleIcon,
+  PlusIcon,
+} from "@/components/ui/Icons";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { COMPANY_PROFILE, NAV_ROUTES } from "@/data/company";
 import { cn } from "@/lib/cn";
@@ -106,28 +111,26 @@ export function Header() {
           </Link>
 
           {/* Clean Action Cluster: Theme + Primary CTA + Menu Button */}
-          <div className="flex shrink-0 items-center gap-2.5">
-            <ThemeToggle />
+          <div className="flex shrink-0 items-center gap-2">
+            <ThemeToggle className={scrolled ? "h-9 w-9" : "h-10 w-10"} />
 
             <Link
               href="/contact"
               onClick={() => setMenuOpen(false)}
               className={cn(
-                "btn-shine hidden items-center gap-2 rounded-full bg-signal font-semibold whitespace-nowrap text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-signal-hover sm:inline-flex",
-                scrolled
-                  ? "min-h-9 py-1.5 pr-2 pl-4 text-xs"
-                  : "min-h-10 py-2 pr-2.5 pl-4 text-xs"
+                "btn-shine relative hidden items-center gap-2 overflow-hidden rounded-full bg-signal font-semibold whitespace-nowrap text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-signal-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-canvas sm:inline-flex",
+                scrolled ? "h-9 pr-2 pl-4 text-xs" : "h-10 pr-2.5 pl-4 text-xs"
               )}
             >
               <span>Start a project</span>
               <span
                 aria-hidden="true"
                 className={cn(
-                  "flex items-center justify-center rounded-full bg-white/20 text-xs text-white",
+                  "flex items-center justify-center rounded-full bg-white/20 text-white",
                   scrolled ? "h-5 w-5" : "h-6 w-6"
                 )}
               >
-                +
+                <PlusIcon className="h-3.5 w-3.5" />
               </span>
             </Link>
 
@@ -140,36 +143,14 @@ export function Header() {
               }
               onClick={() => setMenuOpen((prev) => !prev)}
               className={cn(
-                "inline-flex items-center gap-2 rounded-full border font-mono text-xs font-semibold transition-all duration-200",
+                "inline-flex cursor-pointer items-center gap-2 rounded-full border font-mono text-xs font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-canvas",
                 scrolled ? "h-9 px-3.5" : "h-10 px-4",
                 menuOpen
                   ? "border-signal bg-signal text-white shadow-sm"
                   : "border-line bg-surface/85 text-light backdrop-blur-md hover:border-signal"
               )}
             >
-              <span
-                aria-hidden="true"
-                className="relative flex h-3 w-3.5 flex-col justify-between"
-              >
-                <span
-                  className={cn(
-                    "h-0.5 w-full rounded-full bg-current transition-transform duration-200",
-                    menuOpen && "translate-y-1.25 rotate-45"
-                  )}
-                />
-                <span
-                  className={cn(
-                    "h-0.5 w-full rounded-full bg-current transition-opacity duration-200",
-                    menuOpen && "opacity-0"
-                  )}
-                />
-                <span
-                  className={cn(
-                    "h-0.5 w-full rounded-full bg-current transition-transform duration-200",
-                    menuOpen && "-translate-y-1.25 -rotate-45"
-                  )}
-                />
-              </span>
+              <MenuToggleIcon open={menuOpen} />
               <span>{menuOpen ? "Close" : "Menu"}</span>
             </button>
           </div>
@@ -256,17 +237,14 @@ export function Header() {
                           </p>
                         )}
                       </div>
-                      <span
-                        aria-hidden="true"
+                      <ArrowRightIcon
                         className={cn(
-                          "shrink-0 text-sm transition-transform duration-200 group-hover:translate-x-0.5",
+                          "transition-transform duration-200 group-hover:translate-x-0.5",
                           isActive
                             ? "text-contrast-text"
                             : "text-light-muted group-hover:text-light"
                         )}
-                      >
-                        &rarr;
-                      </span>
+                      />
                     </Link>
                   </li>
                 );
@@ -295,7 +273,7 @@ export function Header() {
                 className="flex min-h-11 items-center justify-center gap-2 rounded-full bg-signal px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-signal-hover sm:hidden"
               >
                 <span>Start a project</span>
-                <span aria-hidden="true">+</span>
+                <PlusIcon className="h-3.5 w-3.5" />
               </Link>
             </div>
           </nav>

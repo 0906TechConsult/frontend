@@ -8,13 +8,13 @@ export type ButtonVariant =
   | "secondary"
   | "outline"
   | "ghost";
-export type ButtonSize = "sm" | "md" | "lg";
+export type ButtonSize = "sm" | "md" | "lg" | "icon";
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "bg-signal text-white font-semibold hover:bg-signal-hover active:translate-y-px shadow-sm shadow-signal/20",
+    "bg-signal text-white font-semibold shadow-sm shadow-signal/20 hover:bg-signal-hover hover:-translate-y-0.5 active:translate-y-0",
   contrast:
-    "bg-contrast-bg text-contrast-text font-semibold hover:bg-contrast-hover active:translate-y-px",
+    "bg-contrast-bg text-contrast-text font-semibold hover:bg-contrast-hover hover:-translate-y-0.5 active:translate-y-0",
   secondary:
     "border border-signal/40 bg-signal-soft text-signal font-semibold hover:bg-signal hover:text-white",
   outline:
@@ -24,13 +24,14 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: "min-h-10 px-4 py-2 text-xs",
+  sm: "min-h-9 px-4 py-2 text-xs",
   md: "min-h-11 px-5 py-2.5 text-xs sm:text-sm",
   lg: "min-h-12 px-6 py-3 text-sm",
+  icon: "h-10 w-10 p-0",
 };
 
 const BASE_CLASSES =
-  "inline-flex items-center justify-center gap-2 rounded-full font-sans transition-colors transition-transform duration-150 disabled:cursor-not-allowed disabled:opacity-60";
+  "group relative inline-flex cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-full font-sans whitespace-nowrap select-none transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:pointer-events-none disabled:opacity-55";
 
 interface SharedButtonProps {
   variant?: ButtonVariant;
@@ -66,9 +67,15 @@ export function Button({
       )}
       {...props}
     >
-      {leftIcon}
-      <span>{children}</span>
-      {rightIcon}
+      {leftIcon && (
+        <span className="inline-flex shrink-0 items-center">{leftIcon}</span>
+      )}
+      {children}
+      {rightIcon && (
+        <span className="inline-flex shrink-0 items-center transition-transform duration-200 group-hover:translate-x-0.5">
+          {rightIcon}
+        </span>
+      )}
     </button>
   );
 }
@@ -76,6 +83,8 @@ export function Button({
 export interface ButtonLinkProps extends SharedButtonProps {
   href: string;
   external?: boolean;
+  onClick?: () => void;
+  ariaLabel?: string;
 }
 
 export function ButtonLink({
@@ -85,6 +94,8 @@ export function ButtonLink({
   leftIcon,
   rightIcon,
   external,
+  onClick,
+  ariaLabel,
   className,
   children,
 }: ButtonLinkProps) {
@@ -95,21 +106,31 @@ export function ButtonLink({
     className
   );
 
+  const content = (
+    <>
+      {leftIcon && (
+        <span className="inline-flex shrink-0 items-center">{leftIcon}</span>
+      )}
+      {children}
+      {rightIcon && (
+        <span className="inline-flex shrink-0 items-center transition-transform duration-200 group-hover:translate-x-0.5">
+          {rightIcon}
+        </span>
+      )}
+    </>
+  );
+
   if (external) {
     return (
-      <a href={href} className={classes}>
-        {leftIcon}
-        <span>{children}</span>
-        {rightIcon}
+      <a href={href} onClick={onClick} aria-label={ariaLabel} className={classes}>
+        {content}
       </a>
     );
   }
 
   return (
-    <Link href={href} className={classes}>
-      {leftIcon}
-      <span>{children}</span>
-      {rightIcon}
+    <Link href={href} onClick={onClick} aria-label={ariaLabel} className={classes}>
+      {content}
     </Link>
   );
 }
