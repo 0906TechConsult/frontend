@@ -1,7 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { HERO_PILLARS } from "@/data/company";
-import { Badge } from "./Card";
 import { Container } from "./Container";
 import { KineticPillarBand } from "./KineticPillarBand";
 import { Parallax } from "./Parallax";
@@ -52,9 +51,13 @@ export function PageHero({
           </nav>
 
           {badgeText && (
-            <Badge variant="emerald" pulse>
+            <span className="inline-flex items-center gap-2 rounded-full border border-emerald/25 bg-emerald/10 px-3 py-1 font-mono text-[11px] font-medium tracking-wider text-emerald">
+              <span
+                aria-hidden="true"
+                className="status-dot-pulse h-1.5 w-1.5 rounded-full bg-emerald"
+              />
               {badgeText}
-            </Badge>
+            </span>
           )}
         </div>
 

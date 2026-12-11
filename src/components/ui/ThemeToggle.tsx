@@ -1,8 +1,43 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 
-type Theme = "dark" | "light";
+export type Theme = "dark" | "light";
+export type ThemePreference = "light" | "dark" | "system";
+
+const THEME_STORAGE_KEY = "0906-theme";
+const THEME_CHANGE_EVENT = "0906-theme-change";
+
+function resolveSystemTheme(): Theme {
+  if (typeof window === "undefined") return "dark";
+  return window.matchMedia("(prefers-color-scheme: light)").matches
+    ? "light"
+    : "dark";
+}
+
+export function getThemePreference(): ThemePreference {
+  if (typeof window === "undefined") return "system";
+  try {
+    const stored = localStorage.getItem(THEME_STORAGE_KEY);
+    if (stored === "light" || stored === "dark" || stored === "system") {
+      return stored;
+    }
+  } catch {
+    // Ignore storage restrictions
+  }
+  return "system";
+}
+
+export function applyThemePreference(pref: ThemePreference) {
+  const resolved: Theme = pref === "system" ? resolveSystemTheme() : pref;
+  document.documentElement.setAttribute("data-theme", resolved);
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, pref);
+  } catch {
+    // Ignore storage restrictions
+  }
+  window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
+}
 
 function subscribeTheme(callback: () => void) {
   const observer = new MutationObserver(callback);
@@ -10,7 +45,11 @@ function subscribeTheme(callback: () => void) {
     attributes: true,
     attributeFilter: ["data-theme"],
   });
-  return () => observer.disconnect();
+  window.addEventListener(THEME_CHANGE_EVENT, callback);
+  return () => {
+    observer.disconnect();
+    window.removeEventListener(THEME_CHANGE_EVENT, callback);
+  };
 }
 
 function getThemeSnapshot(): Theme {
@@ -29,14 +68,23 @@ export function ThemeToggle() {
     getServerSnapshot
   );
 
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-color-scheme: light)");
+    const onMediaChange = () => {
+      if (getThemePreference() === "system") {
+        document.documentElement.setAttribute(
+          "data-theme",
+          media.matches ? "light" : "dark"
+        );
+      }
+    };
+    media.addEventListener("change", onMediaChange);
+    return () => media.removeEventListener("change", onMediaChange);
+  }, []);
+
   const toggleTheme = () => {
     const next: Theme = theme === "dark" ? "light" : "dark";
-    document.documentElement.setAttribute("data-theme", next);
-    try {
-      localStorage.setItem("0906-theme", next);
-    } catch {
-      // Ignore storage restrictions
-    }
+    applyThemePreference(next);
   };
 
   return (

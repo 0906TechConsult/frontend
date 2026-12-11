@@ -1,3 +1,5 @@
+import type { ProjectRecord } from "@/lib/api/types";
+
 export interface CapabilityItem {
   id: string;
   goalKey: string;
@@ -481,5 +483,105 @@ export const FAQ_ITEMS: FaqItem[] = [
     question: "Do we own everything you build for our company?",
     answer:
       "Yes. Once agreed milestones are completed, all website, software, accounts, and business assets created for your project belong entirely to your company.",
+  },
+];
+
+export const CASE_STUDIES: ProjectRecord[] = [
+  {
+    id: "case-dexta-africa",
+    slug: "dexta-africa",
+    title: "Modern Real Estate Website, Client Portals & Email Marketing",
+    client_name: "Dexta Africa",
+    industry: "Real Estate",
+    summary:
+      "Redeveloped Dexta Africa's website into a modern, user-centered real estate platform, integrated structured email marketing, and introduced digital portals to simplify client communication and internal workflows.",
+    challenge:
+      "Prospective property buyers and partners needed a clearer, more trustworthy digital experience, while internal teams spent significant time handling manual client follow-ups and scattered property inquiries.",
+    solution:
+      "We redesigned the company website around buyer clarity and mobile speed, integrated automated email marketing journeys, and built dedicated digital portals that connect client requests directly to internal team workflows.",
+    outcomes: [
+      "User-centered real estate website",
+      "Integrated email marketing",
+      "Client communication portals",
+      "Streamlined internal processes",
+    ],
+    cover_s3_key: "/images/studio-team.jpg",
+    is_featured: true,
+    is_published: true,
+    sort_order: 1,
+    created_at: "2026-01-15T00:00:00Z",
+    updated_at: "2026-01-15T00:00:00Z",
+  },
+  {
+    id: "case-claudygod",
+    slug: "claudygod-music-ministry",
+    title: "Official Web Platform, Mobile App & Digital Visibility",
+    client_name: "ClaudyGod Music & Ministry",
+    industry: "Media & Ministry",
+    summary:
+      "Built the official website and dedicated mobile application for ClaudyGod Music & Ministry, strengthening digital visibility and connecting their content seamlessly with a global audience.",
+    challenge:
+      "Audiences across regions needed one dependable home to discover releases, follow ministry updates, and engage on both web and mobile without fragmented links.",
+    solution:
+      "We designed and delivered a cohesive web platform paired with a dedicated mobile application, structured content publishing, and search-ready visibility across key digital channels.",
+    outcomes: [
+      "Official web platform launch",
+      "Dedicated mobile application",
+      "Expanded global digital visibility",
+    ],
+    cover_s3_key: "/images/advisory-session.jpg",
+    is_featured: true,
+    is_published: true,
+    sort_order: 2,
+    created_at: "2026-01-20T00:00:00Z",
+    updated_at: "2026-01-20T00:00:00Z",
+  },
+  {
+    id: "case-wisdom-church",
+    slug: "wisdom-church",
+    title: "Digital Presence & Connected Member Communication Systems",
+    client_name: "Wisdom Church",
+    industry: "Faith & Community",
+    summary:
+      "Elevated Wisdom Church's digital presence and introduced reliable online communication channels that keep members and newcomers connected throughout the week.",
+    challenge:
+      "Important announcements, events, and community updates needed a clearer, more accessible online channel so members and first-time visitors could stay informed effortlessly.",
+    solution:
+      "We refreshed their digital presence with an approachable web experience, clear visitor pathways, and structured online communication tools built for consistent weekly engagement.",
+    outcomes: [
+      "Modern community web presence",
+      "Clearer member communication",
+      "Accessible visitor pathways",
+    ],
+    cover_s3_key: "/images/cloud-infrastructure.jpg",
+    is_featured: false,
+    is_published: true,
+    sort_order: 3,
+    created_at: "2026-01-25T00:00:00Z",
+    updated_at: "2026-01-25T00:00:00Z",
+  },
+  {
+    id: "case-merp-services",
+    slug: "merp-services",
+    title: "Custom E-Learning Portal for Structured Digital Training",
+    client_name: "MERP Services",
+    industry: "Corporate Training",
+    summary:
+      "Designing and building a tailored E-Learning Portal for MERP Services to support structured course delivery, smooth learner onboarding, and scalable online training.",
+    challenge:
+      "Delivering structured corporate and professional training online required a dependable portal where learners could enroll, access course materials cleanly, and progress without technical friction.",
+    solution:
+      "We are engineering a dedicated E-Learning Portal tailored to MERP Services' curriculum—combining intuitive learner onboarding, organized course modules, and simple administrative management.",
+    outcomes: [
+      "Custom E-Learning Portal",
+      "Smooth learner onboarding",
+      "Scalable course delivery",
+    ],
+    cover_s3_key: "/images/workflow-systems.jpg",
+    is_featured: false,
+    is_published: true,
+    sort_order: 4,
+    created_at: "2026-02-01T00:00:00Z",
+    updated_at: "2026-02-01T00:00:00Z",
   },
 ];

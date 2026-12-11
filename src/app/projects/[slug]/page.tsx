@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -8,11 +9,24 @@ import { ScrollEnhancer } from "@/components/ScrollEnhancer";
 import { ButtonLink } from "@/components/ui/Button";
 import { PageHero } from "@/components/ui/PageHero";
 import { Section } from "@/components/ui/Section";
+import { TiltMotionCard } from "@/components/ui/TiltMotionCard";
 import { getProjectBySlug } from "@/lib/api/cms";
 
-export const metadata: Metadata = {
-  title: "Case Study | 0906 TECHNOLOGIES",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const project = await getProjectBySlug(slug);
+  if (!project) {
+    return { title: "Case Study | 0906 TECHNOLOGIES" };
+  }
+  return {
+    title: `${project.client_name ? `${project.client_name} — ` : ""}${project.title} | 0906 TECHNOLOGIES`,
+    description: project.summary,
+  };
+}
 
 async function ProjectDetailContent({ slug }: { slug: string }) {
   const project = await getProjectBySlug(slug);
@@ -24,7 +38,7 @@ async function ProjectDetailContent({ slug }: { slug: string }) {
     <>
       <PageHero
         routeLabel="Case Study"
-        badgeText={project.industry || "ENTERPRISE ENGAGEMENT"}
+        badgeText={project.industry || "CLIENT ENGAGEMENT"}
         title={project.title}
         description={project.summary}
         actions={
@@ -40,56 +54,85 @@ async function ProjectDetailContent({ slug }: { slug: string }) {
       />
 
       <Section surface="dark-elevated">
-        <div className="grid gap-10 lg:grid-cols-12">
-          <div className="space-y-8 lg:col-span-8">
-            <div className="rounded-2xl border border-line bg-surface p-6 sm:p-8">
-              <p className="font-mono text-xs uppercase tracking-widest text-signal">
-                Challenge
-              </p>
-              <p className="mt-3 text-base leading-relaxed text-light-muted">
-                {project.challenge ||
-                  "The organization required a resilient, low-latency architecture capable of handling growing operational demand without downtime."}
-              </p>
-            </div>
+        <div className="grid gap-8 lg:grid-cols-12">
+          <div className="space-y-6 lg:col-span-8">
+            <TiltMotionCard maxTilt={3} className="p-2">
+              <div className="relative aspect-video overflow-hidden rounded-xl bg-canvas">
+                <Image
+                  src={
+                    project.cover_s3_key?.startsWith("/")
+                      ? project.cover_s3_key
+                      : "/images/studio-team.jpg"
+                  }
+                  alt={`${project.client_name || project.title} visual showcase`}
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 66vw"
+                  className="video-reel-motion object-cover"
+                  priority
+                />
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-linear-to-t from-ink/70 via-transparent to-transparent"
+                />
+                <div className="absolute bottom-3 left-4 flex items-center gap-2">
+                  <span className="status-dot-pulse h-2 w-2 rounded-full bg-emerald" />
+                  <span className="font-mono text-xs font-semibold text-white">
+                    {project.client_name || project.title}
+                  </span>
+                </div>
+              </div>
+            </TiltMotionCard>
 
-            <div className="rounded-2xl border border-line bg-surface p-6 sm:p-8">
-              <p className="font-mono text-xs uppercase tracking-widest text-emerald">
-                Solution
-              </p>
-              <p className="mt-3 text-base leading-relaxed text-light-muted">
-                {project.solution || project.summary}
-              </p>
+            <div className="grid gap-6 sm:grid-cols-2">
+              <div className="rounded-2xl border border-line bg-surface p-6">
+                <p className="font-mono text-xs tracking-widest text-signal uppercase">
+                  The Business Goal
+                </p>
+                <p className="mt-3 text-sm leading-relaxed text-light-muted sm:text-base">
+                  {project.challenge ||
+                    "The organization needed a clear, dependable digital platform built around their customers and day-to-day team workflow."}
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-line bg-surface p-6">
+                <p className="font-mono text-xs tracking-widest text-emerald uppercase">
+                  What We Delivered
+                </p>
+                <p className="mt-3 text-sm leading-relaxed text-light-muted sm:text-base">
+                  {project.solution || project.summary}
+                </p>
+              </div>
             </div>
           </div>
 
           <aside className="space-y-6 lg:col-span-4">
             <div className="rounded-2xl border border-line bg-surface p-6">
-              <p className="font-mono text-xs uppercase tracking-widest text-light-muted">
-                Engagement Metadata
+              <p className="font-mono text-xs tracking-widest text-light-muted uppercase">
+                Engagement Summary
               </p>
               <dl className="mt-4 space-y-4 text-sm">
                 <div>
-                  <dt className="font-mono text-[11px] uppercase text-light-muted">
+                  <dt className="font-mono text-[11px] text-light-muted uppercase">
                     Client
                   </dt>
                   <dd className="mt-1 font-semibold text-light">
-                    {project.client_name || "Confidential Enterprise Partner"}
+                    {project.client_name || "Confidential Client Partner"}
                   </dd>
                 </div>
                 <div>
-                  <dt className="font-mono text-[11px] uppercase text-light-muted">
+                  <dt className="font-mono text-[11px] text-light-muted uppercase">
                     Industry
                   </dt>
                   <dd className="mt-1 font-semibold text-light">
-                    {project.industry || "Technology"}
+                    {project.industry || "Business & Digital"}
                   </dd>
                 </div>
               </dl>
 
               {Array.isArray(project.outcomes) && project.outcomes.length > 0 && (
                 <div className="mt-6 border-t border-line pt-5">
-                  <p className="font-mono text-[11px] uppercase text-light-muted">
-                    Verified Outcomes
+                  <p className="font-mono text-[11px] text-light-muted uppercase">
+                    Key Outcomes
                   </p>
                   <ul className="mt-3 space-y-2">
                     {project.outcomes.map((o) => (

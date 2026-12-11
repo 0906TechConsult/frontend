@@ -1,5 +1,6 @@
 import {
   CAPABILITIES,
+  CASE_STUDIES,
   COMPANY_PROFILE,
   FAQ_ITEMS,
   type CapabilityItem,
@@ -154,9 +155,18 @@ export async function getPublishedProjects(): Promise<ProjectRecord[]> {
         cache: "no-store",
       }
     );
-    return res.projects ?? [];
+    const liveProjects = res.projects ?? [];
+    if (liveProjects.length === 0) {
+      return CASE_STUDIES;
+    }
+    const seenSlugs = new Set(liveProjects.map((p) => p.slug));
+    const merged = [
+      ...liveProjects,
+      ...CASE_STUDIES.filter((c) => !seenSlugs.has(c.slug)),
+    ];
+    return merged;
   } catch {
-    return [];
+    return CASE_STUDIES;
   }
 }
 
@@ -164,7 +174,7 @@ export async function getProjectBySlug(
   slug: string
 ): Promise<ProjectRecord | null> {
   try {
-    return await backendFetch<ProjectRecord>(
+    const project = await backendFetch<ProjectRecord>(
       `/api/v1/projects/${encodeURIComponent(slug)}`,
       {
         method: "GET",
@@ -172,7 +182,9 @@ export async function getProjectBySlug(
         cache: "no-store",
       }
     );
+    if (project) return project;
   } catch {
-    return null;
+    // Fall back to curated case studies below
   }
+  return CASE_STUDIES.find((c) => c.slug === slug) ?? null;
 }
