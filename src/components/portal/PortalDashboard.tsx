@@ -12,6 +12,7 @@ import { cn } from "@/lib/cn";
 import { AppearanceTab } from "./AppearanceTab";
 import { AuditTab } from "./AuditTab";
 import { CmsTab } from "./CmsTab";
+import { FinancialsTab } from "./FinancialsTab";
 import { InquiriesTab } from "./InquiriesTab";
 import { MarketingTab } from "./MarketingTab";
 import { OnboardingTab } from "./OnboardingTab";
@@ -20,18 +21,23 @@ import {
   AppearanceIcon,
   AuditIcon,
   CmsIcon,
+  FinancialsIcon,
   InboxIcon,
   MarketingIcon,
   OnboardingIcon,
   OverviewIcon,
+  ReportsIcon,
   UsersIcon,
 } from "./PortalIcons";
+import { ReportsTab } from "./ReportsTab";
 import { UsersTab } from "./UsersTab";
 
 export type PortalTab =
   | "overview"
   | "inquiries"
   | "onboarding"
+  | "financials"
+  | "reports"
   | "marketing"
   | "cms"
   | "users"
@@ -52,23 +58,32 @@ interface NavGroup {
 
 const NAV_GROUPS: NavGroup[] = [
   {
-    group: "Workspace",
-    items: [{ id: "overview", label: "Overview", icon: OverviewIcon }],
-  },
-  {
-    group: "Operations",
+    group: "Core",
     items: [
-      { id: "inquiries", label: "Inquiries", icon: InboxIcon },
+      { id: "overview", label: "Overview", icon: OverviewIcon },
       {
         id: "onboarding",
-        label: "Client Onboarding",
+        label: "Clients & Onboarding",
         icon: OnboardingIcon,
+        adminOnly: true,
+      },
+      { id: "inquiries", label: "Inquiries", icon: InboxIcon },
+      {
+        id: "financials",
+        label: "Financials",
+        icon: FinancialsIcon,
+        adminOnly: true,
+      },
+      {
+        id: "reports",
+        label: "Reports & Analytics",
+        icon: ReportsIcon,
         adminOnly: true,
       },
     ],
   },
   {
-    group: "Growth",
+    group: "Operations",
     items: [
       {
         id: "marketing",
@@ -76,38 +91,28 @@ const NAV_GROUPS: NavGroup[] = [
         icon: MarketingIcon,
         adminOnly: true,
       },
-    ],
-  },
-  {
-    group: "Content & Team",
-    items: [
       { id: "cms", label: "CMS Content", icon: CmsIcon, adminOnly: true },
       {
         id: "users",
-        label: "Users & Subscribers",
+        label: "Team & Access",
         icon: UsersIcon,
         adminOnly: true,
       },
     ],
   },
-  {
-    group: "System",
-    items: [
-      { id: "audit", label: "Audit Logs", icon: AuditIcon },
-      { id: "appearance", label: "Appearance", icon: AppearanceIcon },
-    ],
-  },
 ];
 
 const TAB_LABELS: Record<PortalTab, string> = {
-  overview: "Overview",
+  overview: "Executive Overview",
   inquiries: "Inquiries",
-  onboarding: "Client Onboarding",
+  onboarding: "Clients & Onboarding",
+  financials: "Financials & Ledger",
+  reports: "Reports & Analytics",
   marketing: "Email Marketing",
   cms: "CMS Content",
-  users: "Users & Subscribers",
-  audit: "Audit Logs",
-  appearance: "Appearance",
+  users: "Team & Access",
+  audit: "Audit Trail",
+  appearance: "Workspace Settings & Appearance",
 };
 
 export function PortalDashboard({ user }: { user: AuthUser }) {
@@ -116,6 +121,7 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
 
   const [tab, setTab] = useState<PortalTab>("overview");
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [bannerError, setBannerError] = useState<string | null>(null);
 
   const handleError = useCallback((msg: string) => {
@@ -126,6 +132,7 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
     setBannerError(null);
     setTab(nextTab);
     setSidebarOpen(false);
+    setAccountMenuOpen(false);
   };
 
   useEffect(() => {
@@ -157,14 +164,14 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
                 TECHNOLOGIES
               </p>
               <p className="font-mono text-[10px] text-light-muted">
-                Admin Workspace
+                Business Portal
               </p>
             </div>
           </Link>
         </div>
 
-        {/* Grouped Navigation */}
-        <nav aria-label="Portal Navigation" className="space-y-5 p-4">
+        {/* Clean Grouped Navigation (No Appearance clutter) */}
+        <nav aria-label="Portal Navigation" className="space-y-6 p-4">
           {NAV_GROUPS.map((grp) => {
             const visibleItems = grp.items.filter(
               (item) => !item.adminOnly || isAdmin
@@ -210,36 +217,54 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
         </nav>
       </div>
 
-      {/* Pinned Bottom User Account Card */}
-      <div className="border-t border-line p-4">
-        <div className="rounded-xl border border-line bg-canvas p-3">
-          <div className="flex items-center justify-between gap-2">
-            <p className="truncate text-xs font-semibold text-light">
-              {user.full_name}
-            </p>
-            <span className="shrink-0 rounded-full border border-signal/30 bg-signal-soft px-2 py-0.5 font-mono text-[9px] font-semibold text-signal uppercase">
-              {user.role}
-            </span>
-          </div>
-          <p className="mt-0.5 truncate font-mono text-[11px] text-light-muted">
-            {user.email}
-          </p>
-          <div className="mt-3 grid grid-cols-2 gap-2">
-            <Link
-              href="/"
-              className="inline-flex h-8 items-center justify-center rounded-lg border border-line bg-surface px-2 font-mono text-[11px] text-light-muted transition-colors hover:border-signal hover:text-light"
+      {/* Bottom User Menu (Settings, Audit Trail & Sign Out tucked cleanly inside) */}
+      <div className="relative border-t border-line p-3">
+        {accountMenuOpen && (
+          <div className="mb-2 space-y-1 rounded-xl border border-line bg-canvas p-1.5">
+            <button
+              type="button"
+              onClick={() => handleSelectTab("appearance")}
+              className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs text-light transition-colors hover:bg-hover-surface"
             >
-              Public Site
-            </Link>
+              <AppearanceIcon className="h-4 w-4 text-light-muted" />
+              <span>Settings &amp; Appearance</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleSelectTab("audit")}
+              className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs text-light transition-colors hover:bg-hover-surface"
+            >
+              <AuditIcon className="h-4 w-4 text-light-muted" />
+              <span>Audit Trail</span>
+            </button>
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex h-8 cursor-pointer items-center justify-center rounded-lg border border-line bg-surface px-2 font-mono text-[11px] text-light-muted transition-colors hover:border-rose-400/50 hover:text-rose-400"
+              className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs text-rose-400 transition-colors hover:bg-rose-500/10"
             >
-              Sign Out
+              <span>Sign Out</span>
             </button>
           </div>
-        </div>
+        )}
+
+        <button
+          type="button"
+          onClick={() => setAccountMenuOpen((prev) => !prev)}
+          aria-expanded={accountMenuOpen}
+          className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-line bg-canvas px-3 py-2.5 text-left transition-colors hover:border-signal/60"
+        >
+          <div className="min-w-0">
+            <p className="truncate text-xs font-semibold text-light">
+              {user.full_name}
+            </p>
+            <p className="truncate font-mono text-[10px] text-light-muted">
+              {user.email}
+            </p>
+          </div>
+          <span className="shrink-0 rounded-full border border-signal/30 bg-signal-soft px-2 py-0.5 font-mono text-[9px] font-semibold text-signal uppercase">
+            {user.role}
+          </span>
+        </button>
       </div>
     </div>
   );
@@ -283,7 +308,7 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
 
             <div className="min-w-0">
               <p className="font-mono text-[10px] tracking-widest text-light-muted uppercase">
-                Portal Workspace
+                0906 Business Operations
               </p>
               <h1 className="truncate text-base font-semibold tracking-tight text-light sm:text-lg">
                 {TAB_LABELS[tab]}
@@ -292,6 +317,12 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
           </div>
 
           <div className="flex shrink-0 items-center gap-2.5">
+            <Link
+              href="/"
+              className="hidden h-9 items-center rounded-full border border-line bg-canvas px-3.5 font-mono text-xs text-light-muted transition-colors hover:border-signal hover:text-light sm:inline-flex"
+            >
+              Public Site &rarr;
+            </Link>
             <ThemeToggle className="h-9 w-9" />
             {isAdmin && tab !== "onboarding" && (
               <Button
@@ -301,7 +332,7 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
                 leftIcon={<PlusIcon className="h-3.5 w-3.5" />}
                 onClick={() => handleSelectTab("onboarding")}
               >
-                <span className="hidden sm:inline">New Onboarding</span>
+                <span className="hidden sm:inline">New Client</span>
                 <span className="sm:hidden">New</span>
               </Button>
             )}
@@ -337,6 +368,10 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
           {tab === "onboarding" && isAdmin && (
             <OnboardingTab onError={handleError} />
           )}
+          {tab === "financials" && isAdmin && (
+            <FinancialsTab onError={handleError} />
+          )}
+          {tab === "reports" && isAdmin && <ReportsTab onError={handleError} />}
           {tab === "marketing" && isAdmin && (
             <MarketingTab onError={handleError} />
           )}

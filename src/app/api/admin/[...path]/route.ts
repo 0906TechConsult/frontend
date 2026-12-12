@@ -10,17 +10,24 @@ import { backendFetch, BackendApiError } from "@/lib/api/client";
 import {
   DEV_ACCESS_TOKEN,
   DEV_ADMIN_USER,
+  devCreateFinancial,
   devCreateInvite,
   devCreateOnboarding,
   devListCampaigns,
+  devListFinancials,
   devListInvites,
   devListOnboardings,
   devListSubscribers,
   devSendCampaign,
+  devUpdateFinancialStatus,
   devUpdateOnboardingStatus,
   isDevPreviewAllowed,
 } from "@/lib/api/dev-store";
-import type { OnboardingStatus, TokenPair } from "@/lib/api/types";
+import type {
+  FinancialStatus,
+  OnboardingStatus,
+  TokenPair,
+} from "@/lib/api/types";
 
 async function proxyAdmin(
   request: NextRequest,
@@ -183,6 +190,53 @@ async function proxyAdmin(
         data: { subscribers: devListSubscribers() },
       });
     }
+    if (joined === "financials" && request.method === "GET") {
+      const status = request.nextUrl.searchParams.get("status") ?? "";
+      return NextResponse.json({
+        ok: true,
+        data: { financials: devListFinancials(status) },
+      });
+    }
+    if (joined === "financials" && request.method === "POST") {
+      const payload = (body ?? {}) as {
+        client_name: string;
+        description: string;
+        currency?: "NGN" | "USD" | "GBP" | "EUR";
+        amount_cents: number;
+        status?: FinancialStatus;
+        due_date: string;
+      };
+      return NextResponse.json({
+        ok: true,
+        data: devCreateFinancial({
+          client_name: String(payload.client_name ?? "").trim(),
+          description: String(payload.description ?? "").trim(),
+          currency: payload.currency ?? "NGN",
+          amount_cents: Number(payload.amount_cents ?? 0),
+          status: payload.status ?? "pending",
+          due_date: String(payload.due_date ?? ""),
+        }),
+      });
+    }
+    if (
+      path.length === 3 &&
+      path[0] === "financials" &&
+      path[2] === "status" &&
+      request.method === "PATCH"
+    ) {
+      const payload = (body ?? {}) as { status?: FinancialStatus };
+      const updated = devUpdateFinancialStatus(
+        path[1],
+        payload.status ?? "pending"
+      );
+      if (!updated) {
+        return NextResponse.json(
+          { ok: false, error: "Financial record not found." },
+          { status: 404 }
+        );
+      }
+      return NextResponse.json({ ok: true, data: updated });
+    }
     if (joined === "users" && request.method === "GET") {
       return NextResponse.json({
         ok: true,
@@ -333,6 +387,53 @@ async function proxyAdmin(
         ok: true,
         data: { subscribers: devListSubscribers() },
       });
+    }
+    if (joined === "financials" && request.method === "GET") {
+      const status = request.nextUrl.searchParams.get("status") ?? "";
+      return NextResponse.json({
+        ok: true,
+        data: { financials: devListFinancials(status) },
+      });
+    }
+    if (joined === "financials" && request.method === "POST") {
+      const payload = (body ?? {}) as {
+        client_name: string;
+        description: string;
+        currency?: "NGN" | "USD" | "GBP" | "EUR";
+        amount_cents: number;
+        status?: FinancialStatus;
+        due_date: string;
+      };
+      return NextResponse.json({
+        ok: true,
+        data: devCreateFinancial({
+          client_name: String(payload.client_name ?? "").trim(),
+          description: String(payload.description ?? "").trim(),
+          currency: payload.currency ?? "NGN",
+          amount_cents: Number(payload.amount_cents ?? 0),
+          status: payload.status ?? "pending",
+          due_date: String(payload.due_date ?? ""),
+        }),
+      });
+    }
+    if (
+      path.length === 3 &&
+      path[0] === "financials" &&
+      path[2] === "status" &&
+      request.method === "PATCH"
+    ) {
+      const payload = (body ?? {}) as { status?: FinancialStatus };
+      const updated = devUpdateFinancialStatus(
+        path[1],
+        payload.status ?? "pending"
+      );
+      if (!updated) {
+        return NextResponse.json(
+          { ok: false, error: "Financial record not found." },
+          { status: 404 }
+        );
+      }
+      return NextResponse.json({ ok: true, data: updated });
     }
     if (joined === "users" && request.method === "GET") {
       return NextResponse.json({

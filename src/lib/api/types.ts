@@ -252,3 +252,19 @@ export interface EmailCampaignRecord {
   sent_at: string;
   created_at: string;
 }
+
+export type FinancialStatus = "paid" | "pending" | "overdue";
+
+export interface FinancialRecord {
+  id: string;
+  invoice_number: string;
+  client_name: string;
+  description: string;
+  currency: "NGN" | "USD" | "GBP" | "EUR";
+  amount_cents: number;
+  status: FinancialStatus;
+  due_date: string;
+  paid_at?: string | null;
+  created_at: string;
+  updated_at: string;
+}

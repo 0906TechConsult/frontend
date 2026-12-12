@@ -151,3 +151,42 @@ export function AppearanceIcon({ className }: IconProps) {
     </svg>
   );
 }
+
+export function FinancialsIcon({ className }: IconProps) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={cn("h-4.5 w-4.5 shrink-0", className)}
+    >
+      <rect x="2.5" y="4.5" width="15" height="11" rx="2" />
+      <path d="M2.5 8.5h15" />
+      <path d="M6 12.5h3" />
+    </svg>
+  );
+}
+
+export function ReportsIcon({ className }: IconProps) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={cn("h-4.5 w-4.5 shrink-0", className)}
+    >
+      <path d="M3.5 16.5h13" />
+      <path d="M6 13.5V9.5" />
+      <path d="M10 13.5V5.5" />
+      <path d="M14 13.5V7.5" />
+    </svg>
+  );
+}
