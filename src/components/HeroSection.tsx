@@ -50,7 +50,7 @@ export function HeroSection() {
               <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                 <Link
                   href="/contact"
-                  className="btn-shine inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-full bg-signal px-6 py-3 text-sm font-semibold text-white shadow-sm shadow-signal/25 transition-all duration-200 hover:-translate-y-0.5 hover:bg-signal-hover sm:w-auto"
+                  className="btn-shine inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-full bg-signal px-6 py-3 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-signal-hover sm:w-auto"
                 >
                   <span>Do business with us</span>
                   <span aria-hidden="true">&rarr;</span>

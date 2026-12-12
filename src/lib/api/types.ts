@@ -202,3 +202,53 @@ export interface PublicBootstrapData {
   team: TeamMemberRecord[];
   faqs: FaqRecord[];
 }
+
+export type OnboardingStatus = "pending" | "reviewing" | "active" | "completed";
+
+export interface OnboardingInviteRecord {
+  id: string;
+  token: string;
+  company_name?: string;
+  contact_email?: string;
+  preset_scope: string[];
+  notes?: string;
+  expires_at: string;
+  used_at?: string | null;
+  created_by?: string | null;
+  created_at: string;
+}
+
+export interface ClientOnboardingRecord {
+  id: string;
+  invite_token?: string;
+  company_name: string;
+  industry?: string;
+  website?: string;
+  contact_name: string;
+  contact_email: string;
+  contact_phone?: string;
+  location?: string;
+  project_scope: string[];
+  goals?: string;
+  timeline?: string;
+  budget_tier?: string;
+  marketing_opt_in: boolean;
+  status: OnboardingStatus;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface EmailCampaignRecord {
+  id: string;
+  subject: string;
+  audience_segment: string;
+  headline: string;
+  body_html: string;
+  cta_label?: string;
+  cta_url?: string;
+  recipient_count: number;
+  status: "draft" | "sent" | "failed";
+  sent_by?: string | null;
+  sent_at: string;
+  created_at: string;
+}

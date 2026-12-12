@@ -3,6 +3,11 @@ import { Suspense } from "react";
 import { PortalDashboard } from "@/components/portal/PortalDashboard";
 import { getServerTokens, tryRefreshTokens } from "@/lib/api/auth-cookies";
 import { backendFetch } from "@/lib/api/client";
+import {
+  DEV_ACCESS_TOKEN,
+  DEV_ADMIN_USER,
+  isDevPreviewAllowed,
+} from "@/lib/api/dev-store";
 import type { AuthUser } from "@/lib/api/types";
 
 async function resolveSessionUser(): Promise<AuthUser | null> {
@@ -10,6 +15,9 @@ async function resolveSessionUser(): Promise<AuthUser | null> {
   if (!accessToken && !refreshToken) return null;
 
   if (accessToken) {
+    if (isDevPreviewAllowed() && accessToken === DEV_ACCESS_TOKEN) {
+      return DEV_ADMIN_USER;
+    }
     try {
       return await backendFetch<AuthUser>("/api/v1/auth/me", {
         method: "GET",

@@ -73,7 +73,7 @@ export function ProjectsShowcase({ projects }: { projects: ProjectRecord[] }) {
                 className={cn(
                   "rounded-full border px-3.5 py-1.5 font-mono text-xs font-medium transition-all duration-200",
                   active
-                    ? "border-contrast-bg bg-contrast-bg font-semibold text-contrast-text shadow-sm"
+                    ? "border-contrast-bg bg-contrast-bg font-semibold text-contrast-text"
                     : "border-line bg-surface text-light-muted hover:border-signal hover:text-light"
                 )}
               >

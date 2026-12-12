@@ -94,7 +94,7 @@ export function CapabilitiesSection({
           {/* Right: Active Solution Spotlight */}
           <div
             role="tabpanel"
-            className="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm lg:col-span-7"
+            className="overflow-hidden rounded-2xl border border-line bg-surface lg:col-span-7"
           >
             {/* Crossfading Visual Banner */}
             <div className="relative aspect-video w-full overflow-hidden bg-surface-card sm:aspect-21/10">

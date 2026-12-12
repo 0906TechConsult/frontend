@@ -35,7 +35,7 @@ export function ScrollShowcase() {
 
       {/* Matured Split Architectural Showcase Card */}
       <Reveal delayMs={100}>
-        <div className="mt-10 overflow-hidden rounded-2xl border border-line bg-surface shadow-xl shadow-black/10 sm:mt-12">
+        <div className="mt-10 overflow-hidden rounded-2xl border border-line bg-surface shadow-xs sm:mt-12">
           <div className="grid lg:grid-cols-12">
             {/* Left: Smooth Blur/Scale Crossfading Photographs + Keyed Caption */}
             <div className="flex flex-col lg:col-span-7">
