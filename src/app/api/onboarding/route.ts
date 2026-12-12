@@ -5,6 +5,7 @@ import {
   devResolveInvite,
   isDevPreviewAllowed,
 } from "@/lib/api/dev-store";
+import { forwardClientHeaders, verifySameOrigin } from "@/lib/api/security";
 import type {
   ClientOnboardingRecord,
   OnboardingInviteRecord,
@@ -23,7 +24,11 @@ export async function GET(request: Request) {
   try {
     const data = await backendFetch<OnboardingInviteRecord>(
       `/api/v1/onboarding/invites/${encodeURIComponent(invite)}`,
-      { method: "GET", cache: "no-store" }
+      {
+        method: "GET",
+        headers: forwardClientHeaders(request),
+        cache: "no-store",
+      }
     );
     return NextResponse.json({ ok: true, data });
   } catch (err) {
@@ -51,6 +56,9 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const csrfErr = verifySameOrigin(request);
+  if (csrfErr) return csrfErr;
+
   let body: Record<string, unknown>;
   try {
     body = (await request.json()) as Record<string, unknown>;
@@ -66,6 +74,7 @@ export async function POST(request: Request) {
       "/api/v1/onboarding",
       {
         method: "POST",
+        headers: forwardClientHeaders(request),
         body,
       }
     );

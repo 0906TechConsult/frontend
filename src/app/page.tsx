@@ -12,6 +12,11 @@ import { Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/Section";
 import { getPublicBootstrap } from "@/lib/api/cms";
 
+async function DynamicHeroSection() {
+  const bootstrap = await getPublicBootstrap();
+  return <HeroSection hero={bootstrap.hero} />;
+}
+
 async function DynamicFaqSection() {
   const bootstrap = await getPublicBootstrap();
   return <FaqSection faqs={bootstrap.faqs} />;
@@ -22,7 +27,9 @@ export default function HomePage() {
     <>
       <Header />
       <main id="main-content" className="flex-1">
-        <HeroSection />
+        <Suspense fallback={<HeroSection />}>
+          <DynamicHeroSection />
+        </Suspense>
         <ScrollShowcase />
         <PartnersTestimonialsSection />
         <ArchitectureWorkspace />

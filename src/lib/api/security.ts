@@ -29,9 +29,20 @@ export function verifySameOrigin(request: Request): NextResponse | null {
 
   const candidate = origin || referer;
   if (!candidate) {
-    // Non-browser curl/API calls without Origin/Referer are allowed only if no browser cookie is present,
-    // or blocked when Origin is explicitly mismatched. For strict browser safety, allow missing Origin only
-    // in non-production or when explicitly absent; in browsers, fetch() always sends Origin or Referer on POST/PATCH/DELETE.
+    // In production, block cookie-authenticated state-changing browser requests missing Origin/Referer.
+    if (
+      process.env.NODE_ENV === "production" &&
+      Boolean(request.headers.get("cookie"))
+    ) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error: "Missing request origin.",
+          code: "CSRF_BLOCKED",
+        },
+        { status: 403 }
+      );
+    }
     return null;
   }
 

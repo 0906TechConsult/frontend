@@ -3,8 +3,13 @@ import { Container } from "@/components/ui/Container";
 import { KineticPillarBand } from "@/components/ui/KineticPillarBand";
 import { Parallax } from "@/components/ui/Parallax";
 import { COMPANY_PROFILE, HERO_PILLARS } from "@/data/company";
+import type { HeroSetting } from "@/lib/api/types";
 
-export function HeroSection() {
+export function HeroSection({ hero }: { hero?: HeroSetting }) {
+  const subheadline =
+    hero?.subheadline ||
+    "Custom software, digital platforms, and dependable IT consultancy—helping businesses operate smarter and grow with confidence.";
+  const ctaPrimary = hero?.cta_primary || "Do business with us";
   return (
     <section
       id="overview"
@@ -42,9 +47,7 @@ export function HeroSection() {
             {/* Right: Direct Value Prop + Adaptive High-Contrast Pill CTAs */}
             <div className="hero-stagger-3 min-w-0 lg:col-span-5 lg:pb-1">
               <p className="max-w-sm text-base leading-relaxed font-medium text-light-muted sm:text-[17px]">
-                Custom software, digital platforms, and dependable IT
-                consultancy—helping businesses operate smarter and grow with
-                confidence.
+                {subheadline}
               </p>
 
               <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
@@ -52,7 +55,7 @@ export function HeroSection() {
                   href="/contact"
                   className="btn-shine inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-full bg-signal px-6 py-3 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-signal-hover sm:w-auto"
                 >
-                  <span>Do business with us</span>
+                  <span>{ctaPrimary}</span>
                   <span aria-hidden="true">&rarr;</span>
                 </Link>
 

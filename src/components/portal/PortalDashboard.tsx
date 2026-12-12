@@ -153,7 +153,6 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
   const renderSidebarContent = () => (
     <div className="flex h-full flex-col justify-between bg-surface">
       <div>
-        {/* Brand Header */}
         <div className="flex h-16 items-center justify-between border-b border-line px-5">
           <Link href="/" className="inline-flex items-center gap-2.5">
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-contrast-bg font-mono text-[11px] font-bold text-contrast-text">
@@ -170,7 +169,6 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
           </Link>
         </div>
 
-        {/* Clean Grouped Navigation (No Appearance clutter) */}
         <nav aria-label="Portal Navigation" className="space-y-6 p-4">
           {NAV_GROUPS.map((grp) => {
             const visibleItems = grp.items.filter(
@@ -217,7 +215,6 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
         </nav>
       </div>
 
-      {/* Bottom User Menu (Settings, Audit Trail & Sign Out tucked cleanly inside) */}
       <div className="relative border-t border-line p-3">
         {accountMenuOpen && (
           <div className="mb-2 space-y-1 rounded-xl border border-line bg-canvas p-1.5">
@@ -271,14 +268,12 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
 
   return (
     <div className="flex min-h-svh bg-canvas text-light">
-      {/* Desktop Persistent Sidebar */}
       <aside className="hidden w-64 shrink-0 border-r border-line bg-surface lg:block">
         <div className="sticky top-0 h-svh overflow-y-auto">
           {renderSidebarContent()}
         </div>
       </aside>
 
-      {/* Mobile & Tablet Slide-Over Sidebar Drawer */}
       {sidebarOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
@@ -292,9 +287,7 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
         </div>
       )}
 
-      {/* Main Workspace Area */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Top Workspace Bar */}
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-line bg-surface/95 px-4 backdrop-blur-md sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <button
@@ -339,7 +332,6 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
           </div>
         </header>
 
-        {/* Workspace Content */}
         <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           {bannerError && (
             <div
