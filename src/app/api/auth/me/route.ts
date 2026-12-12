@@ -6,11 +6,6 @@ import {
   tryRefreshTokens,
 } from "@/lib/api/auth-cookies";
 import { backendFetch, BackendApiError } from "@/lib/api/client";
-import {
-  DEV_ACCESS_TOKEN,
-  DEV_ADMIN_USER,
-  isDevPreviewAllowed,
-} from "@/lib/api/dev-store";
 import type { AuthUser } from "@/lib/api/types";
 
 export async function GET(request: Request) {
@@ -24,12 +19,6 @@ export async function GET(request: Request) {
   }
 
   if (accessToken) {
-    if (isDevPreviewAllowed() && accessToken === DEV_ACCESS_TOKEN) {
-      return NextResponse.json(
-        { ok: true, user: DEV_ADMIN_USER },
-        { status: 200 }
-      );
-    }
     try {
       const user = await backendFetch<AuthUser>("/api/v1/auth/me", {
         method: "GET",
