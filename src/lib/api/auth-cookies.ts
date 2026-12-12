@@ -1,18 +1,23 @@
 import { cookies } from "next/headers";
 import type { NextResponse } from "next/server";
 import { backendFetch } from "./client";
+import { shouldUseSecureCookie } from "./security";
 import type { TokenPair } from "./types";
 
 export const ACCESS_COOKIE = "0906_access_token";
 export const REFRESH_COOKIE = "0906_refresh_token";
 
-const isProd = process.env.NODE_ENV === "production";
+export function setAuthCookies(
+  res: NextResponse,
+  pair: TokenPair,
+  request?: Request
+) {
+  const secure = shouldUseSecureCookie(request);
 
-export function setAuthCookies(res: NextResponse, pair: TokenPair) {
   res.cookies.set(ACCESS_COOKIE, pair.access_token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: isProd,
+    secure,
     path: "/",
     maxAge: pair.expires_in > 0 ? pair.expires_in : 900,
   });
@@ -20,24 +25,26 @@ export function setAuthCookies(res: NextResponse, pair: TokenPair) {
   res.cookies.set(REFRESH_COOKIE, pair.refresh_token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: isProd,
+    secure,
     path: "/",
     maxAge: 60 * 60 * 24 * 7, // 7 days
   });
 }
 
-export function clearAuthCookies(res: NextResponse) {
+export function clearAuthCookies(res: NextResponse, request?: Request) {
+  const secure = shouldUseSecureCookie(request);
+
   res.cookies.set(ACCESS_COOKIE, "", {
     httpOnly: true,
     sameSite: "lax",
-    secure: isProd,
+    secure,
     path: "/",
     maxAge: 0,
   });
   res.cookies.set(REFRESH_COOKIE, "", {
     httpOnly: true,
     sameSite: "lax",
-    secure: isProd,
+    secure,
     path: "/",
     maxAge: 0,
   });
