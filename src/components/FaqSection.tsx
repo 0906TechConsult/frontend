@@ -55,7 +55,7 @@ export function FaqSection({ faqs }: { faqs?: FaqItem[] }) {
                   className={cn(
                     "rounded-xl border transition-colors duration-200",
                     isOpen
-                      ? "border-signal/40 bg-surface shadow-sm"
+                      ? "border-signal/40 bg-surface"
                       : "border-line bg-surface/60 hover:border-line-strong hover:bg-surface"
                   )}
                 >

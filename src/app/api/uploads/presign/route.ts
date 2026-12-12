@@ -1,15 +1,20 @@
 import { NextResponse } from "next/server";
 import { bffErrorResponse } from "@/lib/api/bff";
 import { backendFetch } from "@/lib/api/client";
+import { forwardClientHeaders, verifySameOrigin } from "@/lib/api/security";
 import type { PresignUploadRequest, PresignUploadResult } from "@/lib/api/types";
 
 export async function POST(request: Request) {
+  const csrfErr = verifySameOrigin(request);
+  if (csrfErr) return csrfErr;
+
   try {
     const body = (await request.json()) as PresignUploadRequest;
     const result = await backendFetch<PresignUploadResult>(
       "/api/v1/uploads/presign",
       {
         method: "POST",
+        headers: forwardClientHeaders(request),
         body: {
           filename: (body.filename ?? "").trim(),
           content_type: (body.content_type ?? "").trim(),

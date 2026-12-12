@@ -80,7 +80,7 @@ export function TiltMotionCard({
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       className={cn(
-        "group relative overflow-hidden rounded-2xl border border-line bg-surface transition-[transform,border-color,box-shadow] duration-300 ease-out will-change-transform hover:border-signal/60 hover:shadow-2xl hover:shadow-black/25",
+        "group relative overflow-hidden rounded-2xl border border-line bg-surface transition-[transform,border-color,box-shadow] duration-300 ease-out will-change-transform hover:border-signal/60 hover:shadow-sm",
         className
       )}
     >

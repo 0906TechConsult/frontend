@@ -18,6 +18,7 @@ const ROUTE_DESCRIPTIONS: Record<string, string> = {
   "/projects": "Real client partnerships & outcomes",
   "/architecture": "Our 4-stage delivery approach",
   "/careers": "Corporate team training & future roles",
+  "/onboarding": "Register your business & project scope",
   "/company": "Our story, standards & registration",
   "/contact": "Start a conversation with our team",
 };
@@ -78,7 +79,7 @@ export function Header() {
         className={cn(
           "mx-auto transition-all duration-300 ease-out",
           scrolled
-            ? "max-w-4xl rounded-full border border-line bg-surface/90 px-4 py-2 text-light shadow-xl shadow-black/15 backdrop-blur-xl sm:px-5"
+            ? "max-w-4xl rounded-full border border-line bg-surface/90 px-4 py-2 text-light shadow-sm shadow-black/5 backdrop-blur-xl sm:px-5"
             : "max-w-7xl border-b border-transparent bg-transparent px-4 py-5 text-light sm:px-6 lg:px-8"
         )}
       >
@@ -146,7 +147,7 @@ export function Header() {
                 "inline-flex cursor-pointer items-center gap-2 rounded-full border font-mono text-xs font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-canvas",
                 scrolled ? "h-9 px-3.5" : "h-10 px-4",
                 menuOpen
-                  ? "border-signal bg-signal text-white shadow-sm"
+                  ? "border-signal bg-signal text-white"
                   : "border-line bg-surface/85 text-light backdrop-blur-md hover:border-signal"
               )}
             >
@@ -180,7 +181,7 @@ export function Header() {
           <nav
             id="site-navigation-menu"
             aria-label="Primary Navigation"
-            className="rounded-3xl border border-line bg-surface/95 p-4 text-light shadow-2xl shadow-black/25 backdrop-blur-xl sm:p-6"
+            className="rounded-3xl border border-line bg-surface/95 p-4 text-light shadow-md shadow-black/8 backdrop-blur-xl sm:p-6"
           >
             <div className="mb-3 flex items-center justify-between border-b border-line pb-3">
               <span className="font-mono text-[11px] font-semibold tracking-widest text-light-muted uppercase">
@@ -208,7 +209,7 @@ export function Header() {
                       className={cn(
                         "group flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 transition-all duration-200",
                         isActive
-                          ? "border-contrast-bg bg-contrast-bg text-contrast-text shadow-sm"
+                          ? "border-contrast-bg bg-contrast-bg text-contrast-text"
                           : "border-transparent bg-transparent text-light hover:border-line hover:bg-hover-surface"
                       )}
                     >

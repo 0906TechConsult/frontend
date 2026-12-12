@@ -26,7 +26,7 @@ export function SpotlightCard({
     <div
       onPointerMove={handlePointerMove}
       className={cn(
-        "spotlight-card rounded-xl border border-line bg-surface text-light shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-md",
+        "spotlight-card rounded-xl border border-line bg-surface text-light transition-all duration-200 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-xs",
         className
       )}
     >

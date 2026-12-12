@@ -40,7 +40,8 @@ export const COMPANY_PROFILE = {
   principalActivity: "Digital & IT Solutions, Software & Business Consultancy",
   address: "No 5, Owodunni Street, Onipanu, Lagos State, Nigeria",
   cityRegion: "Lagos State, Nigeria",
-  email: "peter4tech@gmail.com",
+  email: "hello@0906tech.com",
+  routingEmail: "peter4tech@gmail.com",
   phone: "+234 808 639 2101",
   phoneHref: "tel:+2348086392101",
   registrar: "Corporate Affairs Commission (CAC), Nigeria",
@@ -63,6 +64,7 @@ export const NAV_ROUTES = [
   { label: "Projects", href: "/projects" },
   { label: "How We Work", href: "/architecture" },
   { label: "Careers", href: "/careers" },
+  { label: "Client Onboarding", href: "/onboarding" },
   { label: "About Us", href: "/company" },
   { label: "Contact", href: "/contact" },
 ] as const;
@@ -344,28 +346,28 @@ export interface TrustHighlight {
 export const TRUST_HIGHLIGHTS: TrustHighlight[] = [
   {
     quote:
-      "We redeveloped Dexta Africa's website into a modern, user-centered real estate platform, integrated email marketing, and built digital portals that simplified client communication and internal workflows.",
+      "0906 Technologies redesigned our website into a modern, user-centered real estate platform, integrated our email marketing, and built digital portals that made client communication and internal workflows much smoother.",
     attribution: "Dexta Africa",
-    role: "Real Estate • Web, Portals & Email Marketing",
+    role: "Real Estate • Client Portal & Web Platform",
     tag: "Real Estate",
   },
   {
     quote:
-      "For ClaudyGod Music & Ministry, we developed their official website, built a dedicated mobile application, and strengthened their digital visibility to connect with a wider global audience.",
+      "Working with 0906 Technologies gave us a cohesive official website and a dedicated mobile app—making it effortless for our global audience to discover our music, follow ministry updates, and stay connected.",
     attribution: "ClaudyGod Music & Ministry",
-    role: "Media & Ministry • Website, Mobile App & Growth",
+    role: "Media & Ministry • Website & Mobile App",
     tag: "Web & Mobile App",
   },
   {
     quote:
-      "We partnered with Wisdom Church to elevate their digital presence, streamline member communication, and create reliable online channels that keep their community connected.",
+      "0906 Technologies elevated our online presence and gave our church clearer, more dependable digital channels—keeping members engaged and making it easy for first-time visitors to connect with us.",
     attribution: "Wisdom Church",
-    role: "Faith & Community • Digital Presence & Systems",
+    role: "Faith & Community • Digital Presence",
     tag: "Community Systems",
   },
   {
     quote:
-      "We are developing a tailored E-Learning Portal for MERP Services—enabling structured course delivery, smooth learner onboarding, and scalable digital training.",
+      "Building our custom E-Learning Portal with 0906 Technologies has given us a structured, reliable way to onboard learners and deliver corporate training online without technical friction.",
     attribution: "MERP Services",
     role: "Corporate Training • E-Learning Portal",
     tag: "E-Learning Portal",
@@ -476,7 +478,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: "faq-engagement",
     question: "How do we get started on a project?",
     answer:
-      "Send us a short message through our Contact page or email peter4tech@gmail.com. We will schedule a brief discovery conversation to understand your goals and share a clear plan, timeline, and quote.",
+      "Send us a short message through our Contact page, register your project on our Client Onboarding page, or email hello@0906tech.com. We will schedule a brief discovery conversation to understand your goals and share a clear plan, timeline, and quote.",
   },
   {
     id: "faq-ownership",

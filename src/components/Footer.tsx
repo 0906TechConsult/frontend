@@ -215,6 +215,24 @@ export function Footer() {
               •
             </span>
             <Link
+              href="/privacy"
+              className="font-mono text-xs text-light-muted transition-colors hover:text-signal"
+            >
+              Privacy
+            </Link>
+            <span aria-hidden="true" className="hidden sm:inline">
+              •
+            </span>
+            <Link
+              href="/terms"
+              className="font-mono text-xs text-light-muted transition-colors hover:text-signal"
+            >
+              Terms
+            </Link>
+            <span aria-hidden="true" className="hidden sm:inline">
+              •
+            </span>
+            <Link
               href="/portal"
               className="font-mono text-xs text-light-muted transition-colors hover:text-signal"
             >

@@ -44,7 +44,7 @@ export default function PortalLoginPage() {
       id="main-content"
       className="flex min-h-svh flex-col items-center justify-center bg-canvas bg-crosshair-grid px-4 py-12 text-light"
     >
-      <div className="w-full max-w-md rounded-2xl border border-line bg-surface p-7 shadow-xl sm:p-9">
+      <div className="w-full max-w-md rounded-2xl border border-line bg-surface p-7 shadow-sm sm:p-9">
         <div className="flex items-center justify-between">
           <Link href="/" className="inline-flex items-center gap-2.5">
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-contrast-bg font-mono text-[11px] font-bold text-contrast-text">
@@ -125,6 +125,35 @@ export default function PortalLoginPage() {
             {submitting ? "Signing in..." : "Sign In →"}
           </Button>
         </form>
+
+        {process.env.NODE_ENV !== "production" && (
+          <div className="mt-6 rounded-xl border border-signal/30 bg-signal-soft p-4">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-[11px] font-semibold tracking-wider text-signal uppercase">
+                Dev Test Account
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setEmail("admin@0906tech.com");
+                  setPassword("ChangeMeInProduction123!");
+                }}
+                className="cursor-pointer rounded-full border border-signal/40 bg-canvas px-3 py-1 font-mono text-[11px] font-semibold text-signal transition-colors hover:bg-signal hover:text-white"
+              >
+                Fill Credentials
+              </button>
+            </div>
+            <div className="mt-2 space-y-0.5 font-mono text-xs text-light-muted">
+              <p>
+                Email: <span className="text-light">admin@0906tech.com</span>
+              </p>
+              <p>
+                Password:{" "}
+                <span className="text-light">ChangeMeInProduction123!</span>
+              </p>
+            </div>
+          </div>
+        )}
 
         <div className="mt-6 border-t border-line pt-4 text-center">
           <Link

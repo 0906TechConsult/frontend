@@ -5,15 +5,19 @@ import {
   setAuthCookies,
   tryRefreshTokens,
 } from "@/lib/api/auth-cookies";
+import { verifySameOrigin } from "@/lib/api/security";
 
-export async function POST() {
+export async function POST(request: Request) {
+  const csrfErr = verifySameOrigin(request);
+  if (csrfErr) return csrfErr;
+
   const { refreshToken } = await getServerTokens();
   if (!refreshToken) {
     const res = NextResponse.json(
       { ok: false, error: "No refresh token." },
       { status: 401 }
     );
-    clearAuthCookies(res);
+    clearAuthCookies(res, request);
     return res;
   }
 
@@ -23,11 +27,11 @@ export async function POST() {
       { ok: false, error: "Session expired." },
       { status: 401 }
     );
-    clearAuthCookies(res);
+    clearAuthCookies(res, request);
     return res;
   }
 
   const res = NextResponse.json({ ok: true, user: pair.user }, { status: 200 });
-  setAuthCookies(res, pair);
+  setAuthCookies(res, pair, request);
   return res;
 }

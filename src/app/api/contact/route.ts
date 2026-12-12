@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { bffErrorResponse } from "@/lib/api/bff";
 import { backendFetch } from "@/lib/api/client";
+import { forwardClientHeaders, verifySameOrigin } from "@/lib/api/security";
 import type { CreateInquiryRequest, Inquiry, InquiryType } from "@/lib/api/types";
 
 interface ContactBffPayload {
@@ -18,6 +19,9 @@ interface ContactBffPayload {
 }
 
 export async function POST(request: Request) {
+  const csrfErr = verifySameOrigin(request);
+  if (csrfErr) return csrfErr;
+
   try {
     const body = (await request.json()) as ContactBffPayload;
 
@@ -82,7 +86,9 @@ export async function POST(request: Request) {
       },
     };
 
-    const headers: Record<string, string> = {};
+    const headers: Record<string, string> = {
+      ...forwardClientHeaders(request),
+    };
     const idemKey =
       request.headers.get("Idempotency-Key") || body.idempotencyKey;
     if (idemKey) {

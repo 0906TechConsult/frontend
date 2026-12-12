@@ -7,14 +7,42 @@ import {
 } from "@/lib/api/auth-cookies";
 import { bffErrorResponse } from "@/lib/api/bff";
 import { backendFetch, BackendApiError } from "@/lib/api/client";
+import { forwardClientHeaders, verifySameOrigin } from "@/lib/api/security";
 import type { TokenPair } from "@/lib/api/types";
+
+const ALLOWED_ADMIN_PREFIXES = new Set([
+  "inquiries",
+  "attachments",
+  "services",
+  "projects",
+  "team",
+  "faqs",
+  "users",
+  "site-settings",
+  "subscribers",
+  "audit-logs",
+  "onboarding",
+  "campaigns",
+  "financials",
+]);
 
 async function proxyAdmin(
   request: NextRequest,
   context: { params: Promise<{ path: string[] }> }
 ) {
+  const csrfErr = verifySameOrigin(request);
+  if (csrfErr) return csrfErr;
+
   const { path } = await context.params;
+  if (!path.length || !ALLOWED_ADMIN_PREFIXES.has(path[0])) {
+    return NextResponse.json(
+      { ok: false, error: "Invalid admin resource path." },
+      { status: 404 }
+    );
+  }
+
   const targetPath = `/api/v1/admin/${path.map(encodeURIComponent).join("/")}${request.nextUrl.search}`;
+  const forwardedHeaders = forwardClientHeaders(request);
 
   const { accessToken, refreshToken } = await getServerTokens();
   if (!accessToken && !refreshToken) {
@@ -53,7 +81,7 @@ async function proxyAdmin(
         { ok: false, error: "Session expired." },
         { status: 401 }
       );
-      clearAuthCookies(res);
+      clearAuthCookies(res, request);
       return res;
     }
     tokenToUse = rotatedPair.access_token;
@@ -63,13 +91,14 @@ async function proxyAdmin(
     const data = await backendFetch<unknown>(targetPath, {
       method: request.method,
       token: tokenToUse,
+      headers: forwardedHeaders,
       body,
       cache: "no-store",
     });
 
     const res = NextResponse.json({ ok: true, data }, { status: 200 });
     if (rotatedPair) {
-      setAuthCookies(res, rotatedPair);
+      setAuthCookies(res, rotatedPair, request);
     }
     return res;
   } catch (err) {
@@ -80,6 +109,7 @@ async function proxyAdmin(
           const retryData = await backendFetch<unknown>(targetPath, {
             method: request.method,
             token: pair.access_token,
+            headers: forwardedHeaders,
             body,
             cache: "no-store",
           });
@@ -87,7 +117,7 @@ async function proxyAdmin(
             { ok: true, data: retryData },
             { status: 200 }
           );
-          setAuthCookies(res, pair);
+          setAuthCookies(res, pair, request);
           return res;
         } catch (retryErr) {
           return bffErrorResponse(retryErr, "Admin request failed.");
@@ -98,7 +128,7 @@ async function proxyAdmin(
         { ok: false, error: "Session expired." },
         { status: 401 }
       );
-      clearAuthCookies(res);
+      clearAuthCookies(res, request);
       return res;
     }
 

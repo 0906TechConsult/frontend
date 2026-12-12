@@ -285,7 +285,7 @@ export function ContactSection() {
       <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
         {/* Left Column: Clean, Calm Direct Contact Panel */}
         <Reveal className="lg:col-span-5">
-          <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
+          <div className="overflow-hidden rounded-2xl border border-line bg-surface">
             <div className="border-b border-line p-6 sm:p-7">
               <p className="font-mono text-xs uppercase tracking-widest text-signal">
                 Get in Touch
@@ -404,7 +404,7 @@ export function ContactSection() {
             <div
               role="status"
               aria-live="polite"
-              className="flex flex-col justify-center rounded-2xl border border-emerald/40 bg-surface p-8 text-center shadow-lg sm:p-12"
+              className="flex flex-col justify-center rounded-2xl border border-emerald/40 bg-surface p-8 text-center shadow-xs sm:p-12"
             >
               <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald/15 font-mono text-lg font-bold text-emerald">
                 ✓
@@ -428,7 +428,7 @@ export function ContactSection() {
               onSubmit={handleSubmit}
               noValidate
               aria-labelledby="contact-form-heading"
-              className="rounded-2xl border border-line bg-surface p-6 shadow-sm sm:p-8"
+              className="rounded-2xl border border-line bg-surface p-6 sm:p-8"
             >
               <div className="border-b border-line pb-5">
                 <h3

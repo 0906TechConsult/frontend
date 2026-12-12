@@ -80,7 +80,7 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col bg-background text-foreground selection:bg-signal selection:text-ink">
         <a
           href="#main-content"
-          className="visually-hidden focus:not-sr-only fixed top-3 left-3 z-50 rounded-md bg-signal px-4 py-2 font-mono text-xs font-semibold text-ink shadow-lg"
+          className="visually-hidden focus:not-sr-only fixed top-3 left-3 z-50 rounded-md bg-signal px-4 py-2 font-mono text-xs font-semibold text-ink shadow-sm"
         >
           Skip to main content
         </a>

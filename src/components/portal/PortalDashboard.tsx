@@ -2,363 +2,147 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import type { ComponentType } from "react";
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
-import {
-  applyThemePreference,
-  getThemePreference,
-  type ThemePreference,
-} from "@/components/ui/ThemeToggle";
-import type {
-  AuditLogRecord,
-  AuthUser,
-  FaqRecord,
-  Inquiry,
-  InquiryStatus,
-  InquiryType,
-  InquiryWithAttachments,
-  ProjectRecord,
-  ServiceRecord,
-  SubscriberRecord,
-  UserRole,
-} from "@/lib/api/types";
+import { MenuToggleIcon, PlusIcon } from "@/components/ui/Icons";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import type { AuthUser } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
+import { AppearanceTab } from "./AppearanceTab";
+import { AuditTab } from "./AuditTab";
+import { CmsTab } from "./CmsTab";
+import { FinancialsTab } from "./FinancialsTab";
+import { InquiriesTab } from "./InquiriesTab";
+import { MarketingTab } from "./MarketingTab";
+import { OnboardingTab } from "./OnboardingTab";
+import { OverviewTab } from "./OverviewTab";
+import {
+  AppearanceIcon,
+  AuditIcon,
+  CmsIcon,
+  FinancialsIcon,
+  InboxIcon,
+  MarketingIcon,
+  OnboardingIcon,
+  OverviewIcon,
+  ReportsIcon,
+  UsersIcon,
+} from "./PortalIcons";
+import { ReportsTab } from "./ReportsTab";
+import { UsersTab } from "./UsersTab";
 
-type PortalTab = "inquiries" | "cms" | "users" | "audit" | "appearance";
+export type PortalTab =
+  | "overview"
+  | "inquiries"
+  | "onboarding"
+  | "financials"
+  | "reports"
+  | "marketing"
+  | "cms"
+  | "users"
+  | "audit"
+  | "appearance";
 
-const APPEARANCE_OPTIONS: {
-  id: ThemePreference;
+interface NavItem {
+  id: PortalTab;
   label: string;
-  description: string;
-}[] = [
+  icon: ComponentType<{ className?: string }>;
+  adminOnly?: boolean;
+}
+
+interface NavGroup {
+  group: string;
+  items: NavItem[];
+}
+
+const NAV_GROUPS: NavGroup[] = [
   {
-    id: "light",
-    label: "Light",
-    description: "Crisp daylight workspace",
+    group: "Core",
+    items: [
+      { id: "overview", label: "Overview", icon: OverviewIcon },
+      {
+        id: "onboarding",
+        label: "Clients & Onboarding",
+        icon: OnboardingIcon,
+        adminOnly: true,
+      },
+      { id: "inquiries", label: "Inquiries", icon: InboxIcon },
+      {
+        id: "financials",
+        label: "Financials",
+        icon: FinancialsIcon,
+        adminOnly: true,
+      },
+      {
+        id: "reports",
+        label: "Reports & Analytics",
+        icon: ReportsIcon,
+        adminOnly: true,
+      },
+    ],
   },
   {
-    id: "dark",
-    label: "Dark",
-    description: "Midnight plum-slate",
-  },
-  {
-    id: "system",
-    label: "System",
-    description: "Match device setting",
+    group: "Operations",
+    items: [
+      {
+        id: "marketing",
+        label: "Email Marketing",
+        icon: MarketingIcon,
+        adminOnly: true,
+      },
+      { id: "cms", label: "CMS Content", icon: CmsIcon, adminOnly: true },
+      {
+        id: "users",
+        label: "Team & Access",
+        icon: UsersIcon,
+        adminOnly: true,
+      },
+    ],
   },
 ];
 
-async function adminApi<T>(
-  path: string,
-  options: RequestInit = {}
-): Promise<T> {
-  const res = await fetch(`/api/admin/${path}`, {
-    ...options,
-    headers: {
-      ...(options.body ? { "Content-Type": "application/json" } : {}),
-      ...options.headers,
-    },
-  });
-  const json = (await res.json()) as {
-    ok?: boolean;
-    data?: T;
-    error?: string;
-  };
-  if (!res.ok || !json.ok) {
-    throw new Error(json.error ?? `Request failed (${res.status})`);
-  }
-  return json.data as T;
-}
-
-const STATUS_BADGE: Record<InquiryStatus, string> = {
-  new: "border-signal/40 bg-signal-soft text-signal",
-  reviewing: "border-amber-400/40 bg-amber-500/10 text-amber-300",
-  contacted: "border-emerald/40 bg-emerald/10 text-emerald",
-  archived: "border-line bg-canvas text-light-muted",
+const TAB_LABELS: Record<PortalTab, string> = {
+  overview: "Executive Overview",
+  inquiries: "Inquiries",
+  onboarding: "Clients & Onboarding",
+  financials: "Financials & Ledger",
+  reports: "Reports & Analytics",
+  marketing: "Email Marketing",
+  cms: "CMS Content",
+  users: "Team & Access",
+  audit: "Audit Trail",
+  appearance: "Workspace Settings & Appearance",
 };
 
 export function PortalDashboard({ user }: { user: AuthUser }) {
   const router = useRouter();
   const isAdmin = user.role === "admin";
 
-  const [tab, setTab] = useState<PortalTab>("inquiries");
+  const [tab, setTab] = useState<PortalTab>("overview");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [bannerError, setBannerError] = useState<string | null>(null);
-  const [themePref, setThemePref] = useState<ThemePreference>(() =>
-    getThemePreference()
-  );
 
-  // Inquiries state
-  const [inquiries, setInquiries] = useState<Inquiry[]>([]);
-  const [statusFilter, setStatusFilter] = useState<string>("");
-  const [typeFilter, setTypeFilter] = useState<string>("");
-  const [selectedInquiry, setSelectedInquiry] =
-    useState<InquiryWithAttachments | null>(null);
-  const [loadingInquiries, setLoadingInquiries] = useState(true);
+  const handleError = useCallback((msg: string) => {
+    setBannerError(msg);
+  }, []);
 
-  // CMS state (admin)
-  const [services, setServices] = useState<ServiceRecord[]>([]);
-  const [projects, setProjects] = useState<ProjectRecord[]>([]);
-  const [faqs, setFaqs] = useState<FaqRecord[]>([]);
-  const [newServiceTitle, setNewServiceTitle] = useState("");
-  const [newServiceSlug, setNewServiceSlug] = useState("");
-  const [newServiceSummary, setNewServiceSummary] = useState("");
-  const [newFaqQuestion, setNewFaqQuestion] = useState("");
-  const [newFaqAnswer, setNewFaqAnswer] = useState("");
-
-  // Users & Subscribers (admin)
-  const [users, setUsers] = useState<AuthUser[]>([]);
-  const [subscribers, setSubscribers] = useState<SubscriberRecord[]>([]);
-  const [newUserEmail, setNewUserEmail] = useState("");
-  const [newUserName, setNewUserName] = useState("");
-  const [newUserPassword, setNewUserPassword] = useState("");
-  const [newUserRole, setNewUserRole] = useState<UserRole>("staff");
-
-  // Audit logs
-  const [auditLogs, setAuditLogs] = useState<AuditLogRecord[]>([]);
-
-  const loadCms = useCallback(async () => {
-    if (!isAdmin) return;
+  const handleSelectTab = (nextTab: PortalTab) => {
     setBannerError(null);
-    try {
-      const [svcRes, projRes, faqRes] = await Promise.all([
-        adminApi<{ services: ServiceRecord[] }>("services"),
-        adminApi<{ projects: ProjectRecord[] }>("projects"),
-        adminApi<{ faqs: FaqRecord[] }>("faqs"),
-      ]);
-      setServices(svcRes.services ?? []);
-      setProjects(projRes.projects ?? []);
-      setFaqs(faqRes.faqs ?? []);
-    } catch (err) {
-      setBannerError(err instanceof Error ? err.message : "Failed to load CMS.");
-    }
-  }, [isAdmin]);
-
-  const loadUsersAndSubscribers = useCallback(async () => {
-    if (!isAdmin) return;
-    setBannerError(null);
-    try {
-      const [uRes, sRes] = await Promise.all([
-        adminApi<{ users: AuthUser[] }>("users"),
-        adminApi<{ subscribers: SubscriberRecord[] }>("subscribers?limit=100"),
-      ]);
-      setUsers(uRes.users ?? []);
-      setSubscribers(sRes.subscribers ?? []);
-    } catch (err) {
-      setBannerError(err instanceof Error ? err.message : "Failed to load users.");
-    }
-  }, [isAdmin]);
+    setTab(nextTab);
+    setSidebarOpen(false);
+    setAccountMenuOpen(false);
+  };
 
   useEffect(() => {
-    let active = true;
-    async function syncTab() {
-      if (tab === "inquiries") {
-        try {
-          const params = new URLSearchParams();
-          if (statusFilter) params.set("status", statusFilter);
-          if (typeFilter) params.set("inquiry_type", typeFilter);
-          params.set("limit", "50");
-          const data = await adminApi<{ inquiries: Inquiry[] }>(
-            `inquiries?${params.toString()}`
-          );
-          if (active) {
-            setInquiries(data.inquiries ?? []);
-            setLoadingInquiries(false);
-          }
-        } catch (err) {
-          if (active) {
-            setBannerError(
-              err instanceof Error ? err.message : "Failed to load inquiries."
-            );
-            setLoadingInquiries(false);
-          }
-        }
-      } else if (tab === "cms" && isAdmin) {
-        try {
-          const [svcRes, projRes, faqRes] = await Promise.all([
-            adminApi<{ services: ServiceRecord[] }>("services"),
-            adminApi<{ projects: ProjectRecord[] }>("projects"),
-            adminApi<{ faqs: FaqRecord[] }>("faqs"),
-          ]);
-          if (active) {
-            setServices(svcRes.services ?? []);
-            setProjects(projRes.projects ?? []);
-            setFaqs(faqRes.faqs ?? []);
-          }
-        } catch (err) {
-          if (active) {
-            setBannerError(
-              err instanceof Error ? err.message : "Failed to load CMS."
-            );
-          }
-        }
-      } else if (tab === "users" && isAdmin) {
-        try {
-          const [uRes, sRes] = await Promise.all([
-            adminApi<{ users: AuthUser[] }>("users"),
-            adminApi<{ subscribers: SubscriberRecord[] }>(
-              "subscribers?limit=100"
-            ),
-          ]);
-          if (active) {
-            setUsers(uRes.users ?? []);
-            setSubscribers(sRes.subscribers ?? []);
-          }
-        } catch (err) {
-          if (active) {
-            setBannerError(
-              err instanceof Error ? err.message : "Failed to load users."
-            );
-          }
-        }
-      } else if (tab === "audit") {
-        try {
-          const res = await adminApi<{ audit_logs: AuditLogRecord[] }>(
-            "audit-logs?limit=50"
-          );
-          if (active) {
-            setAuditLogs(res.audit_logs ?? []);
-          }
-        } catch (err) {
-          if (active) {
-            setBannerError(
-              err instanceof Error ? err.message : "Failed to load audit logs."
-            );
-          }
-        }
-      }
-    }
-    void syncTab();
-    return () => {
-      active = false;
+    if (!sidebarOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSidebarOpen(false);
     };
-  }, [tab, statusFilter, typeFilter, isAdmin]);
-
-  const handleSelectInquiry = async (id: string) => {
-    try {
-      const detail = await adminApi<InquiryWithAttachments>(`inquiries/${id}`);
-      setSelectedInquiry(detail);
-    } catch (err) {
-      setBannerError(err instanceof Error ? err.message : "Unable to load inquiry.");
-    }
-  };
-
-  const handleStatusChange = async (id: string, status: InquiryStatus) => {
-    try {
-      const updated = await adminApi<Inquiry>(`inquiries/${id}/status`, {
-        method: "PATCH",
-        body: JSON.stringify({ status }),
-      });
-      setInquiries((prev) =>
-        prev.map((item) => (item.id === id ? { ...item, status: updated.status } : item))
-      );
-      if (selectedInquiry?.id === id) {
-        setSelectedInquiry({ ...selectedInquiry, status: updated.status });
-      }
-    } catch (err) {
-      setBannerError(err instanceof Error ? err.message : "Status update failed.");
-    }
-  };
-
-  const handleDownloadAttachment = async (attachmentId: string) => {
-    try {
-      const res = await adminApi<{ download_url: string }>(
-        `attachments/${attachmentId}/download`
-      );
-      window.open(res.download_url, "_blank", "noopener,noreferrer");
-    } catch (err) {
-      setBannerError(
-        err instanceof Error ? err.message : "Unable to generate download URL."
-      );
-    }
-  };
-
-  const handleCreateService = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newServiceSlug.trim() || !newServiceTitle.trim() || !newServiceSummary.trim()) {
-      return;
-    }
-    try {
-      await adminApi("services", {
-        method: "POST",
-        body: JSON.stringify({
-          slug: newServiceSlug.trim().toLowerCase(),
-          title: newServiceTitle.trim(),
-          summary: newServiceSummary.trim(),
-          deliverables: ["Architecture & Delivery"],
-          is_published: true,
-          sort_order: services.length + 1,
-        }),
-      });
-      setNewServiceSlug("");
-      setNewServiceTitle("");
-      setNewServiceSummary("");
-      await loadCms();
-    } catch (err) {
-      setBannerError(err instanceof Error ? err.message : "Create service failed.");
-    }
-  };
-
-  const handleDeleteService = async (id: string) => {
-    try {
-      await adminApi(`services/${id}`, { method: "DELETE" });
-      await loadCms();
-    } catch (err) {
-      setBannerError(err instanceof Error ? err.message : "Delete service failed.");
-    }
-  };
-
-  const handleCreateFaq = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newFaqQuestion.trim() || !newFaqAnswer.trim()) return;
-    try {
-      await adminApi("faqs", {
-        method: "POST",
-        body: JSON.stringify({
-          category: "general",
-          question: newFaqQuestion.trim(),
-          answer: newFaqAnswer.trim(),
-          is_published: true,
-          sort_order: faqs.length + 1,
-        }),
-      });
-      setNewFaqQuestion("");
-      setNewFaqAnswer("");
-      await loadCms();
-    } catch (err) {
-      setBannerError(err instanceof Error ? err.message : "Create FAQ failed.");
-    }
-  };
-
-  const handleDeleteFaq = async (id: string) => {
-    try {
-      await adminApi(`faqs/${id}`, { method: "DELETE" });
-      await loadCms();
-    } catch (err) {
-      setBannerError(err instanceof Error ? err.message : "Delete FAQ failed.");
-    }
-  };
-
-  const handleCreateUser = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newUserEmail.trim() || !newUserName.trim() || !newUserPassword) return;
-    try {
-      await adminApi("users", {
-        method: "POST",
-        body: JSON.stringify({
-          email: newUserEmail.trim(),
-          full_name: newUserName.trim(),
-          password: newUserPassword,
-          role: newUserRole,
-        }),
-      });
-      setNewUserEmail("");
-      setNewUserName("");
-      setNewUserPassword("");
-      await loadUsersAndSubscribers();
-    } catch (err) {
-      setBannerError(err instanceof Error ? err.message : "Create user failed.");
-    }
-  };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [sidebarOpen]);
 
   const handleLogout = async () => {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -366,590 +150,229 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
     router.refresh();
   };
 
-  const tabs: { id: PortalTab; label: string; adminOnly?: boolean }[] = [
-    { id: "inquiries", label: "Inquiries" },
-    { id: "cms", label: "CMS Content", adminOnly: true },
-    { id: "users", label: "Users & Subscribers", adminOnly: true },
-    { id: "audit", label: "Audit Logs" },
-    { id: "appearance", label: "Appearance" },
-  ];
-
-  return (
-    <div className="min-h-svh bg-canvas text-light">
-      {/* Top Portal Bar */}
-      <header className="border-b border-line bg-surface">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
-            <Link href="/" className="inline-flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-contrast-bg font-mono text-[11px] font-bold text-contrast-text">
-                0906
-              </span>
-              <span className="font-mono text-xs font-semibold tracking-widest text-light">
-                ENTERPRISE PORTAL
-              </span>
-            </Link>
-            <span className="rounded-full border border-signal/30 bg-signal-soft px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-signal">
-              {user.role}
+  const renderSidebarContent = () => (
+    <div className="flex h-full flex-col justify-between bg-surface">
+      <div>
+        <div className="flex h-16 items-center justify-between border-b border-line px-5">
+          <Link href="/" className="inline-flex items-center gap-2.5">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-contrast-bg font-mono text-[11px] font-bold text-contrast-text">
+              0906
             </span>
-          </div>
-
-          <div className="flex items-center gap-4">
-            <span className="hidden text-xs text-light-muted sm:inline">
-              Signed in as <strong className="text-light">{user.full_name}</strong> ({user.email})
-            </span>
-            <Link
-              href="/"
-              className="rounded-lg border border-line px-3 py-1.5 font-mono text-xs text-light-muted hover:border-signal hover:text-light"
-            >
-              Public Site
-            </Link>
-            <Button onClick={handleLogout} variant="outline" size="sm">
-              Sign Out
-            </Button>
-          </div>
+            <div className="leading-tight">
+              <p className="font-mono text-xs font-semibold tracking-widest text-light">
+                TECHNOLOGIES
+              </p>
+              <p className="font-mono text-[10px] text-light-muted">
+                Business Portal
+              </p>
+            </div>
+          </Link>
         </div>
 
-        {/* Sub-nav tabs */}
-        <div className="mx-auto flex max-w-7xl gap-2 overflow-x-auto px-4 pb-3 sm:px-6 lg:px-8">
-          {tabs
-            .filter((t) => !t.adminOnly || isAdmin)
-            .map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setTab(t.id)}
-                className={cn(
-                  "rounded-lg px-3.5 py-1.5 font-mono text-xs font-medium transition-colors",
-                  tab === t.id
-                    ? "bg-contrast-bg text-contrast-text"
-                    : "text-light-muted hover:bg-hover-surface hover:text-light"
-                )}
-              >
-                {t.label}
-              </button>
-            ))}
-        </div>
-      </header>
+        <nav aria-label="Portal Navigation" className="space-y-6 p-4">
+          {NAV_GROUPS.map((grp) => {
+            const visibleItems = grp.items.filter(
+              (item) => !item.adminOnly || isAdmin
+            );
+            if (visibleItems.length === 0) return null;
 
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        {bannerError && (
-          <div
-            role="alert"
-            className="mb-6 flex items-center justify-between rounded-xl border border-rose-400/40 bg-rose-500/10 px-4 py-3 text-xs text-rose-300"
-          >
-            <span>{bannerError}</span>
+            return (
+              <div key={grp.group}>
+                <p className="mb-1.5 px-3 font-mono text-[10px] font-semibold tracking-widest text-light-muted uppercase">
+                  {grp.group}
+                </p>
+                <ul className="space-y-0.5">
+                  {visibleItems.map((item) => {
+                    const Icon = item.icon;
+                    const active = tab === item.id;
+                    return (
+                      <li key={item.id}>
+                        <button
+                          type="button"
+                          onClick={() => handleSelectTab(item.id)}
+                          aria-current={active ? "page" : undefined}
+                          className={cn(
+                            "flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-left text-xs font-medium transition-colors",
+                            active
+                              ? "bg-signal-soft font-semibold text-signal"
+                              : "text-light-muted hover:bg-hover-surface hover:text-light"
+                          )}
+                        >
+                          <Icon
+                            className={cn(
+                              active ? "text-signal" : "text-light-muted"
+                            )}
+                          />
+                          <span className="truncate">{item.label}</span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            );
+          })}
+        </nav>
+      </div>
+
+      <div className="relative border-t border-line p-3">
+        {accountMenuOpen && (
+          <div className="mb-2 space-y-1 rounded-xl border border-line bg-canvas p-1.5">
             <button
               type="button"
-              onClick={() => setBannerError(null)}
-              className="font-mono underline"
+              onClick={() => handleSelectTab("appearance")}
+              className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs text-light transition-colors hover:bg-hover-surface"
             >
-              Dismiss
+              <AppearanceIcon className="h-4 w-4 text-light-muted" />
+              <span>Settings &amp; Appearance</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleSelectTab("audit")}
+              className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs text-light transition-colors hover:bg-hover-surface"
+            >
+              <AuditIcon className="h-4 w-4 text-light-muted" />
+              <span>Audit Trail</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs text-rose-400 transition-colors hover:bg-rose-500/10"
+            >
+              <span>Sign Out</span>
             </button>
           </div>
         )}
 
-        {/* INQUIRIES TAB */}
-        {tab === "inquiries" && (
-          <div className="grid gap-6 lg:grid-cols-12">
-            <div className="space-y-4 lg:col-span-7">
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface p-4">
-                <h1 className="text-lg font-semibold text-light">
-                  Inquiries ({inquiries.length})
-                </h1>
-                <div className="flex flex-wrap gap-2">
-                  <select
-                    aria-label="Filter by status"
-                    value={statusFilter}
-                    onChange={(e) => setStatusFilter(e.target.value)}
-                    className="rounded-lg border border-line bg-canvas px-2.5 py-1.5 font-mono text-xs text-light"
-                  >
-                    <option value="">All Statuses</option>
-                    <option value="new">New</option>
-                    <option value="reviewing">Reviewing</option>
-                    <option value="contacted">Contacted</option>
-                    <option value="archived">Archived</option>
-                  </select>
-                  <select
-                    aria-label="Filter by inquiry type"
-                    value={typeFilter}
-                    onChange={(e) => setTypeFilter(e.target.value as InquiryType | "")}
-                    className="rounded-lg border border-line bg-canvas px-2.5 py-1.5 font-mono text-xs text-light"
-                  >
-                    <option value="">All Types</option>
-                    <option value="enterprise_client">Enterprise</option>
-                    <option value="founder">Founder</option>
-                    <option value="investor">Investor</option>
-                    <option value="general">General</option>
-                  </select>
-                </div>
-              </div>
-
-              {loadingInquiries ? (
-                <div className="h-48 animate-pulse rounded-xl border border-line bg-surface" />
-              ) : inquiries.length === 0 ? (
-                <div className="rounded-xl border border-line bg-surface p-8 text-center text-sm text-light-muted">
-                  No inquiries match the current filters.
-                </div>
-              ) : (
-                <div className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
-                  {inquiries.map((inq) => (
-                    <button
-                      key={inq.id}
-                      type="button"
-                      onClick={() => void handleSelectInquiry(inq.id)}
-                      className={cn(
-                        "flex w-full items-start justify-between gap-4 p-4 text-left transition-colors hover:bg-hover-surface",
-                        selectedInquiry?.id === inq.id && "bg-hover-surface"
-                      )}
-                    >
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <span className="font-semibold text-light">
-                            {inq.full_name}
-                          </span>
-                          <span className="font-mono text-[10px] uppercase text-light-muted">
-                            {inq.inquiry_type.replace("_", " ")}
-                          </span>
-                        </div>
-                        <p className="mt-0.5 truncate text-xs text-light-muted">
-                          {inq.email}
-                          {inq.company ? ` • ${inq.company}` : ""}
-                        </p>
-                        <p className="mt-1.5 line-clamp-2 text-xs text-light-muted">
-                          {inq.message}
-                        </p>
-                      </div>
-                      <span
-                        className={cn(
-                          "shrink-0 rounded-full border px-2.5 py-0.5 font-mono text-[10px] uppercase",
-                          STATUS_BADGE[inq.status]
-                        )}
-                      >
-                        {inq.status}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Detail Drawer */}
-            <div className="lg:col-span-5">
-              {selectedInquiry ? (
-                <div className="sticky top-6 rounded-xl border border-line bg-surface p-6">
-                  <div className="flex items-start justify-between gap-3 border-b border-line pb-4">
-                    <div>
-                      <p className="font-mono text-[11px] uppercase text-signal">
-                        {selectedInquiry.inquiry_type.replace("_", " ")}
-                      </p>
-                      <h2 className="mt-1 text-xl font-semibold text-light">
-                        {selectedInquiry.full_name}
-                      </h2>
-                      <p className="font-mono text-xs text-light-muted">
-                        {selectedInquiry.email}
-                      </p>
-                    </div>
-                    <select
-                      aria-label="Update inquiry status"
-                      value={selectedInquiry.status}
-                      onChange={(e) =>
-                        void handleStatusChange(
-                          selectedInquiry.id,
-                          e.target.value as InquiryStatus
-                        )
-                      }
-                      className="rounded-lg border border-line bg-canvas px-2.5 py-1.5 font-mono text-xs text-light"
-                    >
-                      <option value="new">new</option>
-                      <option value="reviewing">reviewing</option>
-                      <option value="contacted">contacted</option>
-                      <option value="archived">archived</option>
-                    </select>
-                  </div>
-
-                  <dl className="mt-4 grid grid-cols-2 gap-3 text-xs">
-                    <div>
-                      <dt className="font-mono text-light-muted">Company</dt>
-                      <dd className="mt-0.5 text-light">
-                        {selectedInquiry.company || "—"}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt className="font-mono text-light-muted">Role</dt>
-                      <dd className="mt-0.5 text-light">
-                        {selectedInquiry.role_title || "—"}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt className="font-mono text-light-muted">Budget Tier</dt>
-                      <dd className="mt-0.5 text-light">
-                        {selectedInquiry.budget_tier || "—"}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt className="font-mono text-light-muted">Submitted</dt>
-                      <dd className="mt-0.5 text-light">
-                        {new Date(selectedInquiry.created_at).toLocaleString()}
-                      </dd>
-                    </div>
-                  </dl>
-
-                  <div className="mt-5 border-t border-line pt-4">
-                    <p className="font-mono text-[11px] uppercase text-light-muted">
-                      Message
-                    </p>
-                    <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-light">
-                      {selectedInquiry.message}
-                    </p>
-                  </div>
-
-                  {selectedInquiry.attachments &&
-                    selectedInquiry.attachments.length > 0 && (
-                      <div className="mt-5 border-t border-line pt-4">
-                        <p className="font-mono text-[11px] uppercase text-light-muted">
-                          Attachments
-                        </p>
-                        <ul className="mt-2 space-y-2">
-                          {selectedInquiry.attachments.map((att) => (
-                            <li
-                              key={att.id}
-                              className="flex items-center justify-between rounded-lg border border-line bg-canvas px-3 py-2 text-xs"
-                            >
-                              <span className="truncate font-mono text-light">
-                                {att.filename}
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  void handleDownloadAttachment(att.id)
-                                }
-                                className="ml-3 font-mono text-signal hover:underline"
-                              >
-                                Download
-                              </button>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                </div>
-              ) : (
-                <div className="rounded-xl border border-line bg-surface p-8 text-center text-sm text-light-muted">
-                  Select an inquiry to inspect details, attachments, and triage
-                  status.
-                </div>
-              )}
-            </div>
+        <button
+          type="button"
+          onClick={() => setAccountMenuOpen((prev) => !prev)}
+          aria-expanded={accountMenuOpen}
+          className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-line bg-canvas px-3 py-2.5 text-left transition-colors hover:border-signal/60"
+        >
+          <div className="min-w-0">
+            <p className="truncate text-xs font-semibold text-light">
+              {user.full_name}
+            </p>
+            <p className="truncate font-mono text-[10px] text-light-muted">
+              {user.email}
+            </p>
           </div>
-        )}
+          <span className="shrink-0 rounded-full border border-signal/30 bg-signal-soft px-2 py-0.5 font-mono text-[9px] font-semibold text-signal uppercase">
+            {user.role}
+          </span>
+        </button>
+      </div>
+    </div>
+  );
 
-        {/* CMS TAB (ADMIN) */}
-        {tab === "cms" && isAdmin && (
-          <div className="grid gap-8 lg:grid-cols-2">
-            {/* Services */}
-            <section className="rounded-xl border border-line bg-surface p-6">
-              <h2 className="text-lg font-semibold text-light">
-                Services ({services.length})
-              </h2>
-              <form onSubmit={handleCreateService} className="mt-4 space-y-3">
-                <div className="grid gap-2 sm:grid-cols-2">
-                  <input
-                    type="text"
-                    placeholder="slug (e.g. cloud-audit)"
-                    value={newServiceSlug}
-                    onChange={(e) => setNewServiceSlug(e.target.value)}
-                    className="rounded-lg border border-line bg-canvas px-3 py-2 text-xs text-light"
-                  />
-                  <input
-                    type="text"
-                    placeholder="Service title"
-                    value={newServiceTitle}
-                    onChange={(e) => setNewServiceTitle(e.target.value)}
-                    className="rounded-lg border border-line bg-canvas px-3 py-2 text-xs text-light"
-                  />
-                </div>
-                <input
-                  type="text"
-                  placeholder="Summary description"
-                  value={newServiceSummary}
-                  onChange={(e) => setNewServiceSummary(e.target.value)}
-                  className="w-full rounded-lg border border-line bg-canvas px-3 py-2 text-xs text-light"
-                />
-                <Button type="submit" variant="primary" size="sm">
-                  Add Service
-                </Button>
-              </form>
+  return (
+    <div className="flex min-h-svh bg-canvas text-light">
+      <aside className="hidden w-64 shrink-0 border-r border-line bg-surface lg:block">
+        <div className="sticky top-0 h-svh overflow-y-auto">
+          {renderSidebarContent()}
+        </div>
+      </aside>
 
-              <ul className="mt-5 divide-y divide-line border-t border-line">
-                {services.map((svc) => (
-                  <li
-                    key={svc.id}
-                    className="flex items-center justify-between gap-3 py-3 text-xs"
-                  >
-                    <div>
-                      <p className="font-semibold text-light">{svc.title}</p>
-                      <p className="font-mono text-[11px] text-light-muted">
-                        /{svc.slug}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => void handleDeleteService(svc.id)}
-                      className="font-mono text-rose-400 hover:underline"
-                    >
-                      Delete
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </section>
+      {sidebarOpen && (
+        <div className="fixed inset-0 z-50 flex lg:hidden">
+          <div
+            aria-hidden="true"
+            onClick={() => setSidebarOpen(false)}
+            className="fixed inset-0 bg-ink/60 backdrop-blur-xs"
+          />
+          <aside className="relative z-10 h-full w-72 max-w-[85vw] border-r border-line bg-surface">
+            {renderSidebarContent()}
+          </aside>
+        </div>
+      )}
 
-            {/* FAQs + Projects */}
-            <div className="space-y-8">
-              <section className="rounded-xl border border-line bg-surface p-6">
-                <h2 className="text-lg font-semibold text-light">
-                  FAQs ({faqs.length})
-                </h2>
-                <form onSubmit={handleCreateFaq} className="mt-4 space-y-3">
-                  <input
-                    type="text"
-                    placeholder="Question"
-                    value={newFaqQuestion}
-                    onChange={(e) => setNewFaqQuestion(e.target.value)}
-                    className="w-full rounded-lg border border-line bg-canvas px-3 py-2 text-xs text-light"
-                  />
-                  <textarea
-                    rows={2}
-                    placeholder="Answer"
-                    value={newFaqAnswer}
-                    onChange={(e) => setNewFaqAnswer(e.target.value)}
-                    className="w-full rounded-lg border border-line bg-canvas px-3 py-2 text-xs text-light"
-                  />
-                  <Button type="submit" variant="primary" size="sm">
-                    Add FAQ
-                  </Button>
-                </form>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-line bg-surface/95 px-4 backdrop-blur-md sm:px-6 lg:px-8">
+          <div className="flex min-w-0 items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setSidebarOpen((prev) => !prev)}
+              aria-label="Open workspace navigation"
+              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-line bg-canvas text-light transition-colors hover:border-signal lg:hidden"
+            >
+              <MenuToggleIcon open={sidebarOpen} />
+            </button>
 
-                <ul className="mt-5 divide-y divide-line border-t border-line">
-                  {faqs.map((f) => (
-                    <li
-                      key={f.id}
-                      className="flex items-start justify-between gap-3 py-3 text-xs"
-                    >
-                      <p className="font-medium text-light">{f.question}</p>
-                      <button
-                        type="button"
-                        onClick={() => void handleDeleteFaq(f.id)}
-                        className="shrink-0 font-mono text-rose-400 hover:underline"
-                      >
-                        Delete
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-
-              <section className="rounded-xl border border-line bg-surface p-6">
-                <h2 className="text-lg font-semibold text-light">
-                  Published Projects ({projects.length})
-                </h2>
-                <ul className="mt-4 divide-y divide-line">
-                  {projects.map((p) => (
-                    <li key={p.id} className="py-2.5 text-xs">
-                      <p className="font-semibold text-light">{p.title}</p>
-                      <p className="font-mono text-[11px] text-light-muted">
-                        /projects/{p.slug} • {p.industry || "Enterprise"}
-                      </p>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            </div>
-          </div>
-        )}
-
-        {/* USERS & SUBSCRIBERS TAB (ADMIN) */}
-        {tab === "users" && isAdmin && (
-          <div className="grid gap-8 lg:grid-cols-2">
-            <section className="rounded-xl border border-line bg-surface p-6">
-              <h2 className="text-lg font-semibold text-light">
-                Team Accounts ({users.length})
-              </h2>
-              <form onSubmit={handleCreateUser} className="mt-4 space-y-3">
-                <div className="grid gap-2 sm:grid-cols-2">
-                  <input
-                    type="text"
-                    placeholder="Full name"
-                    value={newUserName}
-                    onChange={(e) => setNewUserName(e.target.value)}
-                    className="rounded-lg border border-line bg-canvas px-3 py-2 text-xs text-light"
-                  />
-                  <input
-                    type="email"
-                    placeholder="Email"
-                    value={newUserEmail}
-                    onChange={(e) => setNewUserEmail(e.target.value)}
-                    className="rounded-lg border border-line bg-canvas px-3 py-2 text-xs text-light"
-                  />
-                </div>
-                <div className="grid gap-2 sm:grid-cols-2">
-                  <input
-                    type="password"
-                    placeholder="Initial password (min 10 chars)"
-                    value={newUserPassword}
-                    onChange={(e) => setNewUserPassword(e.target.value)}
-                    className="rounded-lg border border-line bg-canvas px-3 py-2 text-xs text-light"
-                  />
-                  <select
-                    value={newUserRole}
-                    onChange={(e) => setNewUserRole(e.target.value as UserRole)}
-                    className="rounded-lg border border-line bg-canvas px-3 py-2 font-mono text-xs text-light"
-                  >
-                    <option value="staff">staff</option>
-                    <option value="partner">partner</option>
-                    <option value="admin">admin</option>
-                  </select>
-                </div>
-                <Button type="submit" variant="primary" size="sm">
-                  Create Account
-                </Button>
-              </form>
-
-              <ul className="mt-5 divide-y divide-line border-t border-line">
-                {users.map((u) => (
-                  <li
-                    key={u.id}
-                    className="flex items-center justify-between py-2.5 text-xs"
-                  >
-                    <div>
-                      <p className="font-semibold text-light">{u.full_name}</p>
-                      <p className="font-mono text-[11px] text-light-muted">
-                        {u.email}
-                      </p>
-                    </div>
-                    <span className="rounded-full border border-line px-2 py-0.5 font-mono text-[10px] uppercase text-signal">
-                      {u.role}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-
-            <section className="rounded-xl border border-line bg-surface p-6">
-              <h2 className="text-lg font-semibold text-light">
-                Subscribers ({subscribers.length})
-              </h2>
-              <ul className="mt-4 divide-y divide-line">
-                {subscribers.map((s) => (
-                  <li
-                    key={s.id}
-                    className="flex items-center justify-between py-2.5 text-xs"
-                  >
-                    <span className="font-mono text-light">{s.email}</span>
-                    <span className="rounded-full border border-line px-2 py-0.5 font-mono text-[10px] uppercase text-light-muted">
-                      {s.subscriber_type}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          </div>
-        )}
-
-        {/* AUDIT LOGS TAB */}
-        {tab === "audit" && (
-          <section className="overflow-hidden rounded-xl border border-line bg-surface">
-            <div className="border-b border-line px-6 py-4">
-              <h2 className="text-lg font-semibold text-light">
-                Immutable Audit Trail
-              </h2>
-            </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="border-b border-line bg-canvas font-mono text-[11px] uppercase text-light-muted">
-                  <tr>
-                    <th className="px-4 py-3">Timestamp</th>
-                    <th className="px-4 py-3">Action</th>
-                    <th className="px-4 py-3">Resource</th>
-                    <th className="px-4 py-3">IP Address</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-line">
-                  {auditLogs.map((log) => (
-                    <tr key={log.id} className="hover:bg-hover-surface/50">
-                      <td className="px-4 py-3 font-mono text-light-muted">
-                        {new Date(log.created_at).toLocaleString()}
-                      </td>
-                      <td className="px-4 py-3 font-mono text-signal">
-                        {log.action}
-                      </td>
-                      <td className="px-4 py-3 font-mono text-light">
-                        {log.resource_type}:{log.resource_id}
-                      </td>
-                      <td className="px-4 py-3 font-mono text-light-muted">
-                        {log.ip_address || "—"}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
-        )}
-
-        {/* APPEARANCE TAB */}
-        {tab === "appearance" && (
-          <section className="rounded-xl border border-line bg-surface p-6 sm:p-8">
-            <div className="max-w-2xl">
-              <h2 className="text-lg font-semibold text-light">Appearance</h2>
-              <p className="mt-1 text-sm text-light-muted">
-                Choose how the admin portal looks on this device.
+            <div className="min-w-0">
+              <p className="font-mono text-[10px] tracking-widest text-light-muted uppercase">
+                0906 Business Operations
               </p>
-
-              <div className="mt-6 grid gap-4 sm:grid-cols-3">
-                {APPEARANCE_OPTIONS.map((option) => {
-                  const selected = themePref === option.id;
-                  return (
-                    <button
-                      key={option.id}
-                      type="button"
-                      aria-pressed={selected}
-                      onClick={() => {
-                        setThemePref(option.id);
-                        applyThemePreference(option.id);
-                      }}
-                      className={cn(
-                        "flex flex-col items-start rounded-xl border p-4 text-left transition-all",
-                        selected
-                          ? "border-signal bg-signal-soft shadow-sm"
-                          : "border-line bg-canvas hover:border-signal/60 hover:bg-hover-surface"
-                      )}
-                    >
-                      <div className="flex w-full items-center justify-between gap-2">
-                        <span className="text-sm font-semibold text-light">
-                          {option.label}
-                        </span>
-                        <span
-                          aria-hidden="true"
-                          className={cn(
-                            "h-2.5 w-2.5 rounded-full border",
-                            selected
-                              ? "border-signal bg-signal"
-                              : "border-line-strong bg-transparent"
-                          )}
-                        />
-                      </div>
-                      <span className="mt-1.5 text-xs text-light-muted">
-                        {option.description}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
+              <h1 className="truncate text-base font-semibold tracking-tight text-light sm:text-lg">
+                {TAB_LABELS[tab]}
+              </h1>
             </div>
-          </section>
-        )}
-      </main>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2.5">
+            <Link
+              href="/"
+              className="hidden h-9 items-center rounded-full border border-line bg-canvas px-3.5 font-mono text-xs text-light-muted transition-colors hover:border-signal hover:text-light sm:inline-flex"
+            >
+              Public Site &rarr;
+            </Link>
+            <ThemeToggle className="h-9 w-9" />
+            {isAdmin && tab !== "onboarding" && (
+              <Button
+                type="button"
+                variant="primary"
+                size="sm"
+                leftIcon={<PlusIcon className="h-3.5 w-3.5" />}
+                onClick={() => handleSelectTab("onboarding")}
+              >
+                <span className="hidden sm:inline">New Client</span>
+                <span className="sm:hidden">New</span>
+              </Button>
+            )}
+          </div>
+        </header>
+
+        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+          {bannerError && (
+            <div
+              role="alert"
+              className="mb-6 flex items-center justify-between rounded-xl border border-rose-400/40 bg-rose-500/10 px-4 py-3 text-xs text-rose-300"
+            >
+              <span>{bannerError}</span>
+              <button
+                type="button"
+                onClick={() => setBannerError(null)}
+                className="font-mono underline"
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
+
+          {tab === "overview" && (
+            <OverviewTab
+              isAdmin={isAdmin}
+              onNavigate={handleSelectTab}
+              onError={handleError}
+            />
+          )}
+          {tab === "inquiries" && <InquiriesTab onError={handleError} />}
+          {tab === "onboarding" && isAdmin && (
+            <OnboardingTab onError={handleError} />
+          )}
+          {tab === "financials" && isAdmin && (
+            <FinancialsTab onError={handleError} />
+          )}
+          {tab === "reports" && isAdmin && <ReportsTab onError={handleError} />}
+          {tab === "marketing" && isAdmin && (
+            <MarketingTab onError={handleError} />
+          )}
+          {tab === "cms" && isAdmin && <CmsTab onError={handleError} />}
+          {tab === "users" && isAdmin && <UsersTab onError={handleError} />}
+          {tab === "audit" && <AuditTab onError={handleError} />}
+          {tab === "appearance" && <AppearanceTab />}
+        </main>
+      </div>
     </div>
   );
 }

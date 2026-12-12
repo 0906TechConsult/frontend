@@ -8,7 +8,7 @@ import {
 import { backendFetch, BackendApiError } from "@/lib/api/client";
 import type { AuthUser } from "@/lib/api/types";
 
-export async function GET() {
+export async function GET(request: Request) {
   const { accessToken, refreshToken } = await getServerTokens();
 
   if (!accessToken && !refreshToken) {
@@ -43,7 +43,7 @@ export async function GET() {
         { ok: true, user: pair.user },
         { status: 200 }
       );
-      setAuthCookies(res, pair);
+      setAuthCookies(res, pair, request);
       return res;
     }
   }
@@ -52,6 +52,6 @@ export async function GET() {
     { ok: false, error: "Session expired." },
     { status: 401 }
   );
-  clearAuthCookies(res);
+  clearAuthCookies(res, request);
   return res;
 }
