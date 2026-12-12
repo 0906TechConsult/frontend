@@ -11,6 +11,7 @@ import {
   DEV_ACCESS_TOKEN,
   DEV_ADMIN_USER,
   devCreateInvite,
+  devCreateOnboarding,
   devListCampaigns,
   devListInvites,
   devListOnboardings,
@@ -79,6 +80,44 @@ async function proxyAdmin(
         ok: true,
         data: { onboardings: devListOnboardings(status) },
       });
+    }
+    if (joined === "onboarding" && request.method === "POST") {
+      const payload = (body ?? {}) as Record<string, unknown>;
+      const companyName = String(payload.company_name ?? "").trim();
+      const contactName = String(payload.contact_name ?? "").trim();
+      const contactEmail = String(payload.contact_email ?? "").trim();
+      if (
+        companyName.length < 2 ||
+        contactName.length < 2 ||
+        !contactEmail.includes("@")
+      ) {
+        return NextResponse.json(
+          {
+            ok: false,
+            error:
+              "Company name, contact name, and a valid contact email are required.",
+          },
+          { status: 400 }
+        );
+      }
+      const created = devCreateOnboarding({
+        invite_token: String(payload.invite_token ?? ""),
+        company_name: companyName,
+        industry: String(payload.industry ?? ""),
+        website: String(payload.website ?? ""),
+        contact_name: contactName,
+        contact_email: contactEmail.toLowerCase(),
+        contact_phone: String(payload.contact_phone ?? ""),
+        location: String(payload.location ?? ""),
+        project_scope: Array.isArray(payload.project_scope)
+          ? (payload.project_scope as string[])
+          : [],
+        goals: String(payload.goals ?? ""),
+        timeline: String(payload.timeline ?? ""),
+        budget_tier: String(payload.budget_tier ?? ""),
+        marketing_opt_in: Boolean(payload.marketing_opt_in),
+      });
+      return NextResponse.json({ ok: true, data: created });
     }
     if (
       path.length === 3 &&
@@ -192,6 +231,44 @@ async function proxyAdmin(
         ok: true,
         data: { onboardings: devListOnboardings(status) },
       });
+    }
+    if (joined === "onboarding" && request.method === "POST") {
+      const payload = (body ?? {}) as Record<string, unknown>;
+      const companyName = String(payload.company_name ?? "").trim();
+      const contactName = String(payload.contact_name ?? "").trim();
+      const contactEmail = String(payload.contact_email ?? "").trim();
+      if (
+        companyName.length < 2 ||
+        contactName.length < 2 ||
+        !contactEmail.includes("@")
+      ) {
+        return NextResponse.json(
+          {
+            ok: false,
+            error:
+              "Company name, contact name, and a valid contact email are required.",
+          },
+          { status: 400 }
+        );
+      }
+      const created = devCreateOnboarding({
+        invite_token: String(payload.invite_token ?? ""),
+        company_name: companyName,
+        industry: String(payload.industry ?? ""),
+        website: String(payload.website ?? ""),
+        contact_name: contactName,
+        contact_email: contactEmail.toLowerCase(),
+        contact_phone: String(payload.contact_phone ?? ""),
+        location: String(payload.location ?? ""),
+        project_scope: Array.isArray(payload.project_scope)
+          ? (payload.project_scope as string[])
+          : [],
+        goals: String(payload.goals ?? ""),
+        timeline: String(payload.timeline ?? ""),
+        budget_tier: String(payload.budget_tier ?? ""),
+        marketing_opt_in: Boolean(payload.marketing_opt_in),
+      });
+      return NextResponse.json({ ok: true, data: created });
     }
     if (
       path.length === 3 &&

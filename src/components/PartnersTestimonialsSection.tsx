@@ -340,7 +340,7 @@ export function PartnersTestimonialsSection() {
 
           <div className="lg:col-span-8">
             <figure key={currentHighlight.attribution} className="panel-fade-in">
-              <blockquote className="text-lg leading-[1.5] font-medium tracking-tight text-light sm:text-2xl">
+              <blockquote className="text-lg leading-normal font-medium tracking-tight text-light sm:text-2xl">
                 &ldquo;{currentHighlight.quote}&rdquo;
               </blockquote>
 

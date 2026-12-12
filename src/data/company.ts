@@ -40,7 +40,8 @@ export const COMPANY_PROFILE = {
   principalActivity: "Digital & IT Solutions, Software & Business Consultancy",
   address: "No 5, Owodunni Street, Onipanu, Lagos State, Nigeria",
   cityRegion: "Lagos State, Nigeria",
-  email: "peter4tech@gmail.com",
+  email: "hello@0906tech.com",
+  routingEmail: "peter4tech@gmail.com",
   phone: "+234 808 639 2101",
   phoneHref: "tel:+2348086392101",
   registrar: "Corporate Affairs Commission (CAC), Nigeria",
@@ -477,7 +478,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: "faq-engagement",
     question: "How do we get started on a project?",
     answer:
-      "Send us a short message through our Contact page or email peter4tech@gmail.com. We will schedule a brief discovery conversation to understand your goals and share a clear plan, timeline, and quote.",
+      "Send us a short message through our Contact page, register your project on our Client Onboarding page, or email hello@0906tech.com. We will schedule a brief discovery conversation to understand your goals and share a clear plan, timeline, and quote.",
   },
   {
     id: "faq-ownership",
