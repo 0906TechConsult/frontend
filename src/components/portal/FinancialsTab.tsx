@@ -7,14 +7,7 @@ import type { FinancialRecord, FinancialStatus } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 import { adminApi } from "./portalApi";
 import { RevenueTrendChart } from "./PortalCharts";
-
-function formatMoney(cents: number, currency = "NGN") {
-  return new Intl.NumberFormat("en-NG", {
-    style: "currency",
-    currency,
-    maximumFractionDigits: 0,
-  }).format(cents / 100);
-}
+import { formatMoney, formatMultiCurrencyTotal } from "@/lib/currency";
 
 export function FinancialsTab({ onError }: { onError: (msg: string) => void }) {
   const [records, setRecords] = useState<FinancialRecord[]>([]);
@@ -55,17 +48,17 @@ export function FinancialsTab({ onError }: { onError: (msg: string) => void }) {
   }, [statusFilter, onError]);
 
   const summary = useMemo(() => {
-    let paid = 0;
-    let pending = 0;
-    let overdue = 0;
-    for (const r of records) {
-      if (r.status === "paid") paid += r.amount_cents;
-      else if (r.status === "overdue") overdue += r.amount_cents;
-      else pending += r.amount_cents;
-    }
-    const total = paid + pending + overdue;
-    const rate = total > 0 ? Math.round((paid / total) * 100) : 0;
-    return { paid, pending, overdue, total, rate };
+    const paidRecords = records.filter((r) => r.status === "paid");
+    const openRecords = records.filter((r) => r.status !== "paid");
+    const paidCount = paidRecords.length;
+    const rate =
+      records.length > 0 ? Math.round((paidCount / records.length) * 100) : 0;
+    return {
+      paidDisplay: formatMultiCurrencyTotal(paidRecords),
+      openDisplay: formatMultiCurrencyTotal(openRecords),
+      totalDisplay: formatMultiCurrencyTotal(records),
+      rate,
+    };
   }, [records]);
 
   const chartData = useMemo(() => {
@@ -164,7 +157,7 @@ export function FinancialsTab({ onError }: { onError: (msg: string) => void }) {
             Total Collected
           </p>
           <p className="mt-2 text-2xl font-bold text-light">
-            {formatMoney(summary.paid)}
+            {summary.paidDisplay}
           </p>
           <p className="mt-1 font-mono text-[11px] text-emerald">
             Verified settled invoices
@@ -176,7 +169,7 @@ export function FinancialsTab({ onError }: { onError: (msg: string) => void }) {
             Outstanding / Pending
           </p>
           <p className="mt-2 text-2xl font-bold text-light">
-            {formatMoney(summary.pending + summary.overdue)}
+            {summary.openDisplay}
           </p>
           <p className="mt-1 font-mono text-[11px] text-signal">
             Awaiting settlement
@@ -188,7 +181,7 @@ export function FinancialsTab({ onError }: { onError: (msg: string) => void }) {
             Total Billed Volume
           </p>
           <p className="mt-2 text-2xl font-bold text-light">
-            {formatMoney(summary.total)}
+            {summary.totalDisplay}
           </p>
           <p className="mt-1 font-mono text-[11px] text-light-muted">
             Across {records.length} invoices

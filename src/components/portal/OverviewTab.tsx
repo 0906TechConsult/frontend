@@ -12,19 +12,12 @@ import type {
 import { adminApi } from "./portalApi";
 import { HorizontalBarBreakdown, RevenueTrendChart } from "./PortalCharts";
 import type { PortalTab } from "./PortalDashboard";
+import { formatMoney, formatMultiCurrencyTotal } from "@/lib/currency";
 
 interface OverviewTabProps {
   isAdmin: boolean;
   onNavigate: (tab: PortalTab) => void;
   onError: (msg: string) => void;
-}
-
-function formatNaira(cents: number) {
-  return new Intl.NumberFormat("en-NG", {
-    style: "currency",
-    currency: "NGN",
-    maximumFractionDigits: 0,
-  }).format(cents / 100);
 }
 
 export function OverviewTab({
@@ -82,11 +75,9 @@ export function OverviewTab({
     };
   }, [isAdmin, onError]);
 
-  const paidRevenueCents = useMemo(
+  const paidRevenueDisplay = useMemo(
     () =>
-      financials
-        .filter((f) => f.status === "paid")
-        .reduce((acc, f) => acc + f.amount_cents, 0),
+      formatMultiCurrencyTotal(financials.filter((f) => f.status === "paid")),
     [financials]
   );
 
@@ -117,7 +108,7 @@ export function OverviewTab({
   const metrics = [
     {
       label: "Collected Revenue",
-      value: loading ? "—" : formatNaira(paidRevenueCents),
+      value: loading ? "—" : paidRevenueDisplay,
       sub: `${financials.filter((f) => f.status === "pending").length} pending invoice(s)`,
       tab: "financials" as const,
       adminOnly: true,
@@ -351,7 +342,7 @@ export function OverviewTab({
                       {rec.client_name}
                     </p>
                     <p className="truncate font-mono text-[11px] text-light-muted">
-                      {rec.invoice_number} • {formatNaira(rec.amount_cents)}
+                      {rec.invoice_number} • {formatMoney(rec.amount_cents, rec.currency)}
                     </p>
                   </div>
                   <span className="shrink-0 rounded-full border border-emerald/30 bg-emerald/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-emerald uppercase">

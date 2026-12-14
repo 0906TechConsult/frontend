@@ -7,7 +7,9 @@ import { HeroSection } from "@/components/HeroSection";
 import { PartnersTestimonialsSection } from "@/components/PartnersTestimonialsSection";
 import { ScrollEnhancer } from "@/components/ScrollEnhancer";
 import { ScrollShowcase } from "@/components/ScrollShowcase";
+import { SmartOperationsSection } from "@/components/SmartOperationsSection";
 import { ButtonLink } from "@/components/ui/Button";
+import { ArrowRightIcon } from "@/components/ui/Icons";
 import { Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/Section";
 import { getPublicBootstrap } from "@/lib/api/cms";
@@ -24,6 +26,7 @@ export default function HomePage() {
       <main id="main-content" className="flex-1">
         <HeroSection />
         <ScrollShowcase />
+        <SmartOperationsSection />
         <PartnersTestimonialsSection />
         <ArchitectureWorkspace />
         <Suspense fallback={<FaqSection />}>
@@ -47,11 +50,16 @@ export default function HomePage() {
                 </p>
               </div>
               <div className="flex flex-wrap gap-4">
-                <ButtonLink href="/contact" variant="primary" size="lg">
-                  Start a Project &rarr;
+                <ButtonLink
+                  href="/onboarding"
+                  variant="primary"
+                  size="lg"
+                  rightIcon={<ArrowRightIcon className="h-4 w-4" />}
+                >
+                  Register Your Business
                 </ButtonLink>
-                <ButtonLink href="/company" variant="outline" size="lg">
-                  About Us
+                <ButtonLink href="/contact" variant="outline" size="lg">
+                  Contact Our Team
                 </ButtonLink>
               </div>
             </div>
