@@ -51,6 +51,7 @@ const BUDGET_OPTIONS = [
 export function OnboardingForm() {
   const searchParams = useSearchParams();
   const inviteToken = searchParams.get("invite")?.trim() ?? "";
+  const scopeParam = searchParams.get("scope")?.trim() ?? "";
 
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [inviteInfo, setInviteInfo] = useState<OnboardingInviteRecord | null>(
@@ -67,9 +68,18 @@ export function OnboardingForm() {
   const [location, setLocation] = useState("");
 
   // Step 2: Project Scope & Goals
-  const [projectScope, setProjectScope] = useState<string[]>([
-    "Company Website & Portal",
-  ]);
+  const [projectScope, setProjectScope] = useState<string[]>(() => {
+    if (scopeParam) {
+      const requested = scopeParam
+        .split(",")
+        .map((s) => s.trim())
+        .filter((s) =>
+          (SCOPE_OPTIONS as readonly string[]).includes(s)
+        );
+      if (requested.length > 0) return requested;
+    }
+    return ["Company Website & Portal"];
+  });
   const [goals, setGoals] = useState("");
   const [timeline, setTimeline] = useState<string>(TIMELINE_OPTIONS[1]);
   const [budgetTier, setBudgetTier] = useState<string>(BUDGET_OPTIONS[1]);

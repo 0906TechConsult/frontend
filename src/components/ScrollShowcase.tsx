@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { ArrowRightIcon } from "@/components/ui/Icons";
 import { Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/Section";
 import { SHOWCASE_PILLARS } from "@/data/company";
@@ -10,7 +11,21 @@ import { cn } from "@/lib/cn";
 
 export function ScrollShowcase() {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
   const activePillar = SHOWCASE_PILLARS[activeIndex];
+
+  useEffect(() => {
+    if (isPaused) return;
+    const prefersReduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    if (prefersReduced) return;
+
+    const timer = setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % SHOWCASE_PILLARS.length);
+    }, 6000);
+    return () => clearInterval(timer);
+  }, [isPaused]);
 
   return (
     <Section id="showcase" surface="dark-elevated" className="bg-crosshair-grid">
@@ -35,11 +50,17 @@ export function ScrollShowcase() {
 
       {/* Matured Split Architectural Showcase Card */}
       <Reveal delayMs={100}>
-        <div className="mt-10 overflow-hidden rounded-2xl border border-line bg-surface shadow-xs sm:mt-12">
+        <div
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+          onFocus={() => setIsPaused(true)}
+          onBlur={() => setIsPaused(false)}
+          className="mt-10 overflow-hidden rounded-2xl border border-line bg-surface shadow-xs sm:mt-12"
+        >
           <div className="grid lg:grid-cols-12">
             {/* Left: Smooth Blur/Scale Crossfading Photographs + Keyed Caption */}
             <div className="flex flex-col lg:col-span-7">
-              <div className="relative aspect-16/10 w-full overflow-hidden sm:aspect-auto sm:min-h-96 lg:h-full lg:min-h-124">
+              <div className="relative aspect-video w-full overflow-hidden sm:aspect-auto sm:min-h-96 lg:h-full lg:min-h-124">
                 {SHOWCASE_PILLARS.map((pillar, idx) => {
                   const isActive = idx === activeIndex;
                   return (
@@ -53,7 +74,7 @@ export function ScrollShowcase() {
                         "object-cover object-center transition-all duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform",
                         isActive
                           ? "scale-100 opacity-100 blur-none"
-                          : "pointer-events-none scale-105 opacity-0 blur-[6px]"
+                          : "pointer-events-none scale-105 opacity-0 blur-xs"
                       )}
                     />
                   );
@@ -150,17 +171,14 @@ export function ScrollShowcase() {
                           {pillar.subtitle}
                         </span>
                       </div>
-                      <span
-                        aria-hidden="true"
+                      <ArrowRightIcon
                         className={cn(
-                          "font-mono text-sm transition-all duration-300 ease-out",
+                          "h-4 w-4 transition-all duration-300 ease-out",
                           selected
                             ? "translate-x-0 text-signal opacity-100"
                             : "-translate-x-2 text-light-muted opacity-0 group-hover:translate-x-0 group-hover:opacity-100"
                         )}
-                      >
-                        &rarr;
-                      </span>
+                      />
                     </div>
                   </button>
                 );

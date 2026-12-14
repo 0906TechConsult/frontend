@@ -1,8 +1,9 @@
-import Link from "next/link";
+import { ButtonLink } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
+import { ArrowRightIcon } from "@/components/ui/Icons";
 import { KineticPillarBand } from "@/components/ui/KineticPillarBand";
 import { Parallax } from "@/components/ui/Parallax";
-import { COMPANY_PROFILE, HERO_PILLARS } from "@/data/company";
+import { HERO_PILLARS } from "@/data/company";
 import type { HeroSetting } from "@/lib/api/types";
 
 export function HeroSection({ hero }: { hero?: HeroSetting }) {
@@ -51,20 +52,24 @@ export function HeroSection({ hero }: { hero?: HeroSetting }) {
               </p>
 
               <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-                <Link
+                <ButtonLink
                   href="/contact"
-                  className="btn-shine inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-full bg-signal px-6 py-3 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-signal-hover sm:w-auto"
+                  variant="primary"
+                  size="lg"
+                  rightIcon={<ArrowRightIcon className="h-4 w-4" />}
+                  className="btn-shine w-full sm:w-auto"
                 >
-                  <span>{ctaPrimary}</span>
-                  <span aria-hidden="true">&rarr;</span>
-                </Link>
+                  {ctaPrimary}
+                </ButtonLink>
 
-                <a
-                  href={COMPANY_PROFILE.phoneHref}
-                  className="inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-full border border-line-strong bg-surface px-5 py-3 font-mono text-xs font-semibold text-light transition-colors hover:border-signal hover:bg-hover-surface sm:w-auto"
+                <ButtonLink
+                  href="/onboarding"
+                  variant="outline"
+                  size="lg"
+                  className="w-full sm:w-auto"
                 >
-                  <span>{COMPANY_PROFILE.phone}</span>
-                </a>
+                  Client Onboarding
+                </ButtonLink>
               </div>
             </div>
           </div>
