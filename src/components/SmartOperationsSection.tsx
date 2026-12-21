@@ -16,43 +16,73 @@ interface ServiceCategory {
   imageAlt: string;
 }
 
-const SERVICE_CATEGORIES: ServiceCategory[] = [
+interface ServiceGroup {
+  id: string;
+  title: string;
+  items: ServiceCategory[];
+}
+
+const SERVICE_GROUPS: ServiceGroup[] = [
   {
-    id: "web-platforms",
-    label: "Web Platforms & Portals",
-    summary: "Company websites, web apps, client portals, and e-learning portals",
-    image: "/images/studio-team.jpg",
-    imageAlt: "0906 Technologies team designing web platforms and portals",
+    id: "digital-products",
+    title: "Digital Products",
+    items: [
+      {
+        id: "web-platforms",
+        label: "Websites & Web Apps",
+        summary: "Company websites, custom web applications, and booking platforms",
+        image: "/images/studio-team.jpg",
+        imageAlt: "0906 Technologies team designing websites and web applications",
+      },
+      {
+        id: "portals-elearning",
+        label: "Client & E-Learning Portals",
+        summary: "Customer portals, member dashboards, and online learning systems",
+        image: "/images/advisory-session.jpg",
+        imageAlt: "Client portal and digital learning platform planning session",
+      },
+      {
+        id: "mobile-apps",
+        label: "Standalone Mobile Apps",
+        summary:
+          "Dedicated iOS and Android apps built standalone or connected to your existing systems",
+        image: "/images/mobile-apps.jpg",
+        imageAlt: "Standalone mobile application design and engineering workspace",
+      },
+    ],
   },
   {
-    id: "mobile-apps",
-    label: "Mobile Applications",
-    summary: "Standalone iOS and Android apps built for your customers or team",
-    image: "/images/advisory-session.jpg",
-    imageAlt: "Mobile application planning and product architecture session",
-  },
-  {
-    id: "growth-marketing",
-    label: "Business Growth & Marketing",
-    summary: "Digital visibility, email marketing, and customer engagement",
-    image: "/images/workflow-systems.jpg",
-    imageAlt: "Digital marketing and customer growth analytics workspace",
-  },
-  {
-    id: "automation-systems",
-    label: "Workflow & Business Systems",
-    summary: "Connected business tools, reporting, and process automation",
-    image: "/images/workflow-systems.jpg",
-    imageAlt: "Automated business workflow and reporting dashboard",
-  },
-  {
-    id: "advisory-cloud",
-    label: "IT Advisory & Cloud Care",
-    summary: "Technology guidance, secure hosting, backups, and ongoing support",
-    image: "/images/cloud-infrastructure.jpg",
-    imageAlt: "Managed cloud infrastructure and reliability operations",
+    id: "operations-growth",
+    title: "Operations, Growth & Support",
+    items: [
+      {
+        id: "automation-systems",
+        label: "Workflow & Systems Automation",
+        summary: "Connected business tools, automated reporting, and process sync",
+        image: "/images/workflow-systems.jpg",
+        imageAlt: "Automated business workflow and reporting dashboard",
+      },
+      {
+        id: "growth-marketing",
+        label: "Digital Marketing & Visibility",
+        summary: "Email marketing, audience engagement, and digital growth",
+        image: "/images/digital-marketing.jpg",
+        imageAlt: "Digital marketing and campaign engagement workspace",
+      },
+      {
+        id: "advisory-cloud",
+        label: "IT Advisory & Cloud Care",
+        summary: "Technology strategy, secure hosting, backups, and ongoing care",
+        image: "/images/cloud-infrastructure.jpg",
+        imageAlt: "Managed cloud infrastructure and reliability operations",
+      },
+    ],
   },
 ];
+
+const SERVICE_CATEGORIES: ServiceCategory[] = SERVICE_GROUPS.flatMap(
+  (group) => group.items
+);
 
 export function SmartOperationsSection() {
   const [selectedIds, setSelectedIds] = useState<string[]>(["web-platforms"]);
@@ -128,27 +158,39 @@ export function SmartOperationsSection() {
                 What can we help your organization with?
               </h3>
 
-              <div className="mt-5 flex flex-wrap gap-2">
-                {SERVICE_CATEGORIES.map((service, idx) => {
-                  const selected = selectedIds.includes(service.id);
-                  return (
-                    <button
-                      key={service.id}
-                      type="button"
-                      onClick={() => toggleService(service.id, idx)}
-                      aria-pressed={selected}
-                      className={cn(
-                        "inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-medium transition-colors",
-                        selected
-                          ? "border-signal bg-signal-soft text-signal"
-                          : "border-line bg-canvas text-light-muted hover:border-line-strong hover:text-light"
-                      )}
-                    >
-                      {selected && <CheckIcon className="h-3.5 w-3.5" />}
-                      <span>{service.label}</span>
-                    </button>
-                  );
-                })}
+              <div className="mt-5 space-y-4">
+                {SERVICE_GROUPS.map((group) => (
+                  <div key={group.id}>
+                    <p className="font-mono text-[10px] font-medium tracking-widest text-light-muted uppercase">
+                      {group.title}
+                    </p>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {group.items.map((service) => {
+                        const idx = SERVICE_CATEGORIES.findIndex(
+                          (item) => item.id === service.id
+                        );
+                        const selected = selectedIds.includes(service.id);
+                        return (
+                          <button
+                            key={service.id}
+                            type="button"
+                            onClick={() => toggleService(service.id, idx)}
+                            aria-pressed={selected}
+                            className={cn(
+                              "inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-medium transition-colors",
+                              selected
+                                ? "border-signal bg-signal-soft text-signal"
+                                : "border-line bg-canvas text-light-muted hover:border-line-strong hover:text-light"
+                            )}
+                          >
+                            {selected && <CheckIcon className="h-3.5 w-3.5" />}
+                            <span>{service.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
               </div>
 
               <div className="mt-6 rounded-xl border border-line bg-canvas p-4 sm:p-5">
@@ -202,7 +244,10 @@ export function SmartOperationsSection() {
             onBlur={() => setIsPaused(false)}
             className="relative pt-10 pb-2 sm:px-4"
           >
-            <div className="relative h-80 w-full sm:h-96">
+            <div
+              className="relative h-80 w-full sm:h-96"
+              style={{ position: "relative" }}
+            >
               {[...stackedCards].reverse().map(({ offset, item, isSelected }) => {
                 const isFront = offset === 0;
                 const layerClasses =

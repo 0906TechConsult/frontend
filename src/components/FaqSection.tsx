@@ -12,7 +12,7 @@ export function FaqSection({ faqs }: { faqs?: FaqItem[] }) {
   const [openId, setOpenId] = useState<string | null>(items[0]?.id ?? null);
 
   return (
-    <Section id="faq" surface="dark">
+    <Section id="faq" surface="dark-elevated">
       <div className="grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
         {/* Left Sticky Executive Column */}
         <Reveal className="lg:sticky lg:top-28 lg:col-span-5">
@@ -24,7 +24,7 @@ export function FaqSection({ faqs }: { faqs?: FaqItem[] }) {
           </h2>
           <p className="mt-4 text-base leading-relaxed text-light-muted">
             Everything business leaders typically ask before partnering with us
-            on a website, portal, or IT engagement.
+            on a web platform, mobile app, automation, or IT engagement.
           </p>
 
           <div className="mt-8 rounded-2xl border border-line bg-surface p-6">
