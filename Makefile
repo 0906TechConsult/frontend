@@ -38,6 +38,9 @@ check: typecheck lint build
 docker-dev:
 	docker compose -f docker-compose.yml up --build
 
+docker-watch:
+	docker compose -f docker-compose.yml up --build --watch
+
 docker-dev-down:
 	docker compose -f docker-compose.yml down
 
