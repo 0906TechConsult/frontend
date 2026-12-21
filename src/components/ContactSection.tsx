@@ -271,6 +271,18 @@ export function ContactSection() {
       }
 
       setSubmittedRef(data.referenceId ?? "0906-LOGGED");
+      setName("");
+      setEmail("");
+      setCompany("");
+      setRoleTitle("");
+      setBudgetTier("");
+      setPhone("");
+      setMessage("");
+      setAttachments([]);
+      setUploadError(null);
+      idempotencyKeyRef.current = null;
+      setTouched({});
+      setErrors({});
     } catch {
       setSubmitError(
         `Connection issue while sending. You can email us directly at ${COMPANY_PROFILE.email}.`
@@ -426,21 +438,40 @@ export function ContactSection() {
           ) : (
             <form
               onSubmit={handleSubmit}
+              autoComplete="off"
               noValidate
               aria-labelledby="contact-form-heading"
               className="rounded-2xl border border-line bg-surface p-6 sm:p-8"
             >
-              <div className="border-b border-line pb-5">
-                <h3
-                  id="contact-form-heading"
-                  className="text-xl font-semibold text-light"
-                >
-                  Send us a quick message
-                </h3>
-                <p className="mt-1 text-sm text-light-muted">
-                  Just share your name, email, and a short note. We&apos;ll
-                  take it from there.
-                </p>
+              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line pb-5">
+                <div>
+                  <h3
+                    id="contact-form-heading"
+                    className="text-xl font-semibold text-light"
+                  >
+                    Send us a quick message
+                  </h3>
+                  <p className="mt-1 text-sm text-light-muted">
+                    Just share your name, email, and a short note. We&apos;ll
+                    take it from there.
+                  </p>
+                </div>
+                {(name ||
+                  email ||
+                  company ||
+                  roleTitle ||
+                  phone ||
+                  budgetTier ||
+                  message ||
+                  attachments.length > 0) && (
+                  <button
+                    type="button"
+                    onClick={handleReset}
+                    className="shrink-0 cursor-pointer rounded-full border border-line bg-canvas px-3 py-1.5 font-mono text-[11px] font-medium text-light-muted transition-colors hover:border-signal hover:text-light"
+                  >
+                    Clear form
+                  </button>
+                )}
               </div>
 
               <div className="visually-hidden" aria-hidden="true">
@@ -506,7 +537,7 @@ export function ContactSection() {
                       name="name"
                       type="text"
                       required
-                      autoComplete="name"
+                      autoComplete="off"
                       enterKeyHint="next"
                       value={name}
                       onChange={(e) => {
@@ -547,7 +578,7 @@ export function ContactSection() {
                       name="email"
                       type="email"
                       required
-                      autoComplete="email"
+                      autoComplete="off"
                       autoCorrect="off"
                       autoCapitalize="none"
                       spellCheck={false}
@@ -588,7 +619,7 @@ export function ContactSection() {
                       id="contact-company"
                       name="company"
                       type="text"
-                      autoComplete="organization"
+                      autoComplete="off"
                       value={company}
                       onChange={(e) => setCompany(e.target.value)}
                       className="mt-2 block min-h-12 w-full rounded-xl border border-line-strong bg-canvas px-4 py-2.5 text-base text-light placeholder:text-light-muted/60"
@@ -606,7 +637,7 @@ export function ContactSection() {
                       id="contact-role"
                       name="roleTitle"
                       type="text"
-                      autoComplete="organization-title"
+                      autoComplete="off"
                       value={roleTitle}
                       onChange={(e) => setRoleTitle(e.target.value)}
                       className="mt-2 block min-h-12 w-full rounded-xl border border-line-strong bg-canvas px-4 py-2.5 text-base text-light placeholder:text-light-muted/60"
@@ -627,7 +658,7 @@ export function ContactSection() {
                       id="contact-phone"
                       name="phone"
                       type="tel"
-                      autoComplete="tel"
+                      autoComplete="off"
                       enterKeyHint="next"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
