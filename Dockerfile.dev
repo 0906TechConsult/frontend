@@ -14,7 +14,9 @@ ENV NODE_ENV=development
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV HOSTNAME=0.0.0.0
 ENV PORT=3000
+ENV WATCHPACK_POLLING=true
+ENV CHOKIDAR_USEPOLLING=true
 
 EXPOSE 3000
 
-CMD ["pnpm", "dev", "-H", "0.0.0.0", "-p", "3000"]
+CMD ["pnpm", "dev:docker"]
