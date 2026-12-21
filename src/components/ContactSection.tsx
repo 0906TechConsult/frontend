@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
@@ -39,6 +40,9 @@ const QUICK_TOPICS = [
 ] as const;
 
 export function ContactSection() {
+  const searchParams = useSearchParams();
+  const initialScope = searchParams.get("scope")?.trim() ?? "";
+
   const [inquiryType, setInquiryType] =
     useState<InquiryType>("enterprise_client");
   const [name, setName] = useState("");
@@ -47,7 +51,9 @@ export function ContactSection() {
   const [roleTitle, setRoleTitle] = useState("");
   const [budgetTier, setBudgetTier] = useState("");
   const [phone, setPhone] = useState("");
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(() =>
+    initialScope ? `Interested in: ${initialScope}.\n\n` : ""
+  );
   const [website, setWebsite] = useState("");
   const [attachments, setAttachments] = useState<UploadedFileItem[]>([]);
   const [uploadingFile, setUploadingFile] = useState(false);

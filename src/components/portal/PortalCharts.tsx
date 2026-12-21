@@ -11,7 +11,7 @@ export interface ChartPoint {
 
 export function RevenueTrendChart({
   data,
-  currency = "NGN",
+  currency = "USD",
 }: {
   data: ChartPoint[];
   currency?: string;
@@ -23,7 +23,7 @@ export function RevenueTrendChart({
   );
 
   const fmt = (val: number) =>
-    new Intl.NumberFormat("en-NG", {
+    new Intl.NumberFormat(currency === "NGN" ? "en-NG" : "en-US", {
       style: "currency",
       currency,
       maximumFractionDigits: 0,

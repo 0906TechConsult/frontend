@@ -97,7 +97,10 @@ export function CapabilitiesSection({
             className="overflow-hidden rounded-2xl border border-line bg-surface lg:col-span-7"
           >
             {/* Crossfading Visual Banner */}
-            <div className="relative aspect-video w-full overflow-hidden bg-surface-card sm:aspect-21/10">
+            <div
+              className="relative aspect-video w-full overflow-hidden bg-surface-card sm:aspect-21/10"
+              style={{ position: "relative" }}
+            >
               {items.map((cap, idx) => {
                 const isActive = idx === activeIndex;
                 return (

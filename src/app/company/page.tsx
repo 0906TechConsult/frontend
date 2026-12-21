@@ -129,7 +129,10 @@ export default function CompanyPage() {
             </Reveal>
 
             <Reveal delayMs={100} className="lg:col-span-6">
-              <div className="relative aspect-4/3 overflow-hidden rounded-2xl border border-line bg-surface shadow-xs">
+              <div
+                className="relative aspect-4/3 overflow-hidden rounded-2xl border border-line bg-surface shadow-xs"
+                style={{ position: "relative" }}
+              >
                 <Image
                   src="/images/studio-team.jpg"
                   alt="0906 Technologies team collaborating on business solutions"

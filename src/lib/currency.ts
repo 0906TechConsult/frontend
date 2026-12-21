@@ -1,7 +1,7 @@
 import type { FinancialRecord } from "./api/types";
 
-export function formatMoney(cents: number, currency = "NGN"): string {
-  const code = (currency || "NGN").toUpperCase();
+export function formatMoney(cents: number, currency = "USD"): string {
+  const code = (currency || "USD").toUpperCase();
   const locale = code === "NGN" ? "en-NG" : "en-US";
   return new Intl.NumberFormat(locale, {
     style: "currency",
@@ -17,11 +17,11 @@ export function formatMoney(cents: number, currency = "NGN"): string {
 export function formatMultiCurrencyTotal(
   records: Pick<FinancialRecord, "amount_cents" | "currency">[]
 ): string {
-  if (records.length === 0) return formatMoney(0, "NGN");
+  if (records.length === 0) return formatMoney(0, "USD");
 
   const totals = new Map<string, number>();
   for (const r of records) {
-    const cur = (r.currency || "NGN").toUpperCase();
+    const cur = (r.currency || "USD").toUpperCase();
     totals.set(cur, (totals.get(cur) ?? 0) + r.amount_cents);
   }
 
