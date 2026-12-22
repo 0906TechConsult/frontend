@@ -788,9 +788,9 @@ export default function PortalLoginPage() {
         )}
 
         <div className="mt-6 flex items-center justify-between border-t border-line pt-5 text-xs text-light-muted">
-          <Link href="/" className="hover:text-light">
-            &larr; Back to public site
-          </Link>
+          <span className="font-mono text-[11px] uppercase tracking-wider">
+            0906 Technologies
+          </span>
           {needsSetup ? (
             <Link
               href="/portal/setup"
@@ -799,7 +799,9 @@ export default function PortalLoginPage() {
               Initialize Super Admin &rarr;
             </Link>
           ) : (
-            <span className="font-mono">0906 TECHNOLOGIES</span>
+            <span className="font-mono text-[11px] text-light-muted">
+              Secured RBAC Access
+            </span>
           )}
         </div>
       </div>

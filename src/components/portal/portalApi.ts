@@ -1,5 +1,15 @@
 import type { InquiryStatus } from "@/lib/api/types";
 
+let redirectingToLogin = false;
+
+function handleSessionExpired() {
+  if (typeof window === "undefined" || redirectingToLogin) return;
+  redirectingToLogin = true;
+  void fetch("/api/auth/logout", { method: "POST" }).finally(() => {
+    window.location.replace("/portal/login?reason=timeout");
+  });
+}
+
 export async function adminApi<T>(
   path: string,
   options: RequestInit = {}
@@ -11,12 +21,19 @@ export async function adminApi<T>(
       ...options.headers,
     },
   });
+  if (res.status === 401) {
+    handleSessionExpired();
+    throw new Error("Session expired.");
+  }
   const json = (await res.json()) as {
     ok?: boolean;
     data?: T;
     error?: string;
   };
   if (!res.ok || !json.ok) {
+    if (json.error?.toLowerCase().includes("session expired")) {
+      handleSessionExpired();
+    }
     throw new Error(json.error ?? `Request failed (${res.status})`);
   }
   return json.data as T;
