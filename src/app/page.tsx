@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { ArchitectureWorkspace } from "@/components/ArchitectureWorkspace";
 import { FaqSection } from "@/components/FaqSection";
 import { Footer } from "@/components/Footer";
@@ -15,6 +16,7 @@ import { Section } from "@/components/ui/Section";
 import { getPublicBootstrap } from "@/lib/api/cms";
 
 async function DynamicFaqSection() {
+  await connection();
   const bootstrap = await getPublicBootstrap();
   return <FaqSection faqs={bootstrap.faqs} />;
 }

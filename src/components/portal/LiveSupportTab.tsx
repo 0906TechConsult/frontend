@@ -153,32 +153,75 @@ export function LiveSupportTab({
           </div>
 
           <div className="mt-4 flex flex-wrap gap-2">
-            <select
-              aria-label="Filter by channel"
-              value={channelFilter}
-              onChange={(e) => setChannelFilter(e.target.value)}
-              className="rounded-lg border border-line bg-canvas px-2.5 py-1.5 text-xs text-light focus:border-signal focus:outline-none"
+            <div className="relative">
+              <select
+                aria-label="Filter by channel"
+                value={channelFilter}
+                onChange={(e) => setChannelFilter(e.target.value)}
+                className="appearance-none rounded-lg border border-line bg-canvas py-1.5 pl-2.5 pr-8 text-xs text-light focus:border-signal focus:outline-none"
+              >
+                <option value="all">All Channels</option>
+                <option value="web">Web Chat</option>
+                <option value="whatsapp">WhatsApp</option>
+              </select>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 16 16"
+                fill="none"
+                className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-light-muted"
+              >
+                <path
+                  d="M4 6l4 4 4-4"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </div>
+            <div className="relative">
+              <select
+                aria-label="Filter by status"
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                className="appearance-none rounded-lg border border-line bg-canvas py-1.5 pl-2.5 pr-8 text-xs text-light focus:border-signal focus:outline-none"
+              >
+                <option value="all">All Statuses</option>
+                <option value="open">Open Queue</option>
+                <option value="assigned">Assigned</option>
+                <option value="bot">Automated Bot</option>
+                <option value="resolved">Resolved</option>
+              </select>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 16 16"
+                fill="none"
+                className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-light-muted"
+              >
+                <path
+                  d="M4 6l4 4 4-4"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                if (typeof window !== "undefined" && "Notification" in window) {
+                  void Notification.requestPermission();
+                }
+              }}
+              className="cursor-pointer rounded-lg border border-line bg-canvas px-2.5 py-1.5 text-xs font-medium text-light transition-colors hover:border-signal hover:text-signal"
             >
-              <option value="all">All Channels</option>
-              <option value="web">Web Chat</option>
-              <option value="whatsapp">WhatsApp</option>
-            </select>
-            <select
-              aria-label="Filter by status"
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="rounded-lg border border-line bg-canvas px-2.5 py-1.5 text-xs text-light focus:border-signal focus:outline-none"
-            >
-              <option value="all">All Statuses</option>
-              <option value="open">Open Queue</option>
-              <option value="assigned">Assigned</option>
-              <option value="bot">Automated Bot</option>
-              <option value="resolved">Resolved</option>
-            </select>
+              Enable Alerts
+            </button>
           </div>
         </div>
 
-        <div className="max-h-[34rem] flex-1 divide-y divide-line overflow-y-auto">
+        <div className="max-h-136 flex-1 divide-y divide-line overflow-y-auto">
           {loadingList && conversations.length === 0 ? (
             <p className="p-6 text-center text-xs text-light-muted">
               Loading live conversations...
@@ -247,7 +290,7 @@ export function LiveSupportTab({
       </div>
 
       {/* Right: Active Thread & Reply Composer */}
-      <div className="flex min-h-[34rem] flex-col rounded-2xl border border-line bg-surface lg:col-span-7">
+      <div className="flex min-h-136 flex-col rounded-2xl border border-line bg-surface lg:col-span-7">
         {!thread ? (
           <div className="flex flex-1 items-center justify-center p-8 text-center">
             <div>

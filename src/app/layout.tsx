@@ -1,28 +1,58 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { AnalyticsScripts } from "@/components/consent/AnalyticsScripts";
+import { CookieConsentBanner } from "@/components/consent/CookieConsentBanner";
 import { SupportChatWidget } from "@/components/SupportChatWidget";
 import { CustomCursor } from "@/components/ui/CustomCursor";
 import { COMPANY_PROFILE } from "@/data/company";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "0906 Technologies | Business and technology, connected",
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "https://0906tech.com"
+  ),
+  title: {
+    default: "0906 Technologies | Enterprise Software, Portals & IT Systems",
+    template: "%s | 0906 Technologies",
+  },
   description:
-    "0906 Technologies helps growing businesses choose the right technology and turn promising ideas into useful digital solutions. Based in Lagos, Nigeria.",
+    "0906 Technologies designs, builds, monitors, and maintains enterprise websites, client portals, mobile apps, and business automation systems from Lagos, Nigeria.",
   keywords: [
     "0906 Technologies",
-    "Business technology Nigeria",
-    "Digital products Lagos",
-    "Technology advice for businesses",
-    "Business automation",
+    "Software engineering company Nigeria",
+    "Enterprise web portals Lagos",
+    "Mobile app development Nigeria",
+    "Business automation systems",
+    "Managed IT services",
+    "E-learning portal development",
   ],
+  alternates: {
+    canonical: "/",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
   openGraph: {
     type: "website",
     locale: "en_NG",
+    url: "/",
     siteName: COMPANY_PROFILE.name,
-    title: "0906 Technologies | Business and technology, connected",
+    title: "0906 Technologies | Enterprise Software, Portals & IT Systems",
     description:
-      "We help growing businesses find the right technology and make their ideas real.",
+      "We help growing businesses build reliable websites, portals, mobile apps, and automated systems.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "0906 Technologies | Enterprise Software, Portals & IT Systems",
+    description:
+      "Enterprise websites, client portals, mobile apps, and managed IT systems built for reliability.",
   },
 };
 
@@ -90,6 +120,8 @@ export default function RootLayout({
         {children}
         <Suspense fallback={null}>
           <SupportChatWidget />
+          <CookieConsentBanner />
+          <AnalyticsScripts />
         </Suspense>
       </body>
     </html>

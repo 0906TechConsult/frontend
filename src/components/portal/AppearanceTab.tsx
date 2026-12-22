@@ -17,6 +17,7 @@ import type {
 import { cn } from "@/lib/cn";
 import { validateStrictEmail } from "@/lib/validation";
 import { adminApi } from "./portalApi";
+import { TwoFactorSettingsCard } from "./TwoFactorSettingsCard";
 
 type SettingsSection = "organization" | "security" | "appearance";
 
@@ -456,6 +457,8 @@ export function AppearanceTab({
 
       {/* Section 2: Security & Policy */}
       {activeSection === "security" && (
+        <div className="space-y-6">
+        <TwoFactorSettingsCard />
         <form
           onSubmit={(e) => void handleSaveSecurityPolicy(e)}
           className="grid gap-6 lg:grid-cols-3"
@@ -595,6 +598,7 @@ export function AppearanceTab({
             </div>
           </aside>
         </form>
+        </div>
       )}
 
       {/* Section 3: Appearance */}

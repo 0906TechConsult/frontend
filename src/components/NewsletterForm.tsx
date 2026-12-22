@@ -62,22 +62,38 @@ export function NewsletterForm() {
             if (status !== "idle") setStatus("idle");
           }}
           placeholder="you@company.com"
-          className="min-w-0 flex-1 rounded-lg border border-line bg-canvas px-3 py-2 text-xs text-light placeholder:text-light-muted/60 focus:border-signal focus:outline-none"
+          className="h-9 min-w-0 flex-1 rounded-lg border border-line bg-canvas px-3 text-xs text-light placeholder:text-light-muted/60 focus:border-signal focus:outline-none"
         />
         <label htmlFor="newsletter-type" className="sr-only">
           Subscriber profile
         </label>
-        <select
-          id="newsletter-type"
-          value={subscriberType}
-          onChange={(e) => setSubscriberType(e.target.value as SubscriberType)}
-          className="rounded-lg border border-line bg-canvas px-2.5 py-2 font-mono text-[11px] text-light-muted focus:border-signal focus:outline-none"
-        >
-          <option value="general">General</option>
-          <option value="enterprise">Enterprise</option>
-          <option value="founder">Founder</option>
-          <option value="investor">Investor</option>
-        </select>
+        <div className="relative shrink-0">
+          <select
+            id="newsletter-type"
+            value={subscriberType}
+            onChange={(e) => setSubscriberType(e.target.value as SubscriberType)}
+            className="h-9 appearance-none rounded-lg border border-line bg-canvas pl-3 pr-8 font-mono text-[11px] text-light focus:border-signal focus:outline-none"
+          >
+            <option value="general">General</option>
+            <option value="enterprise">Enterprise</option>
+            <option value="founder">Founder</option>
+            <option value="investor">Investor</option>
+          </select>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 16 16"
+            fill="none"
+            className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-light-muted"
+          >
+            <path
+              d="M4 6l4 4 4-4"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </div>
       </div>
       <div className="flex items-center justify-between gap-3">
         <button
