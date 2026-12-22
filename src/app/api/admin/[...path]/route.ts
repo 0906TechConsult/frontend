@@ -12,6 +12,7 @@ import type { TokenPair } from "@/lib/api/types";
 
 const ALLOWED_ADMIN_PREFIXES = new Set([
   "inquiries",
+  "chat",
   "attachments",
   "services",
   "projects",

@@ -12,7 +12,11 @@ import type {
 } from "@/lib/api/types";
 import { formatMoney, formatMultiCurrencyTotal } from "@/lib/currency";
 import { adminApi, STATUS_BADGE } from "./portalApi";
-import { HorizontalBarBreakdown, RevenueTrendChart } from "./PortalCharts";
+import {
+  EmptyStateIllustration,
+  RevenueTrendChart,
+  SectorDonutChart,
+} from "./PortalCharts";
 import type { PortalTab } from "./PortalDashboard";
 
 interface OverviewTabProps {
@@ -165,6 +169,12 @@ export function OverviewTab({
           sub: "Subscribed contacts",
           tab: "marketing" as const,
         },
+        {
+          label: "Live Support",
+          value: "Active",
+          sub: "Client chat & WhatsApp desk",
+          tab: "support" as const,
+        },
       ];
     }
 
@@ -182,6 +192,18 @@ export function OverviewTab({
         tab: "inquiries" as const,
       },
       {
+        label: "Resolved",
+        value: loading
+          ? "—"
+          : String(
+              inquiries.filter(
+                (i) => i.status === "contacted" || i.status === "archived"
+              ).length
+            ),
+        sub: "Completed follow-ups",
+        tab: "inquiries" as const,
+      },
+      {
         label: "Live Support",
         value: "Active",
         sub: "Open real-time support desk",
@@ -190,7 +212,7 @@ export function OverviewTab({
     ];
   }, [
     financials,
-    inquiries.length,
+    inquiries,
     isAdmin,
     loading,
     newInquiriesCount,
@@ -254,9 +276,10 @@ export function OverviewTab({
               {revenueChart.length > 0 ? (
                 <RevenueTrendChart data={revenueChart} />
               ) : (
-                <p className="py-12 text-center text-xs text-light-muted">
-                  No billing records yet.
-                </p>
+                <EmptyStateIllustration
+                  title="No billing records yet"
+                  description="Issued invoices and settled milestones will appear here with real-time collection analytics."
+                />
               )}
             </section>
           )}
@@ -282,11 +305,15 @@ export function OverviewTab({
               </button>
             </div>
             {sectorBreakdown.length > 0 ? (
-              <HorizontalBarBreakdown items={sectorBreakdown} />
+              <SectorDonutChart
+                items={sectorBreakdown}
+                centerLabel="Clients"
+              />
             ) : (
-              <p className="py-12 text-center text-xs text-light-muted">
-                No client records yet.
-              </p>
+              <EmptyStateIllustration
+                title="No client sectors recorded"
+                description="Register client organizations in Onboarding to visualize sector distribution."
+              />
             )}
           </section>
         </div>

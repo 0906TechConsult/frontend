@@ -33,7 +33,19 @@ function extractInvites(
   return [];
 }
 
-export function UsersTab({ onError }: { onError: (msg: string) => void }) {
+export function UsersTab({
+  currentUserRole,
+  onError,
+}: {
+  currentUserRole: UserRole;
+  onError: (msg: string) => void;
+}) {
+  const isSuperAdmin = currentUserRole === "super_admin";
+  const assignableRoles = isSuperAdmin
+    ? RBAC_ROLES
+    : RBAC_ROLES.filter(
+        (r) => r.value !== "super_admin" && r.value !== "admin"
+      );
   const [users, setUsers] = useState<AuthUser[]>([]);
   const [subscribers, setSubscribers] = useState<SubscriberRecord[]>([]);
   const [invites, setInvites] = useState<StaffInviteRecord[]>([]);
@@ -303,7 +315,7 @@ export function UsersTab({ onError }: { onError: (msg: string) => void }) {
                       }
                       className="rounded-lg border border-line bg-canvas px-2.5 py-1.5 font-mono text-[11px] text-light disabled:opacity-50"
                     >
-                      {RBAC_ROLES.map((r) => (
+                      {assignableRoles.map((r) => (
                         <option key={r.value} value={r.value}>
                           {r.label}
                         </option>

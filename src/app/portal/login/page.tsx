@@ -64,6 +64,9 @@ export default function PortalLoginPage() {
   useEffect(() => {
     let active = true;
     async function checkSetup() {
+      const isTimeout =
+        typeof window !== "undefined" &&
+        new URLSearchParams(window.location.search).get("reason") === "timeout";
       try {
         const res = await fetch("/api/auth/setup", { cache: "no-store" });
         const json = (await res.json()) as { needs_setup?: boolean };
@@ -72,6 +75,11 @@ export default function PortalLoginPage() {
         }
       } catch {
         // Ignore if backend is momentarily offline
+      }
+      if (active && isTimeout) {
+        setInfoMessage(
+          "Your session timed out due to inactivity. Please sign in again."
+        );
       }
     }
     void checkSetup();

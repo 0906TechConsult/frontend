@@ -15,7 +15,7 @@ export function FinancialsTab({ onError }: { onError: (msg: string) => void }) {
   const [clientName, setClientName] = useState("");
   const [description, setDescription] = useState("");
   const [amountMajor, setAmountMajor] = useState("");
-  const [currency, setCurrency] = useState<"USD" | "NGN">("USD");
+  const [currency, setCurrency] = useState<"USD" | "NGN">("NGN");
   const [dueDate, setDueDate] = useState(
     new Date().toISOString().slice(0, 10)
   );

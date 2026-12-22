@@ -9,6 +9,7 @@ import { MenuToggleIcon, PlusIcon } from "@/components/ui/Icons";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import type { AuthUser, UserRole } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
+import { adminApi } from "./portalApi";
 import { AppearanceTab } from "./AppearanceTab";
 import { AuditTab } from "./AuditTab";
 import { CmsTab } from "./CmsTab";
@@ -18,6 +19,8 @@ import { LiveSupportTab } from "./LiveSupportTab";
 import { MarketingTab } from "./MarketingTab";
 import { OnboardingTab } from "./OnboardingTab";
 import { OverviewTab } from "./OverviewTab";
+import { ConfirmActionModal } from "./PortalModal";
+import { SessionTimeoutGuard } from "./SessionTimeoutGuard";
 import {
   AppearanceIcon,
   AuditIcon,
@@ -60,6 +63,7 @@ interface NavGroup {
 }
 
 const ALL_ROLES: UserRole[] = [
+  "super_admin",
   "admin",
   "account_manager",
   "support",
@@ -85,7 +89,7 @@ const NAV_GROUPS: NavGroup[] = [
         id: "onboarding",
         label: "Clients & Onboarding",
         icon: OnboardingIcon,
-        roles: ["admin", "account_manager"],
+        roles: ["super_admin", "admin", "account_manager"],
       },
       { id: "inquiries", label: "Inquiries", icon: InboxIcon, roles: ALL_ROLES },
       {
@@ -98,13 +102,13 @@ const NAV_GROUPS: NavGroup[] = [
         id: "financials",
         label: "Financials",
         icon: FinancialsIcon,
-        roles: ["admin"],
+        roles: ["super_admin", "admin"],
       },
       {
         id: "reports",
         label: "Reports & Analytics",
         icon: ReportsIcon,
-        roles: ["admin", "account_manager"],
+        roles: ["super_admin", "admin", "account_manager"],
       },
     ],
   },
@@ -115,14 +119,19 @@ const NAV_GROUPS: NavGroup[] = [
         id: "marketing",
         label: "Email Marketing",
         icon: MarketingIcon,
-        roles: ["admin", "account_manager"],
+        roles: ["super_admin", "admin", "account_manager"],
       },
-      { id: "cms", label: "CMS Content", icon: CmsIcon, roles: ["admin"] },
+      {
+        id: "cms",
+        label: "CMS Content",
+        icon: CmsIcon,
+        roles: ["super_admin", "admin"],
+      },
       {
         id: "users",
         label: "Team & Access",
         icon: UsersIcon,
-        roles: ["admin"],
+        roles: ["super_admin", "admin"],
       },
     ],
   },
@@ -133,13 +142,13 @@ const NAV_GROUPS: NavGroup[] = [
         id: "audit",
         label: "Audit Trail",
         icon: AuditIcon,
-        roles: ["admin"],
+        roles: ["super_admin", "admin"],
       },
       {
         id: "appearance",
         label: "Settings",
         icon: AppearanceIcon,
-        roles: ["admin"],
+        roles: ["super_admin", "admin"],
       },
     ],
   },
@@ -205,15 +214,58 @@ function canAccessTab(role: UserRole, tab: PortalTab): boolean {
 
 export function PortalDashboard({ user }: { user: AuthUser }) {
   const router = useRouter();
-  const canManageClients =
-    user.role === "super_admin" ||
-    user.role === "admin" ||
-    user.role === "account_manager";
+  const isAdminLevel =
+    user.role === "super_admin" || user.role === "admin";
+  const canManageClients = isAdminLevel || user.role === "account_manager";
 
   const [tab, setTab] = useState<PortalTab>("overview");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const [signOutConfirmOpen, setSignOutConfirmOpen] = useState(false);
   const [bannerError, setBannerError] = useState<string | null>(null);
+  const [badges, setBadges] = useState<Partial<Record<PortalTab, number>>>({});
+
+  useEffect(() => {
+    let active = true;
+    async function loadCounts() {
+      try {
+        const [inqRes, chatRes, usrRes] = await Promise.all([
+          adminApi<{ inquiries: { status: string }[] }>("inquiries").catch(
+            () => ({ inquiries: [] })
+          ),
+          adminApi<{ status: string }[]>("chat/conversations?limit=50").catch(
+            () => []
+          ),
+          isAdminLevel
+            ? adminApi<{ users: { is_active: boolean }[] }>("users").catch(
+                () => ({ users: [] })
+              )
+            : Promise.resolve({ users: [] }),
+        ]);
+        if (!active) return;
+        const openInq = (inqRes.inquiries ?? []).filter(
+          (i) => i.status === "new" || i.status === "reviewing"
+        ).length;
+        const openChat = (Array.isArray(chatRes) ? chatRes : []).filter(
+          (c) => c.status === "open" || c.status === "assigned"
+        ).length;
+        const pendingUsers = (usrRes.users ?? []).filter(
+          (u) => !u.is_active
+        ).length;
+        setBadges({
+          inquiries: openInq,
+          support: openChat,
+          users: pendingUsers,
+        });
+      } catch {
+        // Non-blocking sidebar badges
+      }
+    }
+    void loadCounts();
+    return () => {
+      active = false;
+    };
+  }, [isAdminLevel, tab]);
 
   const handleError = useCallback((msg: string) => {
     setBannerError(msg);
@@ -307,7 +359,19 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
                               active ? "text-signal" : "text-light-muted"
                             )}
                           />
-                          <span className="truncate">{item.label}</span>
+                          <span className="flex-1 truncate">{item.label}</span>
+                          {(badges[item.id] ?? 0) > 0 && (
+                            <span
+                              className={cn(
+                                "rounded-full px-1.5 py-0.5 font-mono text-[10px] font-semibold",
+                                active
+                                  ? "bg-signal text-white"
+                                  : "bg-surface-card text-light-muted"
+                              )}
+                            >
+                              {badges[item.id]}
+                            </span>
+                          )}
                         </button>
                       </li>
                     );
@@ -344,7 +408,7 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
             )}
             <button
               type="button"
-              onClick={handleLogout}
+              onClick={() => setSignOutConfirmOpen(true)}
               className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs text-rose-400 transition-colors hover:bg-rose-500/10"
             >
               <span>Sign Out</span>
@@ -396,7 +460,7 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-line bg-surface/95 px-4 backdrop-blur-md sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-line bg-surface/95 px-4 backdrop-blur-md sm:px-6 lg:px-7">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
@@ -440,7 +504,7 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <main className="w-full flex-1 px-4 py-5 sm:px-6 lg:px-7 lg:py-6">
           {bannerError && (
             <div
               role="alert"
@@ -486,7 +550,7 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
             <CmsTab onError={handleError} />
           )}
           {tab === "users" && canAccessTab(user.role, "users") && (
-            <UsersTab onError={handleError} />
+            <UsersTab currentUserRole={user.role} onError={handleError} />
           )}
           {tab === "audit" && canAccessTab(user.role, "audit") && (
             <AuditTab onError={handleError} />
@@ -496,6 +560,18 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
           )}
         </main>
       </div>
+
+      <SessionTimeoutGuard />
+
+      <ConfirmActionModal
+        open={signOutConfirmOpen}
+        onClose={() => setSignOutConfirmOpen(false)}
+        onConfirm={handleLogout}
+        title="Sign out of 0906 Portal?"
+        description="Your active session will be closed and you will need to authenticate again to access the CRM."
+        confirmLabel="Sign Out"
+        tone="danger"
+      />
     </div>
   );
 }
