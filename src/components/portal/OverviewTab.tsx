@@ -26,11 +26,9 @@ export function OverviewTab({
   onNavigate,
   onError,
 }: OverviewTabProps) {
-  const isAdmin = userRole === "admin";
-  const canManageClients =
-    userRole === "admin" || userRole === "account_manager";
-  const canViewMarketing =
-    userRole === "admin" || userRole === "account_manager";
+  const isAdmin = userRole === "super_admin" || userRole === "admin";
+  const canManageClients = isAdmin || userRole === "account_manager";
+  const canViewMarketing = isAdmin || userRole === "account_manager";
 
   const [inquiries, setInquiries] = useState<Inquiry[]>([]);
   const [onboardings, setOnboardings] = useState<ClientOnboardingRecord[]>([]);

@@ -68,6 +68,7 @@ const ALL_ROLES: UserRole[] = [
 ];
 
 const ROLE_LABELS: Record<UserRole, string> = {
+  super_admin: "Super Admin",
   admin: "Admin",
   account_manager: "Account Manager",
   support: "Customer Support",
@@ -159,6 +160,19 @@ const TAB_LABELS: Record<PortalTab, string> = {
 };
 
 const ROLE_ALLOWED_TABS: Record<UserRole, Set<PortalTab>> = {
+  super_admin: new Set<PortalTab>([
+    "overview",
+    "onboarding",
+    "inquiries",
+    "support",
+    "financials",
+    "reports",
+    "marketing",
+    "cms",
+    "users",
+    "audit",
+    "appearance",
+  ]),
   admin: new Set<PortalTab>([
     "overview",
     "onboarding",
@@ -192,7 +206,9 @@ function canAccessTab(role: UserRole, tab: PortalTab): boolean {
 export function PortalDashboard({ user }: { user: AuthUser }) {
   const router = useRouter();
   const canManageClients =
-    user.role === "admin" || user.role === "account_manager";
+    user.role === "super_admin" ||
+    user.role === "admin" ||
+    user.role === "account_manager";
 
   const [tab, setTab] = useState<PortalTab>("overview");
   const [sidebarOpen, setSidebarOpen] = useState(false);

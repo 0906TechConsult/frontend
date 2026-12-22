@@ -11,6 +11,7 @@ import type {
 import { adminApi } from "./portalApi";
 
 const RBAC_ROLES: { value: UserRole; label: string }[] = [
+  { value: "super_admin", label: "Super Admin" },
   { value: "admin", label: "Admin" },
   { value: "account_manager", label: "Account Manager" },
   { value: "support", label: "Customer Support" },
