@@ -9,6 +9,7 @@ import type {
 } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 import { validateStrictEmail } from "@/lib/validation";
+import { PasswordStrengthMeter } from "@/components/ui/PasswordStrengthMeter";
 import { adminApi } from "./portalApi";
 import { ConfirmActionModal, PortalModal } from "./PortalModal";
 
@@ -534,12 +535,13 @@ export function UsersTab({
             <input
               type="password"
               required
-              minLength={10}
-              placeholder="Minimum 10 characters"
+              minLength={12}
+              placeholder="Minimum 12 characters"
               value={newUserPassword}
               onChange={(e) => setNewUserPassword(e.target.value)}
               className="mt-1.5 block min-h-10 w-full rounded-xl border border-line-strong bg-canvas px-3.5 py-2 text-xs text-light focus:border-signal focus:outline-none"
             />
+            <PasswordStrengthMeter password={newUserPassword} />
           </div>
           <div>
             <label className="block text-xs font-medium text-light">

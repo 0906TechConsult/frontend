@@ -26,6 +26,13 @@ const ALLOWED_ADMIN_PREFIXES = new Set([
   "onboarding",
   "campaigns",
   "financials",
+  "platforms",
+  "plans",
+  "subscriptions",
+  "incidents",
+  "work-logs",
+  "reports",
+  "approvals",
 ]);
 
 async function proxyAdmin(

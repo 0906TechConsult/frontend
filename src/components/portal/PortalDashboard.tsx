@@ -502,12 +502,6 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
           </div>
 
           <div className="flex shrink-0 items-center gap-2.5">
-            <Link
-              href="/"
-              className="hidden h-9 items-center rounded-full border border-line bg-canvas px-3.5 font-mono text-xs text-light-muted transition-colors hover:border-signal hover:text-light sm:inline-flex"
-            >
-              Public Site &rarr;
-            </Link>
             <ThemeToggle className="h-9 w-9" />
             {canManageClients && tab !== "onboarding" && (
               <Button
@@ -521,6 +515,14 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
                 <span className="sm:hidden">New</span>
               </Button>
             )}
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => setSignOutConfirmOpen(true)}
+            >
+              Sign Out
+            </Button>
           </div>
         </header>
 
