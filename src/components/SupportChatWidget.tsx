@@ -9,10 +9,11 @@ const STORAGE_KEY = "0906-chat-token";
 const WHATSAPP_NUMBER = "2348086392101";
 
 const QUICK_TOPICS = [
-  "Websites & Portals",
-  "Standalone Mobile App",
-  "Workflow Automation",
-  "Pricing & Timelines",
+  { key: "1", label: "Websites & Portals", escalate: false },
+  { key: "2", label: "Standalone Mobile App", escalate: false },
+  { key: "3", label: "Billing & Renewals", escalate: false },
+  { key: "4", label: "Report an Issue", escalate: false },
+  { key: "5", label: "Connect to Live Support", escalate: true },
 ] as const;
 
 function WhatsAppIcon({ className }: { className?: string }) {
@@ -93,6 +94,9 @@ export function SupportChatWidget() {
   const [escPhone, setEscPhone] = useState("");
   const [escCompany, setEscCompany] = useState("");
   const [escError, setEscError] = useState("");
+  const [sessionEnded, setSessionEnded] = useState(false);
+  const [rating, setRating] = useState<number>(0);
+  const [ratingSubmitted, setRatingSubmitted] = useState(false);
   const [isEscalating, setIsEscalating] = useState(false);
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
@@ -146,6 +150,9 @@ export function SupportChatWidget() {
     setThread(null);
     setShowEscalation(false);
     setEscError("");
+    setSessionEnded(false);
+    setRating(0);
+    setRatingSubmitted(false);
     void initSession(true);
   };
 
@@ -484,12 +491,21 @@ export function SupportChatWidget() {
                 <div className="flex flex-wrap gap-1.5 pt-1">
                   {QUICK_TOPICS.map((topic) => (
                     <button
-                      key={topic}
+                      key={topic.key}
                       type="button"
-                      onClick={() => void sendMessage(topic)}
-                      className="cursor-pointer rounded-full border border-line bg-canvas px-2.5 py-1 text-[11px] font-medium text-light-muted transition-colors hover:border-signal hover:text-signal"
+                      onClick={() => {
+                        if (topic.escalate) {
+                          setShowEscalation(true);
+                        } else {
+                          void sendMessage(topic.label);
+                        }
+                      }}
+                      className="flex cursor-pointer items-center gap-1.5 rounded-full border border-line bg-canvas px-2.5 py-1 text-[11px] font-medium text-light-muted transition-colors hover:border-signal hover:text-signal"
                     >
-                      {topic}
+                      <span className="font-mono text-[10px] font-semibold text-signal">
+                        {topic.key}.
+                      </span>
+                      <span>{topic.label}</span>
                     </button>
                   ))}
                 </div>
@@ -569,9 +585,20 @@ export function SupportChatWidget() {
                 Connect to Live Agent &rarr;
               </button>
             ) : (
-              <span className="font-mono text-[10px] text-light-muted">
-                Direct Support
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="font-mono text-[10px] text-light-muted">
+                  Direct Support
+                </span>
+                {thread?.conversation.status !== "resolved" && !sessionEnded && (
+                  <button
+                    type="button"
+                    onClick={() => setSessionEnded(true)}
+                    className="cursor-pointer rounded-full border border-rose-500/30 bg-rose-500/10 px-2 py-0.5 font-mono text-[10px] font-medium text-rose-400 transition-colors hover:bg-rose-500/20"
+                  >
+                    End Chat
+                  </button>
+                )}
+              </div>
             )}
             <a
               href={whatsappHref}
@@ -584,32 +611,74 @@ export function SupportChatWidget() {
             </a>
           </div>
 
-          {/* Composer */}
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              void sendMessage(input);
-            }}
-            className="flex items-center gap-2 border-t border-line bg-surface p-3"
-          >
-            <input
-              type="text"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder="Write a message..."
-              aria-label="Chat message"
-              className="min-w-0 flex-1 rounded-xl border border-line bg-canvas px-3 py-2 text-xs text-light placeholder:text-light-muted focus:border-signal focus:outline-none"
-            />
-            <button
-              type="submit"
-              disabled={isSending || !input.trim()}
-              aria-label="Send message"
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-signal px-3.5 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+          {/* Composer or Banking-Grade Session Ended & Rating Card */}
+          {sessionEnded || thread?.conversation.status === "resolved" ? (
+            <div className="space-y-3 border-t border-line bg-canvas/80 p-4 text-center">
+              <p className="font-mono text-[10px] uppercase tracking-widest text-light-muted">
+                Conversation Ended
+              </p>
+              {ratingSubmitted ? (
+                <p className="text-xs font-medium text-emerald">
+                  Thank you for rating your experience ({rating}/5 stars).
+                </p>
+              ) : (
+                <>
+                  <p className="text-xs text-light">
+                    How was your support experience today?
+                  </p>
+                  <div className="flex items-center justify-center gap-1.5">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <button
+                        key={star}
+                        type="button"
+                        aria-label={`Rate ${star} out of 5`}
+                        onClick={() => {
+                          setRating(star);
+                          setRatingSubmitted(true);
+                        }}
+                        className="cursor-pointer rounded-lg border border-line bg-surface px-2.5 py-1.5 font-mono text-xs font-semibold text-light transition-colors hover:border-signal hover:text-signal"
+                      >
+                        {star} ★
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+              <button
+                type="button"
+                onClick={handleResetChat}
+                className="w-full cursor-pointer rounded-xl bg-signal px-3.5 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90"
+              >
+                Start New Conversation
+              </button>
+            </div>
+          ) : (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void sendMessage(input);
+              }}
+              className="flex items-center gap-2 border-t border-line bg-surface p-3"
             >
-              <span>Send</span>
-              <SendPaperPlaneIcon />
-            </button>
-          </form>
+              <input
+                type="text"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder="Write a message..."
+                aria-label="Chat message"
+                className="min-w-0 flex-1 rounded-xl border border-line bg-canvas px-3 py-2 text-xs text-light placeholder:text-light-muted focus:border-signal focus:outline-none"
+              />
+              <button
+                type="submit"
+                disabled={isSending || !input.trim()}
+                aria-label="Send message"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-signal px-3.5 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <span>Send</span>
+                <SendPaperPlaneIcon />
+              </button>
+            </form>
+          )}
         </div>
       )}
 
