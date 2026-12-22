@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { ContactSection } from "@/components/ContactSection";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { ScrollEnhancer } from "@/components/ScrollEnhancer";
 import { PageHero } from "@/components/ui/PageHero";
+import { Section } from "@/components/ui/Section";
 
 export const metadata: Metadata = {
   title: "Contact Us | 0906 TECHNOLOGIES",
@@ -23,7 +25,15 @@ export default function ContactPage() {
           description="Share what you're looking to build or improve for your business, and our team will respond within one business day."
         />
 
-        <ContactSection />
+        <Suspense
+          fallback={
+            <Section surface="dark-elevated">
+              <div className="h-96 animate-pulse rounded-2xl border border-line bg-surface" />
+            </Section>
+          }
+        >
+          <ContactSection />
+        </Suspense>
       </main>
       <Footer />
       <ScrollEnhancer />

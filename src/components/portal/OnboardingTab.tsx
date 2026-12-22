@@ -10,6 +10,7 @@ import type {
 } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 import { adminApi } from "./portalApi";
+import { ConfirmActionModal } from "./PortalModal";
 
 const SCOPE_PILLS = [
   "Company Website & Portal",
@@ -46,6 +47,26 @@ export function OnboardingTab({ onError }: { onError: (msg: string) => void }) {
   const [obMarketingOptIn, setObMarketingOptIn] = useState(true);
   const [creating, setCreating] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] =
+    useState<ClientOnboardingRecord | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  const handleDeleteOnboarding = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      await adminApi(`onboarding/${encodeURIComponent(deleteTarget.id)}`, {
+        method: "DELETE",
+      });
+      setOnboardings((prev) => prev.filter((o) => o.id !== deleteTarget.id));
+      if (selected?.id === deleteTarget.id) setSelected(null);
+      setDeleteTarget(null);
+    } catch (err) {
+      onError(err instanceof Error ? err.message : "Failed to delete client.");
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   useEffect(() => {
     let active = true;
@@ -503,22 +524,31 @@ export function OnboardingTab({ onError }: { onError: (msg: string) => void }) {
                   {selected.contact_phone ? ` • ${selected.contact_phone}` : ""}
                 </p>
               </div>
-              <select
-                aria-label="Update onboarding status"
-                value={selected.status}
-                onChange={(e) =>
-                  void handleUpdateStatus(
-                    selected.id,
-                    e.target.value as OnboardingStatus
-                  )
-                }
-                className="rounded-lg border border-line bg-canvas px-2.5 py-1.5 font-mono text-xs text-light"
-              >
-                <option value="pending">Pending</option>
-                <option value="reviewing">Reviewing</option>
-                <option value="active">Active</option>
-                <option value="completed">Completed</option>
-              </select>
+              <div className="flex items-center gap-2">
+                <select
+                  aria-label="Update onboarding status"
+                  value={selected.status}
+                  onChange={(e) =>
+                    void handleUpdateStatus(
+                      selected.id,
+                      e.target.value as OnboardingStatus
+                    )
+                  }
+                  className="rounded-lg border border-line bg-canvas px-2.5 py-1.5 font-mono text-xs text-light"
+                >
+                  <option value="pending">Pending</option>
+                  <option value="reviewing">Reviewing</option>
+                  <option value="active">Active</option>
+                  <option value="completed">Completed</option>
+                </select>
+                <button
+                  type="button"
+                  onClick={() => setDeleteTarget(selected)}
+                  className="cursor-pointer rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 font-mono text-xs font-medium text-rose-400 transition-colors hover:bg-rose-500/20"
+                >
+                  Delete
+                </button>
+              </div>
             </div>
             {selected.goals && (
               <p className="mt-4 rounded-lg border border-line bg-canvas p-3.5 text-xs leading-relaxed text-light">
@@ -535,6 +565,17 @@ export function OnboardingTab({ onError }: { onError: (msg: string) => void }) {
           </div>
         )}
       </div>
+
+      <ConfirmActionModal
+        open={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={handleDeleteOnboarding}
+        loading={deleting}
+        title={`Delete ${deleteTarget?.company_name ?? "client"}?`}
+        description="This permanently removes the client onboarding record from the CRM database."
+        confirmLabel="Delete Client"
+        tone="danger"
+      />
     </div>
   );
 }

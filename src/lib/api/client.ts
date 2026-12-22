@@ -24,6 +24,7 @@ export class BackendApiError extends Error {
 
 export function getBackendBaseUrl(): string {
   const raw =
+    process.env.BACKEND_URL ||
     process.env.BACKEND_API_URL ||
     process.env.NEXT_PUBLIC_API_URL ||
     "http://localhost:8080";

@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { PortalDashboard } from "@/components/portal/PortalDashboard";
 import { getServerTokens, tryRefreshTokens } from "@/lib/api/auth-cookies";
@@ -30,6 +31,7 @@ async function resolveSessionUser(): Promise<AuthUser | null> {
 }
 
 async function AuthenticatedPortal() {
+  await connection();
   const user = await resolveSessionUser();
   if (!user) {
     redirect("/portal/login");

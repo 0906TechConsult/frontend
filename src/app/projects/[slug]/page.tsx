@@ -57,7 +57,10 @@ async function ProjectDetailContent({ slug }: { slug: string }) {
         <div className="grid gap-8 lg:grid-cols-12">
           <div className="space-y-6 lg:col-span-8">
             <TiltMotionCard maxTilt={3} className="p-2">
-              <div className="relative aspect-video overflow-hidden rounded-xl bg-canvas">
+              <div
+                className="relative aspect-video overflow-hidden rounded-xl bg-canvas"
+                style={{ position: "relative" }}
+              >
                 <Image
                   src={
                     project.cover_s3_key?.startsWith("/")

@@ -7,16 +7,21 @@ import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { MenuToggleIcon, PlusIcon } from "@/components/ui/Icons";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
-import type { AuthUser } from "@/lib/api/types";
+import type { AuthUser, UserRole } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
+import { adminApi } from "./portalApi";
 import { AppearanceTab } from "./AppearanceTab";
 import { AuditTab } from "./AuditTab";
 import { CmsTab } from "./CmsTab";
 import { FinancialsTab } from "./FinancialsTab";
 import { InquiriesTab } from "./InquiriesTab";
+import { LiveSupportTab } from "./LiveSupportTab";
 import { MarketingTab } from "./MarketingTab";
 import { OnboardingTab } from "./OnboardingTab";
+import { OperationsTab } from "./OperationsTab";
 import { OverviewTab } from "./OverviewTab";
+import { ConfirmActionModal } from "./PortalModal";
+import { SessionTimeoutGuard } from "./SessionTimeoutGuard";
 import {
   AppearanceIcon,
   AuditIcon,
@@ -27,6 +32,7 @@ import {
   OnboardingIcon,
   OverviewIcon,
   ReportsIcon,
+  SupportChatIcon,
   UsersIcon,
 } from "./PortalIcons";
 import { ReportsTab } from "./ReportsTab";
@@ -35,7 +41,9 @@ import { UsersTab } from "./UsersTab";
 export type PortalTab =
   | "overview"
   | "inquiries"
+  | "support"
   | "onboarding"
+  | "operations"
   | "financials"
   | "reports"
   | "marketing"
@@ -48,7 +56,7 @@ interface NavItem {
   id: PortalTab;
   label: string;
   icon: ComponentType<{ className?: string }>;
-  adminOnly?: boolean;
+  roles: UserRole[];
 }
 
 interface NavGroup {
@@ -56,29 +64,59 @@ interface NavGroup {
   items: NavItem[];
 }
 
+const ALL_ROLES: UserRole[] = [
+  "super_admin",
+  "admin",
+  "account_manager",
+  "support",
+  "staff",
+  "partner",
+];
+
+const ROLE_LABELS: Record<UserRole, string> = {
+  super_admin: "CEO / MD",
+  admin: "General Manager",
+  account_manager: "Account Manager",
+  support: "Customer Support",
+  staff: "Staff",
+  partner: "Partner",
+};
+
 const NAV_GROUPS: NavGroup[] = [
   {
     group: "Core",
     items: [
-      { id: "overview", label: "Overview", icon: OverviewIcon },
+      { id: "overview", label: "Overview", icon: OverviewIcon, roles: ALL_ROLES },
       {
         id: "onboarding",
         label: "Clients & Onboarding",
         icon: OnboardingIcon,
-        adminOnly: true,
+        roles: ["super_admin", "admin", "account_manager"],
       },
-      { id: "inquiries", label: "Inquiries", icon: InboxIcon },
+      {
+        id: "operations",
+        label: "Managed Operations",
+        icon: OverviewIcon,
+        roles: ["super_admin", "admin", "account_manager"],
+      },
+      { id: "inquiries", label: "Inquiries", icon: InboxIcon, roles: ALL_ROLES },
+      {
+        id: "support",
+        label: "Live Support",
+        icon: SupportChatIcon,
+        roles: ALL_ROLES,
+      },
       {
         id: "financials",
         label: "Financials",
         icon: FinancialsIcon,
-        adminOnly: true,
+        roles: ["super_admin", "admin"],
       },
       {
         id: "reports",
         label: "Reports & Analytics",
         icon: ReportsIcon,
-        adminOnly: true,
+        roles: ["super_admin", "admin", "account_manager"],
       },
     ],
   },
@@ -89,14 +127,36 @@ const NAV_GROUPS: NavGroup[] = [
         id: "marketing",
         label: "Email Marketing",
         icon: MarketingIcon,
-        adminOnly: true,
+        roles: ["super_admin", "admin", "account_manager"],
       },
-      { id: "cms", label: "CMS Content", icon: CmsIcon, adminOnly: true },
+      {
+        id: "cms",
+        label: "CMS Content",
+        icon: CmsIcon,
+        roles: ["super_admin", "admin"],
+      },
       {
         id: "users",
         label: "Team & Access",
         icon: UsersIcon,
-        adminOnly: true,
+        roles: ["super_admin", "admin"],
+      },
+    ],
+  },
+  {
+    group: "Governance",
+    items: [
+      {
+        id: "audit",
+        label: "Audit Trail",
+        icon: AuditIcon,
+        roles: ["super_admin", "admin"],
+      },
+      {
+        id: "appearance",
+        label: "Settings",
+        icon: AppearanceIcon,
+        roles: ["super_admin", "admin"],
       },
     ],
   },
@@ -105,7 +165,9 @@ const NAV_GROUPS: NavGroup[] = [
 const TAB_LABELS: Record<PortalTab, string> = {
   overview: "Executive Overview",
   inquiries: "Inquiries",
+  support: "Live Support & WhatsApp",
   onboarding: "Clients & Onboarding",
+  operations: "Managed Operations & Monitoring",
   financials: "Financials & Ledger",
   reports: "Reports & Analytics",
   marketing: "Email Marketing",
@@ -115,21 +177,123 @@ const TAB_LABELS: Record<PortalTab, string> = {
   appearance: "Workspace Settings & Appearance",
 };
 
+const ROLE_ALLOWED_TABS: Record<UserRole, Set<PortalTab>> = {
+  super_admin: new Set<PortalTab>([
+    "overview",
+    "onboarding",
+    "operations",
+    "inquiries",
+    "support",
+    "financials",
+    "reports",
+    "marketing",
+    "cms",
+    "users",
+    "audit",
+    "appearance",
+  ]),
+  admin: new Set<PortalTab>([
+    "overview",
+    "onboarding",
+    "operations",
+    "inquiries",
+    "support",
+    "financials",
+    "reports",
+    "marketing",
+    "cms",
+    "users",
+    "audit",
+    "appearance",
+  ]),
+  account_manager: new Set<PortalTab>([
+    "overview",
+    "onboarding",
+    "operations",
+    "inquiries",
+    "support",
+    "reports",
+    "marketing",
+  ]),
+  support: new Set<PortalTab>(["overview", "support", "inquiries"]),
+  staff: new Set<PortalTab>(["overview", "inquiries", "support"]),
+  partner: new Set<PortalTab>(["overview", "inquiries", "support"]),
+};
+
+function canAccessTab(role: UserRole, tab: PortalTab): boolean {
+  return ROLE_ALLOWED_TABS[role]?.has(tab) ?? false;
+}
+
 export function PortalDashboard({ user }: { user: AuthUser }) {
   const router = useRouter();
-  const isAdmin = user.role === "admin";
+  const isAdminLevel =
+    user.role === "super_admin" || user.role === "admin";
+  const canManageClients = isAdminLevel || user.role === "account_manager";
 
   const [tab, setTab] = useState<PortalTab>("overview");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const [signOutConfirmOpen, setSignOutConfirmOpen] = useState(false);
   const [bannerError, setBannerError] = useState<string | null>(null);
+  const [bannerSuccess, setBannerSuccess] = useState<string | null>(null);
+  const [badges, setBadges] = useState<Partial<Record<PortalTab, number>>>({});
+
+  useEffect(() => {
+    let active = true;
+    async function loadCounts() {
+      try {
+        const [inqRes, chatRes, usrRes] = await Promise.all([
+          adminApi<{ inquiries: { status: string }[] }>("inquiries").catch(
+            () => ({ inquiries: [] })
+          ),
+          adminApi<{ status: string }[]>("chat/conversations?limit=50").catch(
+            () => []
+          ),
+          isAdminLevel
+            ? adminApi<{ users: { is_active: boolean }[] }>("users").catch(
+                () => ({ users: [] })
+              )
+            : Promise.resolve({ users: [] }),
+        ]);
+        if (!active) return;
+        const openInq = (inqRes.inquiries ?? []).filter(
+          (i) => i.status === "new" || i.status === "reviewing"
+        ).length;
+        const openChat = (Array.isArray(chatRes) ? chatRes : []).filter(
+          (c) => c.status === "open" || c.status === "assigned"
+        ).length;
+        const pendingUsers = (usrRes.users ?? []).filter(
+          (u) => !u.is_active
+        ).length;
+        setBadges({
+          inquiries: openInq,
+          support: openChat,
+          users: pendingUsers,
+        });
+      } catch {
+        // Non-blocking sidebar badges
+      }
+    }
+    void loadCounts();
+    return () => {
+      active = false;
+    };
+  }, [isAdminLevel, tab]);
 
   const handleError = useCallback((msg: string) => {
+    setBannerSuccess(null);
     setBannerError(msg);
   }, []);
 
-  const handleSelectTab = (nextTab: PortalTab) => {
+  const handleSuccess = useCallback((msg: string) => {
     setBannerError(null);
+    setBannerSuccess(msg);
+  }, []);
+
+  const handleSelectTab = (nextTab: PortalTab) => {
+    if (!canAccessTab(user.role, nextTab)) return;
+    setBannerError(null);
+    setBannerSuccess(null);
     setTab(nextTab);
     setSidebarOpen(false);
     setAccountMenuOpen(false);
@@ -171,10 +335,22 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
 
         <nav aria-label="Portal Navigation" className="space-y-6 p-4">
           {NAV_GROUPS.map((grp) => {
-            const visibleItems = grp.items.filter(
-              (item) => !item.adminOnly || isAdmin
+            const visibleItems = grp.items.filter((item) =>
+              item.roles.includes(user.role)
             );
             if (visibleItems.length === 0) return null;
+
+            const orderedItems =
+              user.role === "support" && grp.group === "Core"
+                ? [...visibleItems].sort((a, b) => {
+                    const order: Partial<Record<PortalTab, number>> = {
+                      overview: 0,
+                      support: 1,
+                      inquiries: 2,
+                    };
+                    return (order[a.id] ?? 99) - (order[b.id] ?? 99);
+                  })
+                : visibleItems;
 
             return (
               <div key={grp.group}>
@@ -182,7 +358,7 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
                   {grp.group}
                 </p>
                 <ul className="space-y-0.5">
-                  {visibleItems.map((item) => {
+                  {orderedItems.map((item) => {
                     const Icon = item.icon;
                     const active = tab === item.id;
                     return (
@@ -203,7 +379,19 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
                               active ? "text-signal" : "text-light-muted"
                             )}
                           />
-                          <span className="truncate">{item.label}</span>
+                          <span className="flex-1 truncate">{item.label}</span>
+                          {(badges[item.id] ?? 0) > 0 && (
+                            <span
+                              className={cn(
+                                "rounded-full px-1.5 py-0.5 font-mono text-[10px] font-semibold",
+                                active
+                                  ? "bg-signal text-white"
+                                  : "bg-surface-card text-light-muted"
+                              )}
+                            >
+                              {badges[item.id]}
+                            </span>
+                          )}
                         </button>
                       </li>
                     );
@@ -218,25 +406,29 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
       <div className="relative border-t border-line p-3">
         {accountMenuOpen && (
           <div className="mb-2 space-y-1 rounded-xl border border-line bg-canvas p-1.5">
+            {canAccessTab(user.role, "appearance") && (
+              <button
+                type="button"
+                onClick={() => handleSelectTab("appearance")}
+                className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs text-light transition-colors hover:bg-hover-surface"
+              >
+                <AppearanceIcon className="h-4 w-4 text-light-muted" />
+                <span>Settings &amp; Appearance</span>
+              </button>
+            )}
+            {canAccessTab(user.role, "audit") && (
+              <button
+                type="button"
+                onClick={() => handleSelectTab("audit")}
+                className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs text-light transition-colors hover:bg-hover-surface"
+              >
+                <AuditIcon className="h-4 w-4 text-light-muted" />
+                <span>Audit Trail</span>
+              </button>
+            )}
             <button
               type="button"
-              onClick={() => handleSelectTab("appearance")}
-              className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs text-light transition-colors hover:bg-hover-surface"
-            >
-              <AppearanceIcon className="h-4 w-4 text-light-muted" />
-              <span>Settings &amp; Appearance</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleSelectTab("audit")}
-              className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs text-light transition-colors hover:bg-hover-surface"
-            >
-              <AuditIcon className="h-4 w-4 text-light-muted" />
-              <span>Audit Trail</span>
-            </button>
-            <button
-              type="button"
-              onClick={handleLogout}
+              onClick={() => setSignOutConfirmOpen(true)}
               className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs text-rose-400 transition-colors hover:bg-rose-500/10"
             >
               <span>Sign Out</span>
@@ -259,7 +451,7 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
             </p>
           </div>
           <span className="shrink-0 rounded-full border border-signal/30 bg-signal-soft px-2 py-0.5 font-mono text-[9px] font-semibold text-signal uppercase">
-            {user.role}
+            {ROLE_LABELS[user.role]}
           </span>
         </button>
       </div>
@@ -288,36 +480,30 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-line bg-surface/95 px-4 backdrop-blur-md sm:px-6 lg:px-8">
-          <div className="flex min-w-0 items-center gap-3">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-2 border-b border-line bg-surface/95 px-4 backdrop-blur-md sm:gap-4 sm:px-6 lg:px-7">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
             <button
               type="button"
               onClick={() => setSidebarOpen((prev) => !prev)}
               aria-label="Open workspace navigation"
-              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-line bg-canvas text-light transition-colors hover:border-signal lg:hidden"
+              className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-line bg-canvas text-light transition-colors hover:border-signal lg:hidden"
             >
               <MenuToggleIcon open={sidebarOpen} />
             </button>
 
             <div className="min-w-0">
-              <p className="font-mono text-[10px] tracking-widest text-light-muted uppercase">
-                0906 Business Operations
+              <p className="hidden truncate font-mono text-[10px] tracking-widest text-light-muted uppercase sm:block">
+                0906 Business Operations &bull; {ROLE_LABELS[user.role]}
               </p>
-              <h1 className="truncate text-base font-semibold tracking-tight text-light sm:text-lg">
+              <h1 className="truncate text-sm font-semibold tracking-tight text-light sm:text-lg">
                 {TAB_LABELS[tab]}
               </h1>
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2.5">
-            <Link
-              href="/"
-              className="hidden h-9 items-center rounded-full border border-line bg-canvas px-3.5 font-mono text-xs text-light-muted transition-colors hover:border-signal hover:text-light sm:inline-flex"
-            >
-              Public Site &rarr;
-            </Link>
+          <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
             <ThemeToggle className="h-9 w-9" />
-            {isAdmin && tab !== "onboarding" && (
+            {canManageClients && tab !== "onboarding" && (
               <Button
                 type="button"
                 variant="primary"
@@ -329,10 +515,19 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
                 <span className="sm:hidden">New</span>
               </Button>
             )}
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              className="hidden sm:inline-flex"
+              onClick={() => setSignOutConfirmOpen(true)}
+            >
+              Sign Out
+            </Button>
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <main className="w-full flex-1 px-4 py-5 sm:px-6 lg:px-7 lg:py-6">
           {bannerError && (
             <div
               role="alert"
@@ -348,31 +543,84 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
               </button>
             </div>
           )}
+          {bannerSuccess && (
+            <div
+              role="status"
+              className="mb-6 flex items-center justify-between rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-300"
+            >
+              <span>{bannerSuccess}</span>
+              <button
+                type="button"
+                onClick={() => setBannerSuccess(null)}
+                className="font-mono underline"
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
 
           {tab === "overview" && (
             <OverviewTab
-              isAdmin={isAdmin}
+              userRole={user.role}
               onNavigate={handleSelectTab}
               onError={handleError}
             />
           )}
-          {tab === "inquiries" && <InquiriesTab onError={handleError} />}
-          {tab === "onboarding" && isAdmin && (
+          {tab === "inquiries" && canAccessTab(user.role, "inquiries") && (
+            <InquiriesTab onError={handleError} />
+          )}
+          {tab === "support" && canAccessTab(user.role, "support") && (
+            <LiveSupportTab onError={handleError} />
+          )}
+          {tab === "onboarding" && canAccessTab(user.role, "onboarding") && (
             <OnboardingTab onError={handleError} />
           )}
-          {tab === "financials" && isAdmin && (
+          {tab === "operations" && canAccessTab(user.role, "operations") && (
+            <OperationsTab
+              userRole={user.role}
+              onError={handleError}
+              onSuccess={handleSuccess}
+            />
+          )}
+          {tab === "financials" && canAccessTab(user.role, "financials") && (
             <FinancialsTab onError={handleError} />
           )}
-          {tab === "reports" && isAdmin && <ReportsTab onError={handleError} />}
-          {tab === "marketing" && isAdmin && (
+          {tab === "reports" && canAccessTab(user.role, "reports") && (
+            <ReportsTab onError={handleError} />
+          )}
+          {tab === "marketing" && canAccessTab(user.role, "marketing") && (
             <MarketingTab onError={handleError} />
           )}
-          {tab === "cms" && isAdmin && <CmsTab onError={handleError} />}
-          {tab === "users" && isAdmin && <UsersTab onError={handleError} />}
-          {tab === "audit" && <AuditTab onError={handleError} />}
-          {tab === "appearance" && <AppearanceTab />}
+          {tab === "cms" && canAccessTab(user.role, "cms") && (
+            <CmsTab onError={handleError} />
+          )}
+          {tab === "users" && canAccessTab(user.role, "users") && (
+            <UsersTab currentUserRole={user.role} onError={handleError} />
+          )}
+          {tab === "audit" && canAccessTab(user.role, "audit") && (
+            <AuditTab onError={handleError} />
+          )}
+          {tab === "appearance" && canAccessTab(user.role, "appearance") && (
+            <AppearanceTab
+              user={user}
+              onError={handleError}
+              onSuccess={handleSuccess}
+            />
+          )}
         </main>
       </div>
+
+      <SessionTimeoutGuard />
+
+      <ConfirmActionModal
+        open={signOutConfirmOpen}
+        onClose={() => setSignOutConfirmOpen(false)}
+        onConfirm={handleLogout}
+        title="Sign out of 0906 Portal?"
+        description="Your active session will be closed and you will need to authenticate again to access the CRM."
+        confirmLabel="Sign Out"
+        tone="danger"
+      />
     </div>
   );
 }

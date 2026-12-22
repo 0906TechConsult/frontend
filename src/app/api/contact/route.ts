@@ -3,6 +3,7 @@ import { bffErrorResponse } from "@/lib/api/bff";
 import { backendFetch } from "@/lib/api/client";
 import { forwardClientHeaders, verifySameOrigin } from "@/lib/api/security";
 import type { CreateInquiryRequest, Inquiry, InquiryType } from "@/lib/api/types";
+import { validateStrictEmail, validateStrictPhone } from "@/lib/validation";
 
 interface ContactBffPayload {
   inquiryType?: InquiryType;
@@ -45,12 +46,25 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    const emailErr = validateStrictEmail(email);
+    if (emailErr) {
       return NextResponse.json(
         {
           ok: false,
-          error: "Please provide a valid email address.",
-          fields: { email: "must be a valid email address" },
+          error: emailErr,
+          fields: { email: emailErr },
+        },
+        { status: 422 }
+      );
+    }
+
+    const phoneErr = validateStrictPhone(body.phone ?? "", false);
+    if (phoneErr) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error: phoneErr,
+          fields: { phone: phoneErr },
         },
         { status: 422 }
       );

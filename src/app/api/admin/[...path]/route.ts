@@ -12,18 +12,27 @@ import type { TokenPair } from "@/lib/api/types";
 
 const ALLOWED_ADMIN_PREFIXES = new Set([
   "inquiries",
+  "chat",
   "attachments",
   "services",
   "projects",
   "team",
   "faqs",
   "users",
+  "staff-invites",
   "site-settings",
   "subscribers",
   "audit-logs",
   "onboarding",
   "campaigns",
   "financials",
+  "platforms",
+  "plans",
+  "subscriptions",
+  "incidents",
+  "work-logs",
+  "reports",
+  "approvals",
 ]);
 
 async function proxyAdmin(

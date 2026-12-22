@@ -26,15 +26,15 @@ export default function HomePage() {
       <main id="main-content" className="flex-1">
         <HeroSection />
         <ScrollShowcase />
-        <SmartOperationsSection />
         <PartnersTestimonialsSection />
         <ArchitectureWorkspace />
+        <SmartOperationsSection />
         <Suspense fallback={<FaqSection />}>
           <DynamicFaqSection />
         </Suspense>
 
         {/* Ready-to-Partner CTA Band */}
-        <Section surface="dark-elevated" bordered={false}>
+        <Section surface="dark" bordered={false}>
           <Reveal>
             <div className="flex flex-col items-start justify-between gap-8 rounded-2xl border border-line bg-canvas p-8 sm:p-10 lg:flex-row lg:items-center">
               <div className="max-w-2xl">

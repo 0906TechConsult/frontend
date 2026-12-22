@@ -3,6 +3,7 @@ import { bffErrorResponse } from "@/lib/api/bff";
 import { backendFetch } from "@/lib/api/client";
 import { forwardClientHeaders, verifySameOrigin } from "@/lib/api/security";
 import type { SubscriberRecord, SubscriberType } from "@/lib/api/types";
+import { validateStrictEmail } from "@/lib/validation";
 
 interface SubscribePayload {
   email?: string;
@@ -17,9 +18,10 @@ export async function POST(request: Request) {
     const body = (await request.json()) as SubscribePayload;
     const email = (body.email ?? "").trim();
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    const emailErr = validateStrictEmail(email);
+    if (emailErr) {
       return NextResponse.json(
-        { ok: false, error: "Please enter a valid email address." },
+        { ok: false, error: emailErr },
         { status: 422 }
       );
     }

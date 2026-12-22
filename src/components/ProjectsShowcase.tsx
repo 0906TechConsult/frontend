@@ -98,6 +98,7 @@ export function ProjectsShowcase({ projects }: { projects: ProjectRecord[] }) {
               <Link
                 href={`/projects/${featured.slug}`}
                 className="relative aspect-video overflow-hidden rounded-xl border border-line bg-canvas lg:col-span-6"
+                style={{ position: "relative" }}
               >
                 <Image
                   src={getProjectImage(featured, 0)}
@@ -195,6 +196,7 @@ export function ProjectsShowcase({ projects }: { projects: ProjectRecord[] }) {
                   <Link
                     href={`/projects/${project.slug}`}
                     className="relative block aspect-video overflow-hidden rounded-xl border border-line bg-canvas"
+                    style={{ position: "relative" }}
                   >
                     <Image
                       src={getProjectImage(project, idx + 1)}

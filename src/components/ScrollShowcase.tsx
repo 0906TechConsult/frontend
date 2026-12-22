@@ -60,7 +60,10 @@ export function ScrollShowcase() {
           <div className="grid lg:grid-cols-12">
             {/* Left: Smooth Blur/Scale Crossfading Photographs + Keyed Caption */}
             <div className="flex flex-col lg:col-span-7">
-              <div className="relative aspect-video w-full overflow-hidden sm:aspect-auto sm:min-h-96 lg:h-full lg:min-h-124">
+              <div
+                className="relative aspect-video w-full overflow-hidden sm:aspect-auto sm:min-h-96 lg:h-full lg:min-h-124"
+                style={{ position: "relative" }}
+              >
                 {SHOWCASE_PILLARS.map((pillar, idx) => {
                   const isActive = idx === activeIndex;
                   return (
