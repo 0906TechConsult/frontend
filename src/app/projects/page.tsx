@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
@@ -16,6 +17,7 @@ export const metadata: Metadata = {
 };
 
 async function ProjectsContent() {
+  await connection();
   const projects = await getPublishedProjects();
   return <ProjectsShowcase projects={projects} />;
 }

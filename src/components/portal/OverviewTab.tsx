@@ -8,23 +8,30 @@ import type {
   FinancialRecord,
   Inquiry,
   SubscriberRecord,
+  UserRole,
 } from "@/lib/api/types";
-import { adminApi } from "./portalApi";
+import { formatMoney, formatMultiCurrencyTotal } from "@/lib/currency";
+import { adminApi, STATUS_BADGE } from "./portalApi";
 import { HorizontalBarBreakdown, RevenueTrendChart } from "./PortalCharts";
 import type { PortalTab } from "./PortalDashboard";
-import { formatMoney, formatMultiCurrencyTotal } from "@/lib/currency";
 
 interface OverviewTabProps {
-  isAdmin: boolean;
+  userRole: UserRole;
   onNavigate: (tab: PortalTab) => void;
   onError: (msg: string) => void;
 }
 
 export function OverviewTab({
-  isAdmin,
+  userRole,
   onNavigate,
   onError,
 }: OverviewTabProps) {
+  const isAdmin = userRole === "admin";
+  const canManageClients =
+    userRole === "admin" || userRole === "account_manager";
+  const canViewMarketing =
+    userRole === "admin" || userRole === "account_manager";
+
   const [inquiries, setInquiries] = useState<Inquiry[]>([]);
   const [onboardings, setOnboardings] = useState<ClientOnboardingRecord[]>([]);
   const [subscribers, setSubscribers] = useState<SubscriberRecord[]>([]);
@@ -38,10 +45,10 @@ export function OverviewTab({
       try {
         const [inqRes, obRes, subRes, finRes] = await Promise.all([
           adminApi<{ inquiries: Inquiry[] }>("inquiries"),
-          isAdmin
+          canManageClients
             ? adminApi<{ onboardings: ClientOnboardingRecord[] }>("onboarding")
             : Promise.resolve({ onboardings: [] }),
-          isAdmin
+          canViewMarketing
             ? adminApi<{ subscribers: SubscriberRecord[] }>(
                 "subscribers?limit=100"
               )
@@ -73,7 +80,7 @@ export function OverviewTab({
     return () => {
       active = false;
     };
-  }, [isAdmin, onError]);
+  }, [canManageClients, canViewMarketing, isAdmin, onError]);
 
   const paidRevenueDisplay = useMemo(
     () =>
@@ -105,40 +112,100 @@ export function OverviewTab({
     }));
   }, [onboardings]);
 
-  const metrics = [
-    {
-      label: "Collected Revenue",
-      value: loading ? "—" : paidRevenueDisplay,
-      sub: `${financials.filter((f) => f.status === "pending").length} pending invoice(s)`,
-      tab: "financials" as const,
-      adminOnly: true,
-    },
-    {
-      label: "Active Clients",
-      value: loading ? "—" : String(onboardings.length),
-      sub: `${onboardings.filter((o) => o.status === "active").length} active engagements`,
-      tab: "onboarding" as const,
-      adminOnly: true,
-    },
-    {
-      label: "Open Inquiries",
-      value: loading ? "—" : String(inquiries.length),
-      sub: `${inquiries.filter((i) => i.status === "new").length} awaiting triage`,
-      tab: "inquiries" as const,
-      adminOnly: false,
-    },
-    {
-      label: "Marketing Audience",
-      value: loading ? "—" : String(subscribers.length),
-      sub: "Subscribed contacts",
-      tab: "marketing" as const,
-      adminOnly: true,
-    },
-  ].filter((m) => !m.adminOnly || isAdmin);
+  const newInquiriesCount = inquiries.filter((i) => i.status === "new").length;
+  const reviewingInquiriesCount = inquiries.filter(
+    (i) => i.status === "reviewing"
+  ).length;
+
+  const metrics = useMemo(() => {
+    if (isAdmin) {
+      return [
+        {
+          label: "Collected Revenue",
+          value: loading ? "—" : paidRevenueDisplay,
+          sub: `${financials.filter((f) => f.status === "pending").length} pending invoice(s)`,
+          tab: "financials" as const,
+        },
+        {
+          label: "Active Clients",
+          value: loading ? "—" : String(onboardings.length),
+          sub: `${onboardings.filter((o) => o.status === "active").length} active engagements`,
+          tab: "onboarding" as const,
+        },
+        {
+          label: "Open Inquiries",
+          value: loading ? "—" : String(inquiries.length),
+          sub: `${newInquiriesCount} awaiting triage`,
+          tab: "inquiries" as const,
+        },
+        {
+          label: "Marketing Audience",
+          value: loading ? "—" : String(subscribers.length),
+          sub: "Subscribed contacts",
+          tab: "marketing" as const,
+        },
+      ];
+    }
+
+    if (userRole === "account_manager") {
+      return [
+        {
+          label: "Active Clients",
+          value: loading ? "—" : String(onboardings.length),
+          sub: `${onboardings.filter((o) => o.status === "active").length} active engagements`,
+          tab: "onboarding" as const,
+        },
+        {
+          label: "Open Inquiries",
+          value: loading ? "—" : String(inquiries.length),
+          sub: `${newInquiriesCount} awaiting triage`,
+          tab: "inquiries" as const,
+        },
+        {
+          label: "Marketing Audience",
+          value: loading ? "—" : String(subscribers.length),
+          sub: "Subscribed contacts",
+          tab: "marketing" as const,
+        },
+      ];
+    }
+
+    return [
+      {
+        label: "Open Inquiries",
+        value: loading ? "—" : String(inquiries.length),
+        sub: `${newInquiriesCount} new submission(s)`,
+        tab: "inquiries" as const,
+      },
+      {
+        label: "In Review",
+        value: loading ? "—" : String(reviewingInquiriesCount),
+        sub: "Active triage queue",
+        tab: "inquiries" as const,
+      },
+      {
+        label: "Live Support",
+        value: "Active",
+        sub: "Open real-time support desk",
+        tab: "support" as const,
+      },
+    ];
+  }, [
+    financials,
+    inquiries.length,
+    isAdmin,
+    loading,
+    newInquiriesCount,
+    onboardings,
+    paidRevenueDisplay,
+    reviewingInquiriesCount,
+    subscribers.length,
+    userRole,
+  ]);
 
   return (
     <div className="space-y-6">
-      {/* Executive KPI Strip */}
+      {/* Role-Tailored KPI Strip */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {metrics.map((metric) => (
           <button
@@ -164,36 +231,41 @@ export function OverviewTab({
       </div>
 
       {/* Live Graphs Row */}
-      {isAdmin && (
+      {(isAdmin || canManageClients) && (
         <div className="grid gap-6 lg:grid-cols-12">
-          <section className="rounded-2xl border border-line bg-surface p-6 lg:col-span-7">
-            <div className="mb-4 flex items-center justify-between gap-2">
-              <div>
-                <h2 className="text-base font-semibold text-light">
-                  Revenue &amp; Cashflow Overview
-                </h2>
-                <p className="text-xs text-light-muted">
-                  Settled vs. pending billing across active client engagements.
-                </p>
+          {isAdmin && (
+            <section className="rounded-2xl border border-line bg-surface p-6 lg:col-span-7">
+              <div className="mb-4 flex items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-base font-semibold text-light">
+                    Revenue &amp; Cashflow Overview
+                  </h2>
+                  <p className="text-xs text-light-muted">
+                    Settled vs. pending billing across active client
+                    engagements.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onNavigate("financials")}
+                  className="cursor-pointer font-mono text-xs text-signal hover:underline"
+                >
+                  Open Financials &rarr;
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => onNavigate("financials")}
-                className="cursor-pointer font-mono text-xs text-signal hover:underline"
-              >
-                Open Financials &rarr;
-              </button>
-            </div>
-            {revenueChart.length > 0 ? (
-              <RevenueTrendChart data={revenueChart} />
-            ) : (
-              <p className="py-12 text-center text-xs text-light-muted">
-                No billing records yet.
-              </p>
-            )}
-          </section>
+              {revenueChart.length > 0 ? (
+                <RevenueTrendChart data={revenueChart} />
+              ) : (
+                <p className="py-12 text-center text-xs text-light-muted">
+                  No billing records yet.
+                </p>
+              )}
+            </section>
+          )}
 
-          <section className="rounded-2xl border border-line bg-surface p-6 lg:col-span-5">
+          <section
+            className={`rounded-2xl border border-line bg-surface p-6 ${isAdmin ? "lg:col-span-5" : "lg:col-span-12"}`}
+          >
             <div className="mb-4 flex items-center justify-between gap-2">
               <div>
                 <h2 className="text-base font-semibold text-light">
@@ -222,58 +294,79 @@ export function OverviewTab({
         </div>
       )}
 
-      {/* Automated Quick Actions */}
+      {/* Role-Based Quick Actions */}
       <div className="flex flex-col justify-between gap-4 rounded-2xl border border-line bg-surface p-5 sm:flex-row sm:items-center sm:p-6">
         <div>
           <h2 className="text-base font-semibold text-light">
-            Automated Workflows
+            Quick Operations
           </h2>
           <p className="mt-0.5 text-xs text-light-muted">
-            Register clients, issue milestone invoices, dispatch email
-            campaigns, or export executive reports.
+            {isAdmin
+              ? "Register clients, issue milestone invoices, dispatch email campaigns, or review inquiries."
+              : canManageClients
+                ? "Register new clients, launch email campaigns, or respond to live support."
+                : "Respond to live customer conversations and triage incoming inquiries."}
           </p>
         </div>
         <div className="flex flex-wrap gap-2.5">
-          {isAdmin && (
-            <>
-              <Button
-                type="button"
-                variant="primary"
-                size="sm"
-                leftIcon={<PlusIcon className="h-3.5 w-3.5" />}
-                onClick={() => onNavigate("onboarding")}
-              >
-                Register Client
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => onNavigate("financials")}
-              >
-                New Invoice
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => onNavigate("marketing")}
-              >
-                Send Campaign
-              </Button>
-            </>
+          {canManageClients && (
+            <Button
+              type="button"
+              variant="primary"
+              size="sm"
+              leftIcon={<PlusIcon className="h-3.5 w-3.5" />}
+              onClick={() => onNavigate("onboarding")}
+            >
+              Register Client
+            </Button>
           )}
+          {isAdmin && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => onNavigate("financials")}
+            >
+              New Invoice
+            </Button>
+          )}
+          {canViewMarketing && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => onNavigate("marketing")}
+            >
+              Send Campaign
+            </Button>
+          )}
+          <Button
+            type="button"
+            variant={canManageClients ? "outline" : "primary"}
+            size="sm"
+            onClick={() => onNavigate("support")}
+          >
+            Live Support
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => onNavigate("inquiries")}
+          >
+            View Inquiries
+          </Button>
         </div>
       </div>
 
-      {/* Recent Clients & Billing Activity */}
+      {/* Role-Tailored Recent Activity */}
       <div className="grid gap-6 lg:grid-cols-2">
-        <section className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
-          <div className="flex items-center justify-between border-b border-line pb-3">
-            <h3 className="text-sm font-semibold text-light">
-              Active Client Accounts
-            </h3>
-            {isAdmin && (
+        {canManageClients && (
+          <section className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
+            <div className="flex items-center justify-between border-b border-line pb-3">
+              <h3 className="text-sm font-semibold text-light">
+                Active Client Accounts
+              </h3>
               <button
                 type="button"
                 onClick={() => onNavigate("onboarding")}
@@ -281,42 +374,42 @@ export function OverviewTab({
               >
                 Manage &rarr;
               </button>
+            </div>
+            {onboardings.length === 0 ? (
+              <p className="py-8 text-center text-xs text-light-muted">
+                No clients registered yet.
+              </p>
+            ) : (
+              <ul className="mt-3 divide-y divide-line">
+                {onboardings.slice(0, 4).map((ob) => (
+                  <li
+                    key={ob.id}
+                    className="flex items-center justify-between gap-3 py-3 text-xs"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold text-light">
+                        {ob.company_name}
+                      </p>
+                      <p className="truncate text-light-muted">
+                        {ob.industry} • {ob.contact_email}
+                      </p>
+                    </div>
+                    <span className="shrink-0 rounded-full border border-signal/30 bg-signal-soft px-2.5 py-0.5 font-mono text-[10px] font-semibold text-signal uppercase">
+                      {ob.status}
+                    </span>
+                  </li>
+                ))}
+              </ul>
             )}
-          </div>
-          {onboardings.length === 0 ? (
-            <p className="py-8 text-center text-xs text-light-muted">
-              No clients registered yet.
-            </p>
-          ) : (
-            <ul className="mt-3 divide-y divide-line">
-              {onboardings.slice(0, 4).map((ob) => (
-                <li
-                  key={ob.id}
-                  className="flex items-center justify-between gap-3 py-3 text-xs"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate font-semibold text-light">
-                      {ob.company_name}
-                    </p>
-                    <p className="truncate text-light-muted">
-                      {ob.industry} • {ob.contact_email}
-                    </p>
-                  </div>
-                  <span className="shrink-0 rounded-full border border-signal/30 bg-signal-soft px-2.5 py-0.5 font-mono text-[10px] font-semibold text-signal uppercase">
-                    {ob.status}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+          </section>
+        )}
 
-        <section className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
-          <div className="flex items-center justify-between border-b border-line pb-3">
-            <h3 className="text-sm font-semibold text-light">
-              Recent Invoices
-            </h3>
-            {isAdmin && (
+        {isAdmin ? (
+          <section className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
+            <div className="flex items-center justify-between border-b border-line pb-3">
+              <h3 className="text-sm font-semibold text-light">
+                Recent Invoices
+              </h3>
               <button
                 type="button"
                 onClick={() => onNavigate("financials")}
@@ -324,35 +417,82 @@ export function OverviewTab({
               >
                 View ledger &rarr;
               </button>
+            </div>
+            {financials.length === 0 ? (
+              <p className="py-8 text-center text-xs text-light-muted">
+                No invoices recorded yet.
+              </p>
+            ) : (
+              <ul className="mt-3 divide-y divide-line">
+                {financials.slice(0, 4).map((rec) => (
+                  <li
+                    key={rec.id}
+                    className="flex items-center justify-between gap-3 py-3 text-xs"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold text-light">
+                        {rec.client_name}
+                      </p>
+                      <p className="truncate font-mono text-[11px] text-light-muted">
+                        {rec.invoice_number} •{" "}
+                        {formatMoney(rec.amount_cents, rec.currency)}
+                      </p>
+                    </div>
+                    <span className="shrink-0 rounded-full border border-emerald/30 bg-emerald/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-emerald uppercase">
+                      {rec.status}
+                    </span>
+                  </li>
+                ))}
+              </ul>
             )}
-          </div>
-          {financials.length === 0 ? (
-            <p className="py-8 text-center text-xs text-light-muted">
-              No invoices recorded yet.
-            </p>
-          ) : (
-            <ul className="mt-3 divide-y divide-line">
-              {financials.slice(0, 4).map((rec) => (
-                <li
-                  key={rec.id}
-                  className="flex items-center justify-between gap-3 py-3 text-xs"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate font-semibold text-light">
-                      {rec.client_name}
-                    </p>
-                    <p className="truncate font-mono text-[11px] text-light-muted">
-                      {rec.invoice_number} • {formatMoney(rec.amount_cents, rec.currency)}
-                    </p>
-                  </div>
-                  <span className="shrink-0 rounded-full border border-emerald/30 bg-emerald/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-emerald uppercase">
-                    {rec.status}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+          </section>
+        ) : (
+          <section
+            className={`rounded-2xl border border-line bg-surface p-5 sm:p-6 ${canManageClients ? "" : "lg:col-span-2"}`}
+          >
+            <div className="flex items-center justify-between border-b border-line pb-3">
+              <h3 className="text-sm font-semibold text-light">
+                Recent Inquiries
+              </h3>
+              <button
+                type="button"
+                onClick={() => onNavigate("inquiries")}
+                className="cursor-pointer font-mono text-xs text-signal hover:underline"
+              >
+                Open queue &rarr;
+              </button>
+            </div>
+            {inquiries.length === 0 ? (
+              <p className="py-8 text-center text-xs text-light-muted">
+                No inquiries in queue.
+              </p>
+            ) : (
+              <ul className="mt-3 divide-y divide-line">
+                {inquiries.slice(0, 5).map((inq) => (
+                  <li
+                    key={inq.id}
+                    className="flex items-center justify-between gap-3 py-3 text-xs"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold text-light">
+                        {inq.full_name}
+                        {inq.company ? ` — ${inq.company}` : ""}
+                      </p>
+                      <p className="truncate font-mono text-[11px] text-light-muted">
+                        {inq.email} • {inq.inquiry_type}
+                      </p>
+                    </div>
+                    <span
+                      className={`shrink-0 rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase ${STATUS_BADGE[inq.status]}`}
+                    >
+                      {inq.status}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        )}
       </div>
     </div>
   );

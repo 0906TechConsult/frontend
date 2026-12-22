@@ -45,35 +45,57 @@ export function generateLocalConciergeReply(input: string): {
 } {
   const q = input.toLowerCase().trim();
   if (
+    q.includes("e-commerce") ||
+    q.includes("ecommerce") ||
+    q.includes("store") ||
+    q.includes("shop") ||
+    q.includes("marketplace") ||
+    q.includes("checkout")
+  ) {
+    return {
+      body: "We build custom e-commerce platforms with product catalogs, inventory & order management, and secure payment integrations (Paystack, Flutterwave, Stripe). Would you like to share what you're selling and whether you also need a mobile app or delivery tracking?",
+      suggestEscalation: true,
+    };
+  }
+  if (
     q.includes("mobile") ||
     q.includes("ios") ||
     q.includes("android") ||
     q.includes("app")
   ) {
     return {
-      body: "We build standalone iOS & Android apps (or connect them directly to your existing website/CRM) with App Store & Google Play publishing. Would you like to share your email or WhatsApp so our team can scope this with you?",
+      body: "We develop standalone iOS & Android mobile apps—or connect them seamlessly to your existing website or backend—with full App Store and Google Play deployment. What core features does your mobile app need?",
       suggestEscalation: true,
     };
   }
   if (
-    q.includes("web") ||
-    q.includes("portal") ||
     q.includes("e-learning") ||
-    q.includes("website")
+    q.includes("elearning") ||
+    q.includes("lms") ||
+    q.includes("course") ||
+    q.includes("portal") ||
+    q.includes("dashboard")
   ) {
     return {
-      body: "We design and build fast company websites, customer portals, and custom e-learning platforms with 100% client ownership. Click 'Connect to Live Agent' below if you'd like a walkthrough or quote.",
+      body: "We build custom client and e-learning portals with structured learner onboarding, course delivery, and member management. Are you looking to launch a new portal or upgrade an existing system?",
+      suggestEscalation: true,
+    };
+  }
+  if (q.includes("web") || q.includes("site") || q.includes("redesign")) {
+    return {
+      body: "We design and engineer fast, mobile-ready company websites and web applications tailored for credibility and conversion, with 100% client ownership. Are you building from scratch or redesigning an existing site?",
       suggestEscalation: true,
     };
   }
   if (
     q.includes("automat") ||
     q.includes("workflow") ||
+    q.includes("crm") ||
     q.includes("email") ||
     q.includes("marketing")
   ) {
     return {
-      body: "We connect your business tools, automate customer follow-ups, and set up structured email marketing journeys. Shall I connect you to a specialist right now?",
+      body: "We connect your internal tools, automate client follow-ups and reporting, and integrate structured email marketing workflows. Which manual processes are slowing your team down most right now?",
       suggestEscalation: true,
     };
   }
@@ -81,11 +103,12 @@ export function generateLocalConciergeReply(input: string): {
     q.includes("price") ||
     q.includes("cost") ||
     q.includes("quote") ||
+    q.includes("budget") ||
     q.includes("timeline") ||
     q.includes("how long")
   ) {
     return {
-      body: "Every engagement starts with a short discovery call, followed by a fixed milestone plan, timeline, and transparent quote upfront. Share your contact details via 'Connect to Live Agent' and we'll respond within one business day.",
+      body: "Every engagement begins with a focused discovery call to align on scope, after which we provide a clear milestone plan and tailored proposal. Connect with our team below whenever you're ready to schedule.",
       suggestEscalation: true,
     };
   }
@@ -94,15 +117,16 @@ export function generateLocalConciergeReply(input: string): {
     q.includes("agent") ||
     q.includes("support") ||
     q.includes("talk") ||
-    q.includes("live")
+    q.includes("live") ||
+    q.includes("speak")
   ) {
     return {
-      body: "Of course! Click 'Connect to Live Agent' below (or 'Continue on WhatsApp') to reach our team directly.",
+      body: "We'd be glad to connect you directly with our team. Use the option below to start a live conversation or continue on WhatsApp.",
       suggestEscalation: true,
     };
   }
   return {
-    body: "Thanks for reaching out to 0906 Technologies. Tell us a bit about what your organization wants to build or automate, or click 'Connect to Live Agent' below to speak with our team directly.",
+    body: "Thanks for reaching out to 0906 Technologies. Tell us a bit about what your organization wants to build or improve, and our team can guide you on the right approach.",
     suggestEscalation: false,
   };
 }

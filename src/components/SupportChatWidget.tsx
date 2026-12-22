@@ -410,7 +410,7 @@ export function SupportChatWidget() {
                           onClick={() => setShowEscalation(true)}
                           className="mt-2 block cursor-pointer font-mono text-[10px] font-semibold text-signal uppercase hover:underline"
                         >
-                          Connect with Live Agent &rarr;
+                          Speak with our team &rarr;
                         </button>
                       )}
                   </div>

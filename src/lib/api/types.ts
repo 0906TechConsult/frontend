@@ -1,4 +1,20 @@
-export type UserRole = "admin" | "staff" | "partner";
+export type UserRole =
+  | "admin"
+  | "account_manager"
+  | "support"
+  | "staff"
+  | "partner";
+
+export interface StaffInviteRecord {
+  id: string;
+  code: string;
+  role: UserRole;
+  expires_at: string;
+  used_at?: string | null;
+  used_by?: string | null;
+  created_by?: string | null;
+  created_at: string;
+}
 
 export type InquiryType =
   | "investor"

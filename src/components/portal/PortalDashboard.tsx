@@ -7,7 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { MenuToggleIcon, PlusIcon } from "@/components/ui/Icons";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
-import type { AuthUser } from "@/lib/api/types";
+import type { AuthUser, UserRole } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 import { AppearanceTab } from "./AppearanceTab";
 import { AuditTab } from "./AuditTab";
@@ -51,7 +51,7 @@ interface NavItem {
   id: PortalTab;
   label: string;
   icon: ComponentType<{ className?: string }>;
-  adminOnly?: boolean;
+  roles: UserRole[];
 }
 
 interface NavGroup {
@@ -59,30 +59,51 @@ interface NavGroup {
   items: NavItem[];
 }
 
+const ALL_ROLES: UserRole[] = [
+  "admin",
+  "account_manager",
+  "support",
+  "staff",
+  "partner",
+];
+
+const ROLE_LABELS: Record<UserRole, string> = {
+  admin: "Admin",
+  account_manager: "Account Manager",
+  support: "Customer Support",
+  staff: "Staff",
+  partner: "Partner",
+};
+
 const NAV_GROUPS: NavGroup[] = [
   {
     group: "Core",
     items: [
-      { id: "overview", label: "Overview", icon: OverviewIcon },
+      { id: "overview", label: "Overview", icon: OverviewIcon, roles: ALL_ROLES },
       {
         id: "onboarding",
         label: "Clients & Onboarding",
         icon: OnboardingIcon,
-        adminOnly: true,
+        roles: ["admin", "account_manager"],
       },
-      { id: "inquiries", label: "Inquiries", icon: InboxIcon },
-      { id: "support", label: "Live Support", icon: SupportChatIcon },
+      { id: "inquiries", label: "Inquiries", icon: InboxIcon, roles: ALL_ROLES },
+      {
+        id: "support",
+        label: "Live Support",
+        icon: SupportChatIcon,
+        roles: ALL_ROLES,
+      },
       {
         id: "financials",
         label: "Financials",
         icon: FinancialsIcon,
-        adminOnly: true,
+        roles: ["admin"],
       },
       {
         id: "reports",
         label: "Reports & Analytics",
         icon: ReportsIcon,
-        adminOnly: true,
+        roles: ["admin", "account_manager"],
       },
     ],
   },
@@ -93,14 +114,31 @@ const NAV_GROUPS: NavGroup[] = [
         id: "marketing",
         label: "Email Marketing",
         icon: MarketingIcon,
-        adminOnly: true,
+        roles: ["admin", "account_manager"],
       },
-      { id: "cms", label: "CMS Content", icon: CmsIcon, adminOnly: true },
+      { id: "cms", label: "CMS Content", icon: CmsIcon, roles: ["admin"] },
       {
         id: "users",
         label: "Team & Access",
         icon: UsersIcon,
-        adminOnly: true,
+        roles: ["admin"],
+      },
+    ],
+  },
+  {
+    group: "Governance",
+    items: [
+      {
+        id: "audit",
+        label: "Audit Trail",
+        icon: AuditIcon,
+        roles: ["admin"],
+      },
+      {
+        id: "appearance",
+        label: "Settings",
+        icon: AppearanceIcon,
+        roles: ["admin"],
       },
     ],
   },
@@ -120,9 +158,41 @@ const TAB_LABELS: Record<PortalTab, string> = {
   appearance: "Workspace Settings & Appearance",
 };
 
+const ROLE_ALLOWED_TABS: Record<UserRole, Set<PortalTab>> = {
+  admin: new Set<PortalTab>([
+    "overview",
+    "onboarding",
+    "inquiries",
+    "support",
+    "financials",
+    "reports",
+    "marketing",
+    "cms",
+    "users",
+    "audit",
+    "appearance",
+  ]),
+  account_manager: new Set<PortalTab>([
+    "overview",
+    "onboarding",
+    "inquiries",
+    "support",
+    "reports",
+    "marketing",
+  ]),
+  support: new Set<PortalTab>(["overview", "support", "inquiries"]),
+  staff: new Set<PortalTab>(["overview", "inquiries", "support"]),
+  partner: new Set<PortalTab>(["overview", "inquiries", "support"]),
+};
+
+function canAccessTab(role: UserRole, tab: PortalTab): boolean {
+  return ROLE_ALLOWED_TABS[role]?.has(tab) ?? false;
+}
+
 export function PortalDashboard({ user }: { user: AuthUser }) {
   const router = useRouter();
-  const isAdmin = user.role === "admin";
+  const canManageClients =
+    user.role === "admin" || user.role === "account_manager";
 
   const [tab, setTab] = useState<PortalTab>("overview");
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -134,6 +204,7 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
   }, []);
 
   const handleSelectTab = (nextTab: PortalTab) => {
+    if (!canAccessTab(user.role, nextTab)) return;
     setBannerError(null);
     setTab(nextTab);
     setSidebarOpen(false);
@@ -176,10 +247,22 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
 
         <nav aria-label="Portal Navigation" className="space-y-6 p-4">
           {NAV_GROUPS.map((grp) => {
-            const visibleItems = grp.items.filter(
-              (item) => !item.adminOnly || isAdmin
+            const visibleItems = grp.items.filter((item) =>
+              item.roles.includes(user.role)
             );
             if (visibleItems.length === 0) return null;
+
+            const orderedItems =
+              user.role === "support" && grp.group === "Core"
+                ? [...visibleItems].sort((a, b) => {
+                    const order: Partial<Record<PortalTab, number>> = {
+                      overview: 0,
+                      support: 1,
+                      inquiries: 2,
+                    };
+                    return (order[a.id] ?? 99) - (order[b.id] ?? 99);
+                  })
+                : visibleItems;
 
             return (
               <div key={grp.group}>
@@ -187,7 +270,7 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
                   {grp.group}
                 </p>
                 <ul className="space-y-0.5">
-                  {visibleItems.map((item) => {
+                  {orderedItems.map((item) => {
                     const Icon = item.icon;
                     const active = tab === item.id;
                     return (
@@ -223,22 +306,26 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
       <div className="relative border-t border-line p-3">
         {accountMenuOpen && (
           <div className="mb-2 space-y-1 rounded-xl border border-line bg-canvas p-1.5">
-            <button
-              type="button"
-              onClick={() => handleSelectTab("appearance")}
-              className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs text-light transition-colors hover:bg-hover-surface"
-            >
-              <AppearanceIcon className="h-4 w-4 text-light-muted" />
-              <span>Settings &amp; Appearance</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleSelectTab("audit")}
-              className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs text-light transition-colors hover:bg-hover-surface"
-            >
-              <AuditIcon className="h-4 w-4 text-light-muted" />
-              <span>Audit Trail</span>
-            </button>
+            {canAccessTab(user.role, "appearance") && (
+              <button
+                type="button"
+                onClick={() => handleSelectTab("appearance")}
+                className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs text-light transition-colors hover:bg-hover-surface"
+              >
+                <AppearanceIcon className="h-4 w-4 text-light-muted" />
+                <span>Settings &amp; Appearance</span>
+              </button>
+            )}
+            {canAccessTab(user.role, "audit") && (
+              <button
+                type="button"
+                onClick={() => handleSelectTab("audit")}
+                className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs text-light transition-colors hover:bg-hover-surface"
+              >
+                <AuditIcon className="h-4 w-4 text-light-muted" />
+                <span>Audit Trail</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={handleLogout}
@@ -264,7 +351,7 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
             </p>
           </div>
           <span className="shrink-0 rounded-full border border-signal/30 bg-signal-soft px-2 py-0.5 font-mono text-[9px] font-semibold text-signal uppercase">
-            {user.role}
+            {ROLE_LABELS[user.role]}
           </span>
         </button>
       </div>
@@ -306,7 +393,7 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
 
             <div className="min-w-0">
               <p className="font-mono text-[10px] tracking-widest text-light-muted uppercase">
-                0906 Business Operations
+                0906 Business Operations • {ROLE_LABELS[user.role]}
               </p>
               <h1 className="truncate text-base font-semibold tracking-tight text-light sm:text-lg">
                 {TAB_LABELS[tab]}
@@ -322,7 +409,7 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
               Public Site &rarr;
             </Link>
             <ThemeToggle className="h-9 w-9" />
-            {isAdmin && tab !== "onboarding" && (
+            {canManageClients && tab !== "onboarding" && (
               <Button
                 type="button"
                 variant="primary"
@@ -356,27 +443,41 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
 
           {tab === "overview" && (
             <OverviewTab
-              isAdmin={isAdmin}
+              userRole={user.role}
               onNavigate={handleSelectTab}
               onError={handleError}
             />
           )}
-          {tab === "inquiries" && <InquiriesTab onError={handleError} />}
-          {tab === "support" && <LiveSupportTab onError={handleError} />}
-          {tab === "onboarding" && isAdmin && (
+          {tab === "inquiries" && canAccessTab(user.role, "inquiries") && (
+            <InquiriesTab onError={handleError} />
+          )}
+          {tab === "support" && canAccessTab(user.role, "support") && (
+            <LiveSupportTab onError={handleError} />
+          )}
+          {tab === "onboarding" && canAccessTab(user.role, "onboarding") && (
             <OnboardingTab onError={handleError} />
           )}
-          {tab === "financials" && isAdmin && (
+          {tab === "financials" && canAccessTab(user.role, "financials") && (
             <FinancialsTab onError={handleError} />
           )}
-          {tab === "reports" && isAdmin && <ReportsTab onError={handleError} />}
-          {tab === "marketing" && isAdmin && (
+          {tab === "reports" && canAccessTab(user.role, "reports") && (
+            <ReportsTab onError={handleError} />
+          )}
+          {tab === "marketing" && canAccessTab(user.role, "marketing") && (
             <MarketingTab onError={handleError} />
           )}
-          {tab === "cms" && isAdmin && <CmsTab onError={handleError} />}
-          {tab === "users" && isAdmin && <UsersTab onError={handleError} />}
-          {tab === "audit" && <AuditTab onError={handleError} />}
-          {tab === "appearance" && <AppearanceTab />}
+          {tab === "cms" && canAccessTab(user.role, "cms") && (
+            <CmsTab onError={handleError} />
+          )}
+          {tab === "users" && canAccessTab(user.role, "users") && (
+            <UsersTab onError={handleError} />
+          )}
+          {tab === "audit" && canAccessTab(user.role, "audit") && (
+            <AuditTab onError={handleError} />
+          )}
+          {tab === "appearance" && canAccessTab(user.role, "appearance") && (
+            <AppearanceTab />
+          )}
         </main>
       </div>
     </div>

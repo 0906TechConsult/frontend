@@ -18,6 +18,7 @@ const ALLOWED_ADMIN_PREFIXES = new Set([
   "team",
   "faqs",
   "users",
+  "staff-invites",
   "site-settings",
   "subscribers",
   "audit-logs",
