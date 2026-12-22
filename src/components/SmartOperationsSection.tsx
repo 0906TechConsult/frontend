@@ -7,6 +7,7 @@ import { ArrowRightIcon, CheckIcon } from "@/components/ui/Icons";
 import { Reveal } from "@/components/ui/Reveal";
 import { Section, SectionHeader } from "@/components/ui/Section";
 import { cn } from "@/lib/cn";
+import { validateStrictEmail, validateStrictPhone } from "@/lib/validation";
 
 interface ServiceCategory {
   id: string;
@@ -183,8 +184,14 @@ export function SmartOperationsSection() {
       setTicketError("Please enter your full name.");
       return;
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setTicketError("Please enter a valid work email address.");
+    const emailErr = validateStrictEmail(email);
+    if (emailErr) {
+      setTicketError(emailErr);
+      return;
+    }
+    const phoneErr = validateStrictPhone(phone, false);
+    if (phoneErr) {
+      setTicketError(phoneErr);
       return;
     }
 

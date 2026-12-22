@@ -7,6 +7,7 @@ import { Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/Section";
 import { COMPANY_PROFILE } from "@/data/company";
 import type { InquiryType, PresignUploadResult } from "@/lib/api/types";
+import { validateStrictEmail, validateStrictPhone } from "@/lib/validation";
 
 type FieldName = "name" | "email" | "message";
 type FieldErrors = Partial<Record<FieldName, string>>;
@@ -261,10 +262,7 @@ export function ContactSection() {
       if (trimmed.length < 2) return "Please enter at least 2 characters.";
     }
     if (field === "email") {
-      if (!trimmed) return "Please enter your email address.";
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
-        return "Please enter a valid email address (e.g. name@company.com).";
-      }
+      return validateStrictEmail(value) ?? undefined;
     }
     if (field === "message") {
       if (!trimmed) return "Please write a short message about how we can help.";
@@ -306,7 +304,11 @@ export function ContactSection() {
     setMessage("");
     setAttachments([]);
     setUploadError(null);
-    setSubmitError(null);
+    const phoneErr = validateStrictPhone(phone, false);
+    if (phoneErr) {
+      setSubmitError(phoneErr);
+      return;
+    }
     setErrors({});
     setTouched({});
     idempotencyKeyRef.current = null;
@@ -314,7 +316,11 @@ export function ContactSection() {
 
   const handleReset = () => {
     setSubmittedRef(null);
-    setSubmitError(null);
+    const phoneErr = validateStrictPhone(phone, false);
+    if (phoneErr) {
+      setSubmitError(phoneErr);
+      return;
+    }
     setInquiryType("enterprise_client");
     setName("");
     setEmail("");
@@ -399,7 +405,11 @@ export function ContactSection() {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setSubmitError(null);
+    const phoneErr = validateStrictPhone(phone, false);
+    if (phoneErr) {
+      setSubmitError(phoneErr);
+      return;
+    }
 
     const nextErrors: FieldErrors = {
       name: validateField("name", name),

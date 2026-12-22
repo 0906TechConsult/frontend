@@ -7,6 +7,7 @@ import type {
   ClientOnboardingRecord,
   FinancialRecord,
   Inquiry,
+  OnboardingStatus,
   SubscriberRecord,
   UserRole,
 } from "@/lib/api/types";
@@ -18,6 +19,7 @@ import {
   SectorDonutChart,
 } from "./PortalCharts";
 import type { PortalTab } from "./PortalDashboard";
+import { ConfirmActionModal } from "./PortalModal";
 
 interface OverviewTabProps {
   userRole: UserRole;
@@ -39,6 +41,51 @@ export function OverviewTab({
   const [subscribers, setSubscribers] = useState<SubscriberRecord[]>([]);
   const [financials, setFinancials] = useState<FinancialRecord[]>([]);
   const [loading, setLoading] = useState(true);
+  const [deleteTarget, setDeleteTarget] =
+    useState<ClientOnboardingRecord | null>(null);
+  const [deletingClient, setDeletingClient] = useState(false);
+
+  const handleQuickOnboardingStatus = async (
+    id: string,
+    status: OnboardingStatus
+  ) => {
+    try {
+      const updated = await adminApi<ClientOnboardingRecord>(
+        `onboarding/${encodeURIComponent(id)}/status`,
+        {
+          method: "PATCH",
+          body: JSON.stringify({ status }),
+        }
+      );
+      setOnboardings((prev) =>
+        prev.map((item) => (item.id === id ? updated : item))
+      );
+    } catch (err) {
+      onError(
+        err instanceof Error ? err.message : "Failed to update client status."
+      );
+    }
+  };
+
+  const handleConfirmDeleteClient = async () => {
+    if (!deleteTarget) return;
+    setDeletingClient(true);
+    try {
+      await adminApi(`onboarding/${encodeURIComponent(deleteTarget.id)}`, {
+        method: "DELETE",
+      });
+      setOnboardings((prev) =>
+        prev.filter((item) => item.id !== deleteTarget.id)
+      );
+      setDeleteTarget(null);
+    } catch (err) {
+      onError(
+        err instanceof Error ? err.message : "Failed to delete client record."
+      );
+    } finally {
+      setDeletingClient(false);
+    }
+  };
 
   useEffect(() => {
     let active = true;
@@ -419,9 +466,32 @@ export function OverviewTab({
                         {ob.industry} • {ob.contact_email}
                       </p>
                     </div>
-                    <span className="shrink-0 rounded-full border border-signal/30 bg-signal-soft px-2.5 py-0.5 font-mono text-[10px] font-semibold text-signal uppercase">
-                      {ob.status}
-                    </span>
+                    <div className="flex shrink-0 items-center gap-2">
+                      <select
+                        aria-label={`Change status for ${ob.company_name}`}
+                        value={ob.status}
+                        onChange={(e) =>
+                          void handleQuickOnboardingStatus(
+                            ob.id,
+                            e.target.value as OnboardingStatus
+                          )
+                        }
+                        className="cursor-pointer rounded-full border border-signal/30 bg-signal-soft px-2.5 py-1 font-mono text-[10px] font-semibold text-signal uppercase focus:outline-none"
+                      >
+                        <option value="pending">Pending</option>
+                        <option value="reviewing">Reviewing</option>
+                        <option value="active">Active</option>
+                        <option value="completed">Completed</option>
+                      </select>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteTarget(ob)}
+                        aria-label={`Delete ${ob.company_name}`}
+                        className="cursor-pointer rounded-full border border-line px-2 py-1 font-mono text-[10px] text-light-muted transition-colors hover:border-rose-500/40 hover:text-rose-400"
+                      >
+                        Delete
+                      </button>
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -519,6 +589,17 @@ export function OverviewTab({
           </section>
         )}
       </div>
+
+      <ConfirmActionModal
+        open={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={handleConfirmDeleteClient}
+        loading={deletingClient}
+        title={`Delete ${deleteTarget?.company_name ?? "client"}?`}
+        description="This permanently removes the client onboarding record from the CRM database."
+        confirmLabel="Delete Client"
+        tone="danger"
+      />
     </div>
   );
 }

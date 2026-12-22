@@ -3,6 +3,7 @@ import { bffErrorResponse } from "@/lib/api/bff";
 import type { ChatThreadDetail } from "@/lib/api/chat";
 import { backendFetch } from "@/lib/api/client";
 import { forwardClientHeaders, verifySameOrigin } from "@/lib/api/security";
+import { validateStrictEmail, validateStrictPhone } from "@/lib/validation";
 
 export async function POST(request: Request) {
   const csrfErr = verifySameOrigin(request);
@@ -30,6 +31,18 @@ export async function POST(request: Request) {
         },
         { status: 422 }
       );
+    }
+    if (email) {
+      const emailErr = validateStrictEmail(email);
+      if (emailErr) {
+        return NextResponse.json({ ok: false, error: emailErr }, { status: 422 });
+      }
+    }
+    if (phone) {
+      const phoneErr = validateStrictPhone(phone, false);
+      if (phoneErr) {
+        return NextResponse.json({ ok: false, error: phoneErr }, { status: 422 });
+      }
     }
 
     const data = await backendFetch<ChatThreadDetail>("/api/v1/chat/escalate", {

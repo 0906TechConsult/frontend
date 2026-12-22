@@ -3,6 +3,7 @@ import { bffErrorResponse } from "@/lib/api/bff";
 import { backendFetch } from "@/lib/api/client";
 import { forwardClientHeaders, verifySameOrigin } from "@/lib/api/security";
 import type { CreateInquiryRequest, Inquiry } from "@/lib/api/types";
+import { validateStrictEmail, validateStrictPhone } from "@/lib/validation";
 
 interface TicketPayload {
   name?: string;
@@ -36,9 +37,18 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    const emailErr = validateStrictEmail(email);
+    if (emailErr) {
       return NextResponse.json(
-        { ok: false, error: "Please enter a valid work email address." },
+        { ok: false, error: emailErr },
+        { status: 422 }
+      );
+    }
+
+    const phoneErr = validateStrictPhone(phone, false);
+    if (phoneErr) {
+      return NextResponse.json(
+        { ok: false, error: phoneErr },
         { status: 422 }
       );
     }
