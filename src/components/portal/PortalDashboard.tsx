@@ -480,28 +480,28 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-line bg-surface/95 px-4 backdrop-blur-md sm:px-6 lg:px-7">
-          <div className="flex min-w-0 items-center gap-3">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-2 border-b border-line bg-surface/95 px-4 backdrop-blur-md sm:gap-4 sm:px-6 lg:px-7">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
             <button
               type="button"
               onClick={() => setSidebarOpen((prev) => !prev)}
               aria-label="Open workspace navigation"
-              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-line bg-canvas text-light transition-colors hover:border-signal lg:hidden"
+              className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-line bg-canvas text-light transition-colors hover:border-signal lg:hidden"
             >
               <MenuToggleIcon open={sidebarOpen} />
             </button>
 
             <div className="min-w-0">
-              <p className="font-mono text-[10px] tracking-widest text-light-muted uppercase">
-                0906 Business Operations • {ROLE_LABELS[user.role]}
+              <p className="hidden truncate font-mono text-[10px] tracking-widest text-light-muted uppercase sm:block">
+                0906 Business Operations &bull; {ROLE_LABELS[user.role]}
               </p>
-              <h1 className="truncate text-base font-semibold tracking-tight text-light sm:text-lg">
+              <h1 className="truncate text-sm font-semibold tracking-tight text-light sm:text-lg">
                 {TAB_LABELS[tab]}
               </h1>
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
             <ThemeToggle className="h-9 w-9" />
             {canManageClients && tab !== "onboarding" && (
               <Button
@@ -519,6 +519,7 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
               type="button"
               variant="secondary"
               size="sm"
+              className="hidden sm:inline-flex"
               onClick={() => setSignOutConfirmOpen(true)}
             >
               Sign Out
