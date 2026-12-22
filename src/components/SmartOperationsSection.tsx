@@ -141,7 +141,7 @@ export function SmartOperationsSection() {
         <SectionHeader
           eyebrow="Project Scope"
           title="Tell us what your business needs."
-          description="Select the areas you want help with below—your choices carry directly into our contact form so you never have to repeat yourself."
+          description="Configure the digital products and operational systems your organization requires to accelerate delivery."
         />
       </Reveal>
 
@@ -221,7 +221,7 @@ export function SmartOperationsSection() {
 
             <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-5">
               <p className="text-xs text-light-muted">
-                Your selections carry over automatically.
+                Selected scope items pre-populate your consultation brief.
               </p>
               <ButtonLink
                 href={contactHref}

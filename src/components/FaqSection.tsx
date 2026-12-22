@@ -37,7 +37,7 @@ export function FaqSection({ faqs }: { faqs?: FaqItem[] }) {
             </p>
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <ButtonLink href="/contact" variant="contrast" size="sm">
-                Ask us directly &rarr;
+                Speak with Our Team &rarr;
               </ButtonLink>
               <ButtonLink href="/onboarding" variant="outline" size="sm">
                 Register Business

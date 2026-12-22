@@ -24,20 +24,189 @@ const INQUIRY_TYPE_OPTIONS: { value: InquiryType; label: string }[] = [
   { value: "general", label: "General Inquiry" },
 ];
 
-const BUDGET_TIERS = [
-  "",
-  "Under $10k",
-  "$10k – $25k",
-  "$25k – $75k",
-  "$75k+",
-  "Retainer / Advisory",
-] as const;
+interface InquiryTrackConfig {
+  heading: string;
+  subheading: string;
+  companyLabel: string;
+  companyPlaceholder: string;
+  roleLabel: string;
+  rolePlaceholder: string;
+  focusLabel: string;
+  focusOptions: readonly string[];
+  nextStepOptions: readonly string[];
+  quickTopics: readonly string[];
+  messageLabel: string;
+  messagePlaceholder: string;
+  showAttachments: boolean;
+  attachmentLabel: string;
+  submitLabel: string;
+}
 
-const QUICK_TOPICS = [
-  "I need a website for my business",
-  "I want to improve our business tools",
-  "I'd like to ask a question first",
-] as const;
+const INQUIRY_TRACK_CONFIG: Record<InquiryType, InquiryTrackConfig> = {
+  enterprise_client: {
+    heading: "Start an Enterprise Project",
+    subheading:
+      "Scope a website, client portal, standalone mobile app, or workflow system for your organization.",
+    companyLabel: "Company / Organization",
+    companyPlaceholder: "Your company or institution name",
+    roleLabel: "Role / Department (optional)",
+    rolePlaceholder: "e.g. MD, Head of Ops, IT Director",
+    focusLabel: "Primary Solution Area",
+    focusOptions: [
+      "Websites & Web Apps",
+      "Client & E-Learning Portals",
+      "Standalone Mobile App (iOS & Android)",
+      "Workflow & Systems Automation",
+      "Digital Marketing & Visibility",
+      "IT Advisory & Cloud Care",
+    ],
+    nextStepOptions: [
+      "Schedule Executive Discovery Call",
+      "Request Tailored Proposal & Timeline",
+      "System Audit & IT Advisory",
+      "Ongoing Support / Retainer",
+    ],
+    quickTopics: [
+      "We need a modern company website or client portal",
+      "We want to build a standalone mobile app",
+      "We need to automate internal workflows & reporting",
+    ],
+    messageLabel: "Project goals & scope",
+    messagePlaceholder:
+      "Share what your organization wants to achieve, target users, or ideal launch timeline...",
+    showAttachments: true,
+    attachmentLabel: "Attach RFP, brief, or specification (optional)",
+    submitLabel: "Submit Enterprise Request",
+  },
+  founder: {
+    heading: "Build with 0906 for Your Startup",
+    subheading:
+      "Launch an MVP, standalone mobile app, or scalable web platform with senior product engineering.",
+    companyLabel: "Startup / Venture Name",
+    companyPlaceholder: "e.g. Acme Labs (or Stealth)",
+    roleLabel: "Your Role (optional)",
+    rolePlaceholder: "e.g. Founder, Co-Founder, Product Lead",
+    focusLabel: "What are you launching?",
+    focusOptions: [
+      "MVP Web Application",
+      "Standalone Mobile App (iOS & Android)",
+      "Customer Portal / Marketplace",
+      "Product Redesign & Scale",
+    ],
+    nextStepOptions: [
+      "Book a Product Discovery Call",
+      "Scope MVP & Launch Roadmap",
+      "Technical Co-Build Partnership",
+    ],
+    quickTopics: [
+      "We are launching a new digital product / MVP",
+      "We need a standalone iOS & Android mobile app",
+      "We need senior engineering to ship faster",
+    ],
+    messageLabel: "Tell us about your product",
+    messagePlaceholder:
+      "Describe what you're building, your current stage, and when you'd like to launch...",
+    showAttachments: true,
+    attachmentLabel: "Attach pitch deck or product brief (optional)",
+    submitLabel: "Start Founder Conversation",
+  },
+  investor: {
+    heading: "Investor & Strategic Partner Desk",
+    subheading:
+      "Connect with our leadership regarding institutional collaborations, delivery partnerships, or growth.",
+    companyLabel: "Firm / Organization",
+    companyPlaceholder: "Investment firm, institution, or partner name",
+    roleLabel: "Title / Position (optional)",
+    rolePlaceholder: "e.g. Managing Partner, Program Director",
+    focusLabel: "Partnership Focus",
+    focusOptions: [
+      "Strategic Delivery Partnership",
+      "Institutional / Enterprise Collaboration",
+      "Investment & Growth Inquiry",
+      "Joint Venture / Advisory",
+    ],
+    nextStepOptions: [
+      "Schedule Leadership Introduction",
+      "Request Company Profile & Credentials",
+      "Discuss Partnership Structure",
+    ],
+    quickTopics: [
+      "We'd like to explore a strategic delivery partnership",
+      "We'd like to discuss an institutional collaboration",
+      "We want to connect with 0906 Technologies leadership",
+    ],
+    messageLabel: "Partnership context",
+    messagePlaceholder:
+      "Share context on your organization and how you'd like to collaborate with 0906 Technologies...",
+    showAttachments: true,
+    attachmentLabel: "Attach partnership brief or deck (optional)",
+    submitLabel: "Send Partner Inquiry",
+  },
+  general: {
+    heading: "Send Us a Quick Message",
+    subheading:
+      "Have a general question, team training request, or need quick IT guidance? We'll reply promptly.",
+    companyLabel: "Organization (optional)",
+    companyPlaceholder: "Company or organization name",
+    roleLabel: "Role (optional)",
+    rolePlaceholder: "e.g. Team Lead, Coordinator",
+    focusLabel: "Inquiry Topic",
+    focusOptions: [
+      "General Question",
+      "Corporate Team Training",
+      "Website or Email Support",
+      "Media / Press",
+    ],
+    nextStepOptions: [
+      "Reply via Email",
+      "Quick Phone / WhatsApp Call",
+      "Schedule a 15-min Intro",
+    ],
+    quickTopics: [
+      "I'd like to ask a question first",
+      "We want 0906 Technologies to train our team",
+      "We need help with an existing website or system",
+    ],
+    messageLabel: "How can we help?",
+    messagePlaceholder:
+      "Describe your inquiry, training objective, or technical support request...",
+    showAttachments: false,
+    attachmentLabel: "Attach file (optional)",
+    submitLabel: "Send Message",
+  },
+  training: {
+    heading: "Request Corporate & Team Training",
+    subheading:
+      "Equip your staff with practical digital, product, and workflow training tailored to your organization.",
+    companyLabel: "Organization / Institution",
+    companyPlaceholder: "Company, church, or training institution name",
+    roleLabel: "Your Role (optional)",
+    rolePlaceholder: "e.g. HR Lead, Operations Manager, Director",
+    focusLabel: "Training Focus",
+    focusOptions: [
+      "Digital Tools & Team Productivity",
+      "Modern Web & Product Engineering",
+      "AI & Workflow Automation for Teams",
+      "Custom Curriculum / Workshop",
+    ],
+    nextStepOptions: [
+      "Schedule Training Discovery Call",
+      "Request Custom Training Syllabus",
+      "Book In-Person or Virtual Workshop",
+    ],
+    quickTopics: [
+      "We want 0906 Technologies to train our staff",
+      "We need a custom digital skills workshop",
+      "We'd like a training schedule and syllabus",
+    ],
+    messageLabel: "Team size & training goals",
+    messagePlaceholder:
+      "Tell us about your team size, preferred format (on-site or virtual), and what skills you want to build...",
+    showAttachments: true,
+    attachmentLabel: "Attach training brief or outline (optional)",
+    submitLabel: "Request Team Training",
+  },
+};
 
 export function ContactSection() {
   const searchParams = useSearchParams();
@@ -45,10 +214,12 @@ export function ContactSection() {
 
   const [inquiryType, setInquiryType] =
     useState<InquiryType>("enterprise_client");
+  const trackConfig = INQUIRY_TRACK_CONFIG[inquiryType];
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [company, setCompany] = useState("");
   const [roleTitle, setRoleTitle] = useState("");
+  const [focusArea, setFocusArea] = useState("");
   const [budgetTier, setBudgetTier] = useState("");
   const [phone, setPhone] = useState("");
   const [message, setMessage] = useState(() =>
@@ -125,6 +296,22 @@ export function ContactSection() {
     messageRef.current?.focus();
   };
 
+  const handleSelectInquiryType = (nextType: InquiryType) => {
+    if (nextType === inquiryType) return;
+    setInquiryType(nextType);
+    setCompany("");
+    setRoleTitle("");
+    setFocusArea("");
+    setBudgetTier("");
+    setMessage("");
+    setAttachments([]);
+    setUploadError(null);
+    setSubmitError(null);
+    setErrors({});
+    setTouched({});
+    idempotencyKeyRef.current = null;
+  };
+
   const handleReset = () => {
     setSubmittedRef(null);
     setSubmitError(null);
@@ -133,6 +320,7 @@ export function ContactSection() {
     setEmail("");
     setCompany("");
     setRoleTitle("");
+    setFocusArea("");
     setBudgetTier("");
     setPhone("");
     setMessage("");
@@ -141,6 +329,9 @@ export function ContactSection() {
     idempotencyKeyRef.current = null;
     setTouched({});
     setErrors({});
+    if (typeof window !== "undefined" && window.location.search) {
+      window.history.replaceState(null, "", "/contact");
+    }
   };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -241,6 +432,10 @@ export function ContactSection() {
             : `0906-${Date.now()}`;
       }
 
+      const composedMessage = focusArea
+        ? `[${trackConfig.focusLabel}: ${focusArea}]\n\n${message.trim()}`
+        : message.trim();
+
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: {
@@ -255,7 +450,7 @@ export function ContactSection() {
           roleTitle: roleTitle.trim(),
           budgetTier: budgetTier.trim(),
           phone: phone.trim(),
-          message: message.trim(),
+          message: composedMessage,
           attachmentIds: attachments.map((a) => a.attachmentId),
           idempotencyKey: idempotencyKeyRef.current,
           website,
@@ -281,6 +476,7 @@ export function ContactSection() {
       setEmail("");
       setCompany("");
       setRoleTitle("");
+      setFocusArea("");
       setBudgetTier("");
       setPhone("");
       setMessage("");
@@ -455,17 +651,17 @@ export function ContactSection() {
                     id="contact-form-heading"
                     className="text-xl font-semibold text-light"
                   >
-                    Send us a quick message
+                    {trackConfig.heading}
                   </h3>
                   <p className="mt-1 text-sm text-light-muted">
-                    Just share your name, email, and a short note. We&apos;ll
-                    take it from there.
+                    {trackConfig.subheading}
                   </p>
                 </div>
                 {(name ||
                   email ||
                   company ||
                   roleTitle ||
+                  focusArea ||
                   phone ||
                   budgetTier ||
                   message ||
@@ -512,11 +708,11 @@ export function ContactSection() {
                           type="button"
                           role="radio"
                           aria-checked={active}
-                          onClick={() => setInquiryType(opt.value)}
+                          onClick={() => handleSelectInquiryType(opt.value)}
                           className={
                             active
-                              ? "rounded-xl border border-signal bg-signal-soft px-3 py-2 font-mono text-[11px] font-semibold text-signal transition-colors"
-                              : "rounded-xl border border-line bg-canvas px-3 py-2 font-mono text-[11px] text-light-muted transition-colors hover:border-line-strong hover:text-light"
+                              ? "cursor-pointer rounded-xl border border-signal bg-signal-soft px-3 py-2 font-mono text-[11px] font-semibold text-signal transition-colors"
+                              : "cursor-pointer rounded-xl border border-line bg-canvas px-3 py-2 font-mono text-[11px] text-light-muted transition-colors hover:border-line-strong hover:text-light"
                           }
                         >
                           {opt.label}
@@ -619,7 +815,7 @@ export function ContactSection() {
                       htmlFor="contact-company"
                       className="block text-sm font-medium text-light"
                     >
-                      Company / Organization (optional)
+                      {trackConfig.companyLabel}
                     </label>
                     <input
                       id="contact-company"
@@ -629,7 +825,7 @@ export function ContactSection() {
                       value={company}
                       onChange={(e) => setCompany(e.target.value)}
                       className="mt-2 block min-h-12 w-full rounded-xl border border-line-strong bg-canvas px-4 py-2.5 text-base text-light placeholder:text-light-muted/60"
-                      placeholder="Organization name"
+                      placeholder={trackConfig.companyPlaceholder}
                     />
                   </div>
                   <div>
@@ -637,7 +833,7 @@ export function ContactSection() {
                       htmlFor="contact-role"
                       className="block text-sm font-medium text-light"
                     >
-                      Role / Title (optional)
+                      {trackConfig.roleLabel}
                     </label>
                     <input
                       id="contact-role"
@@ -647,9 +843,33 @@ export function ContactSection() {
                       value={roleTitle}
                       onChange={(e) => setRoleTitle(e.target.value)}
                       className="mt-2 block min-h-12 w-full rounded-xl border border-line-strong bg-canvas px-4 py-2.5 text-base text-light placeholder:text-light-muted/60"
-                      placeholder="e.g. Founder, CTO, Head of Ops"
+                      placeholder={trackConfig.rolePlaceholder}
                     />
                   </div>
+                </div>
+
+                {/* Tailored Solution / Focus Area per Inquiry Track */}
+                <div>
+                  <label
+                    htmlFor="contact-focus"
+                    className="block text-sm font-medium text-light"
+                  >
+                    {trackConfig.focusLabel} (optional)
+                  </label>
+                  <select
+                    id="contact-focus"
+                    name="focusArea"
+                    value={focusArea}
+                    onChange={(e) => setFocusArea(e.target.value)}
+                    className="mt-2 block min-h-12 w-full rounded-xl border border-line-strong bg-canvas px-4 py-2.5 text-base text-light"
+                  >
+                    <option value="">Select an option (optional)</option>
+                    {trackConfig.focusOptions.map((opt) => (
+                      <option key={opt} value={opt}>
+                        {opt}
+                      </option>
+                    ))}
+                  </select>
                 </div>
 
                 <div className="grid gap-5 sm:grid-cols-2">
@@ -658,7 +878,7 @@ export function ContactSection() {
                       htmlFor="contact-phone"
                       className="block text-sm font-medium text-light"
                     >
-                      Phone number (optional)
+                      Phone / WhatsApp (optional)
                     </label>
                     <input
                       id="contact-phone"
@@ -669,7 +889,7 @@ export function ContactSection() {
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       className="mt-2 block min-h-12 w-full rounded-xl border border-line-strong bg-canvas px-4 py-2.5 text-base text-light placeholder:text-light-muted/60"
-                      placeholder="If you'd prefer a quick call back"
+                      placeholder="If you'd prefer a quick call or WhatsApp"
                     />
                   </div>
                   <div>
@@ -677,7 +897,7 @@ export function ContactSection() {
                       htmlFor="contact-budget"
                       className="block text-sm font-medium text-light"
                     >
-                      Estimated budget (optional)
+                      Preferred next step (optional)
                     </label>
                     <select
                       id="contact-budget"
@@ -686,9 +906,10 @@ export function ContactSection() {
                       onChange={(e) => setBudgetTier(e.target.value)}
                       className="mt-2 block min-h-12 w-full rounded-xl border border-line-strong bg-canvas px-4 py-2.5 text-base text-light"
                     >
-                      {BUDGET_TIERS.map((tier) => (
-                        <option key={tier || "none"} value={tier}>
-                          {tier || "Select a range (optional)"}
+                      <option value="">Select an option (optional)</option>
+                      {trackConfig.nextStepOptions.map((tier) => (
+                        <option key={tier} value={tier}>
+                          {tier}
                         </option>
                       ))}
                     </select>
@@ -700,20 +921,20 @@ export function ContactSection() {
                     htmlFor="contact-message"
                     className="block text-sm font-medium text-light"
                   >
-                    How can we help?{" "}
+                    {trackConfig.messageLabel}{" "}
                     <span aria-hidden="true" className="text-rose-500">
                       *
                     </span>
                   </label>
 
-                  {/* Simple 1-click topic starters */}
+                  {/* Simple 1-click topic starters tailored to selected track */}
                   <div className="mt-2 flex flex-wrap gap-2">
-                    {QUICK_TOPICS.map((topic) => (
+                    {trackConfig.quickTopics.map((topic) => (
                       <button
                         key={topic}
                         type="button"
                         onClick={() => handleApplyTopic(topic)}
-                        className="rounded-full border border-line bg-surface-card px-3 py-1 text-xs text-light-muted transition-colors hover:border-signal hover:text-light"
+                        className="cursor-pointer rounded-full border border-line bg-surface-card px-3 py-1 text-xs text-light-muted transition-colors hover:border-signal hover:text-light"
                       >
                         + {topic}
                       </button>
@@ -740,7 +961,7 @@ export function ContactSection() {
                         : "contact-message-hint"
                     }
                     className="form-control mt-3 block w-full rounded-xl border border-line-strong bg-canvas px-4 py-3 text-base text-light placeholder:text-light-muted/60"
-                    placeholder="Write in your own words—for example, what your business needs or any questions you have..."
+                    placeholder={trackConfig.messagePlaceholder}
                   />
                   <p
                     id="contact-message-hint"
@@ -759,64 +980,66 @@ export function ContactSection() {
                   )}
                 </div>
 
-                {/* Optional Pitch Deck / RFP Upload */}
-                <div className="rounded-xl border border-dashed border-line-strong bg-canvas/60 p-4">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                      <p className="text-sm font-medium text-light">
-                        Attach RFP, brief, or pitch deck (optional)
-                      </p>
-                      <p className="text-xs text-light-muted">
-                        Direct encrypted upload to 0906 object storage (PDF,
-                        DOCX, PNG/JPG).
-                      </p>
+                {/* Optional Pitch Deck / RFP Upload (shown for project & partner tracks) */}
+                {trackConfig.showAttachments && (
+                  <div className="rounded-xl border border-dashed border-line-strong bg-canvas/60 p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <p className="text-sm font-medium text-light">
+                          {trackConfig.attachmentLabel}
+                        </p>
+                        <p className="text-xs text-light-muted">
+                          Direct encrypted upload to 0906 object storage (PDF,
+                          DOCX, PNG/JPG).
+                        </p>
+                      </div>
+                      <label className="cursor-pointer rounded-lg border border-line bg-surface px-3.5 py-2 font-mono text-xs font-semibold text-light transition-colors hover:border-signal hover:text-signal">
+                        <span>{uploadingFile ? "Uploading..." : "Choose File"}</span>
+                        <input
+                          type="file"
+                          disabled={uploadingFile}
+                          onChange={handleFileChange}
+                          className="sr-only"
+                          accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg"
+                        />
+                      </label>
                     </div>
-                    <label className="cursor-pointer rounded-lg border border-line bg-surface px-3.5 py-2 font-mono text-xs font-semibold text-light transition-colors hover:border-signal hover:text-signal">
-                      <span>{uploadingFile ? "Uploading..." : "Choose File"}</span>
-                      <input
-                        type="file"
-                        disabled={uploadingFile}
-                        onChange={handleFileChange}
-                        className="sr-only"
-                        accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg"
-                      />
-                    </label>
-                  </div>
 
-                  {uploadError && (
-                    <p className="mt-2 text-xs text-rose-400">{uploadError}</p>
-                  )}
+                    {uploadError && (
+                      <p className="mt-2 text-xs text-rose-400">{uploadError}</p>
+                    )}
 
-                  {attachments.length > 0 && (
-                    <ul className="mt-3 space-y-1.5">
-                      {attachments.map((att) => (
-                        <li
-                          key={att.attachmentId}
-                          className="flex items-center justify-between rounded-lg border border-line bg-surface px-3 py-1.5 text-xs"
-                        >
-                          <span className="truncate font-mono text-light">
-                            ✓ {att.filename} (
-                            {Math.max(1, Math.round(att.sizeBytes / 1024))} KB)
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setAttachments((prev) =>
-                                prev.filter(
-                                  (item) =>
-                                    item.attachmentId !== att.attachmentId
-                                )
-                              )
-                            }
-                            className="ml-3 font-mono text-[11px] text-light-muted hover:text-rose-400"
+                    {attachments.length > 0 && (
+                      <ul className="mt-3 space-y-1.5">
+                        {attachments.map((att) => (
+                          <li
+                            key={att.attachmentId}
+                            className="flex items-center justify-between rounded-lg border border-line bg-surface px-3 py-1.5 text-xs"
                           >
-                            Remove
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
+                            <span className="truncate font-mono text-light">
+                              ✓ {att.filename} (
+                              {Math.max(1, Math.round(att.sizeBytes / 1024))} KB)
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setAttachments((prev) =>
+                                  prev.filter(
+                                    (item) =>
+                                      item.attachmentId !== att.attachmentId
+                                  )
+                                )
+                              }
+                              className="ml-3 font-mono text-[11px] text-light-muted hover:text-rose-400"
+                            >
+                              Remove
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                )}
 
                 {submitError && (
                   <div
@@ -835,7 +1058,7 @@ export function ContactSection() {
                     size="lg"
                     disabled={submitting}
                   >
-                    {submitting ? "Sending..." : "Send Message →"}
+                    {submitting ? "Sending..." : `${trackConfig.submitLabel} →`}
                   </Button>
 
                   <span className="text-xs text-light-muted">
