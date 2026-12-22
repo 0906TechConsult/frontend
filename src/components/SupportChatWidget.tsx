@@ -15,6 +15,72 @@ const QUICK_TOPICS = [
   "Pricing & Timelines",
 ] as const;
 
+function WhatsAppIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      className={cn("h-3.5 w-3.5 shrink-0", className)}
+    >
+      <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2Zm5.75 14.08c-.24.68-1.4 1.3-1.95 1.38-.51.07-1.15.1-1.85-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.27-5.06-4.47-.15-.2-1.21-1.61-1.21-3.07 0-1.46.76-2.18 1.03-2.48.27-.3.59-.37.79-.37.2 0 .39 0 .56.01.18.01.42-.07.66.5.24.59.83 2.03.9 2.18.08.15.13.32.03.52-.1.2-.15.32-.3.5-.15.17-.31.38-.44.51-.15.15-.3.31-.13.61.17.3.76 1.26 1.64 2.04 1.13 1.01 2.08 1.32 2.38 1.47.3.15.47.12.64-.07.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.72.81 2.01.96.3.15.49.22.56.34.07.13.07.72-.17 1.4Z" />
+    </svg>
+  );
+}
+
+function ChatBubbleIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={cn("h-4 w-4 shrink-0", className)}
+    >
+      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z" />
+    </svg>
+  );
+}
+
+function SendPaperPlaneIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={cn("h-3.5 w-3.5 shrink-0", className)}
+    >
+      <path d="M22 2 11 13" />
+      <path d="m22 2-7 20-4-9-9-4Z" />
+    </svg>
+  );
+}
+
+function RefreshIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={cn("h-3.5 w-3.5 shrink-0", className)}
+    >
+      <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+      <path d="M21 3v6h-6" />
+    </svg>
+  );
+}
+
 export function SupportChatWidget() {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
@@ -32,35 +98,38 @@ export function SupportChatWidget() {
 
   const isPortalRoute = pathname?.startsWith("/portal") ?? false;
 
-  const initSession = useCallback(async () => {
-    if (thread) return;
-    try {
-      const savedToken =
-        typeof window !== "undefined"
-          ? window.localStorage.getItem(STORAGE_KEY) ?? ""
-          : "";
-      const res = await fetch("/api/chat/session", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ visitorToken: savedToken }),
-      });
-      const json = (await res.json()) as {
-        ok?: boolean;
-        thread?: ChatThreadDetail;
-      };
-      if (json.ok && json.thread) {
-        setThread(json.thread);
-        if (json.thread.conversation.visitor_token) {
-          window.localStorage.setItem(
-            STORAGE_KEY,
-            json.thread.conversation.visitor_token
-          );
+  const initSession = useCallback(
+    async (forceFresh = false) => {
+      if (thread && !forceFresh) return;
+      try {
+        const savedToken =
+          !forceFresh && typeof window !== "undefined"
+            ? window.localStorage.getItem(STORAGE_KEY) ?? ""
+            : "";
+        const res = await fetch("/api/chat/session", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ visitorToken: savedToken }),
+        });
+        const json = (await res.json()) as {
+          ok?: boolean;
+          thread?: ChatThreadDetail;
+        };
+        if (json.ok && json.thread) {
+          setThread(json.thread);
+          if (json.thread.conversation.visitor_token) {
+            window.localStorage.setItem(
+              STORAGE_KEY,
+              json.thread.conversation.visitor_token
+            );
+          }
         }
+      } catch {
+        // Handled gracefully on retry
       }
-    } catch {
-      // Handled gracefully when user retries sending
-    }
-  }, [thread]);
+    },
+    [thread]
+  );
 
   const handleToggle = () => {
     const nextOpen = !isOpen;
@@ -68,6 +137,16 @@ export function SupportChatWidget() {
     if (nextOpen && !thread) {
       void initSession();
     }
+  };
+
+  const handleResetChat = () => {
+    if (typeof window !== "undefined") {
+      window.localStorage.removeItem(STORAGE_KEY);
+    }
+    setThread(null);
+    setShowEscalation(false);
+    setEscError("");
+    void initSession(true);
   };
 
   // Real-time SSE stream for live agent replies
@@ -99,7 +178,7 @@ export function SupportChatWidget() {
           });
         }
       } catch {
-        // Ignore heartbeat / malformed frames
+        // Ignore heartbeat frames
       }
     };
 
@@ -112,7 +191,7 @@ export function SupportChatWidget() {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
-  }, [thread?.messages.length, showEscalation, isOpen]);
+  }, [thread?.messages.length, showEscalation, isOpen, isSending]);
 
   const sendMessage = async (text: string) => {
     const trimmed = text.trim();
@@ -122,7 +201,8 @@ export function SupportChatWidget() {
     if (!activeToken) {
       await initSession();
       activeToken =
-        window.localStorage.getItem(STORAGE_KEY) ?? `local_${crypto.randomUUID()}`;
+        window.localStorage.getItem(STORAGE_KEY) ??
+        `local_${crypto.randomUUID()}`;
     }
 
     const optimisticMsg: ChatMessage = {
@@ -135,9 +215,7 @@ export function SupportChatWidget() {
     };
 
     setThread((prev) =>
-      prev
-        ? { ...prev, messages: [...prev.messages, optimisticMsg] }
-        : prev
+      prev ? { ...prev, messages: [...prev.messages, optimisticMsg] } : prev
     );
     setInput("");
     setIsSending(true);
@@ -196,7 +274,9 @@ export function SupportChatWidget() {
         thread?: ChatThreadDetail;
       };
       if (!res.ok || !json.ok) {
-        setEscError(json.error ?? "Unable to connect right now. Try WhatsApp below.");
+        setEscError(
+          json.error ?? "Unable to connect right now. Try WhatsApp below."
+        );
         return;
       }
       if (json.thread) {
@@ -204,7 +284,9 @@ export function SupportChatWidget() {
       }
       setShowEscalation(false);
     } catch {
-      setEscError("Connection issue. You can continue directly on WhatsApp below.");
+      setEscError(
+        "Connection issue. You can continue directly on WhatsApp below."
+      );
     } finally {
       setIsEscalating(false);
     }
@@ -236,38 +318,49 @@ export function SupportChatWidget() {
         <div
           role="dialog"
           aria-label="0906 Technologies Live Support"
-          className="mb-3 flex h-[32rem] w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-lg"
+          className="panel-fade-in mb-3 flex h-[33rem] w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-2xl border border-line-strong bg-surface shadow-xl"
         >
-          {/* Header */}
+          {/* Executive Header */}
           <div className="flex items-center justify-between border-b border-line bg-canvas px-4 py-3.5">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-signal font-mono text-[10px] font-bold text-white">
-                0906
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-signal text-white">
+                <ChatBubbleIcon className="h-4 w-4" />
               </span>
               <div>
-                <p className="text-xs font-semibold text-light">
+                <p className="text-xs font-semibold tracking-tight text-light">
                   0906 Live Support
                 </p>
                 <p className="flex items-center gap-1.5 font-mono text-[10px] text-emerald">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald" />
+                  <span className="status-dot-pulse h-1.5 w-1.5 rounded-full bg-emerald" />
                   {statusLabel}
                 </p>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={() => setIsOpen(false)}
-              aria-label="Close support chat"
-              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-line text-xs text-light-muted transition-colors hover:border-line-strong hover:text-light"
-            >
-              ✕
-            </button>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={handleResetChat}
+                title="Start new conversation"
+                aria-label="Start new conversation"
+                className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-line text-light-muted transition-colors hover:border-line-strong hover:text-light"
+              >
+                <RefreshIcon />
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsOpen(false)}
+                aria-label="Close support chat"
+                className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-line text-xs text-light-muted transition-colors hover:border-line-strong hover:text-light"
+              >
+                ✕
+              </button>
+            </div>
           </div>
 
           {/* Messages */}
           <div
             ref={scrollRef}
-            className="flex-1 space-y-3 overflow-y-auto px-4 py-4"
+            className="flex-1 space-y-3.5 overflow-y-auto px-4 py-4"
           >
             {(thread?.messages ?? []).map((msg) => {
               const isVisitor = msg.sender_type === "visitor";
@@ -276,7 +369,7 @@ export function SupportChatWidget() {
                 return (
                   <div
                     key={msg.id}
-                    className="rounded-lg border border-emerald/25 bg-emerald/10 px-3 py-2 text-center text-[11px] text-emerald"
+                    className="rounded-xl border border-emerald/25 bg-emerald/10 px-3 py-2 text-center text-[11px] text-emerald"
                   >
                     {msg.body}
                   </div>
@@ -290,9 +383,16 @@ export function SupportChatWidget() {
                     isVisitor ? "items-end" : "items-start"
                   )}
                 >
-                  <span className="mb-1 font-mono text-[9px] tracking-wider text-light-muted uppercase">
-                    {msg.sender_name}
-                  </span>
+                  <div className="mb-1 flex items-center gap-1.5 font-mono text-[9px] tracking-wider text-light-muted uppercase">
+                    <span>{msg.sender_name}</span>
+                    <span>•</span>
+                    <span>
+                      {new Date(msg.created_at).toLocaleTimeString([], {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
+                    </span>
+                  </div>
                   <div
                     className={cn(
                       "max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed",
@@ -302,12 +402,36 @@ export function SupportChatWidget() {
                     )}
                   >
                     {msg.body}
+                    {msg.metadata?.suggest_escalation &&
+                      thread?.conversation.status === "bot" &&
+                      !showEscalation && (
+                        <button
+                          type="button"
+                          onClick={() => setShowEscalation(true)}
+                          className="mt-2 block cursor-pointer font-mono text-[10px] font-semibold text-signal uppercase hover:underline"
+                        >
+                          Connect with Live Agent &rarr;
+                        </button>
+                      )}
                   </div>
                 </div>
               );
             })}
 
-            {/* Quick Topic Chips (shown early in bot mode) */}
+            {isSending && (
+              <div className="flex flex-col items-start">
+                <span className="mb-1 font-mono text-[9px] tracking-wider text-light-muted uppercase">
+                  0906 Concierge
+                </span>
+                <div className="flex items-center gap-1 rounded-2xl rounded-bl-sm border border-line bg-canvas px-3.5 py-2.5">
+                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-light-muted" />
+                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-light-muted [animation-delay:150ms]" />
+                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-light-muted [animation-delay:300ms]" />
+                </div>
+              </div>
+            )}
+
+            {/* Quick Topic Chips */}
             {(thread?.messages.length ?? 0) <= 2 &&
               thread?.conversation.status === "bot" && (
                 <div className="flex flex-wrap gap-1.5 pt-1">
@@ -408,7 +532,8 @@ export function SupportChatWidget() {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 rounded-full border border-emerald/30 bg-emerald/10 px-2.5 py-1 font-mono text-[10px] font-semibold text-emerald transition-colors hover:bg-emerald/20"
             >
-              WhatsApp &nearr;
+              <WhatsAppIcon />
+              <span>WhatsApp</span>
             </a>
           </div>
 
@@ -431,9 +556,11 @@ export function SupportChatWidget() {
             <button
               type="submit"
               disabled={isSending || !input.trim()}
-              className="cursor-pointer rounded-xl bg-signal px-3.5 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+              aria-label="Send message"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-signal px-3.5 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
             >
-              Send
+              <span>Send</span>
+              <SendPaperPlaneIcon />
             </button>
           </form>
         </div>
@@ -445,9 +572,13 @@ export function SupportChatWidget() {
         onClick={handleToggle}
         aria-expanded={isOpen}
         aria-label="Open live support chat"
-        className="flex cursor-pointer items-center gap-2.5 rounded-full border border-line-strong bg-surface px-4 py-2.5 text-xs font-semibold text-light shadow-md transition-transform hover:scale-[1.02]"
+        className="flex cursor-pointer items-center gap-2.5 rounded-full border border-line-strong bg-surface px-4 py-2.5 text-xs font-semibold text-light shadow-lg transition-transform hover:scale-[1.02]"
       >
-        <span className="h-2 w-2 rounded-full bg-emerald" />
+        <span className="relative flex h-2 w-2">
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald opacity-75" />
+          <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald" />
+        </span>
+        <ChatBubbleIcon className="h-4 w-4 text-signal" />
         <span>{isOpen ? "Hide Support" : "Live Support"}</span>
       </button>
     </div>
