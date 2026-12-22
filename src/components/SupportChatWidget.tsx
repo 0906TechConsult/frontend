@@ -318,7 +318,7 @@ export function SupportChatWidget() {
         <div
           role="dialog"
           aria-label="0906 Technologies Live Support"
-          className="panel-fade-in mb-3 flex h-[33rem] w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-2xl border border-line-strong bg-surface shadow-xl"
+          className="panel-fade-in mb-3 flex h-132 w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-2xl border border-line-strong bg-surface shadow-xl"
         >
           {/* Executive Header */}
           <div className="flex items-center justify-between border-b border-line bg-canvas px-4 py-3.5">
