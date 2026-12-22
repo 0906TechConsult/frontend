@@ -91,20 +91,23 @@ export function AuditTab({ onError }: { onError: (msg: string) => void }) {
     return () => window.clearTimeout(timer);
   }, [searchInput]);
 
+  const buildAuditQuery = useCallback(() => {
+    const params = new URLSearchParams({
+      limit: String(PAGE_SIZE),
+      offset: String(offset),
+    });
+    if (resourceFilter) params.set("resource_type", resourceFilter);
+    if (debouncedQuery) params.set("q", debouncedQuery);
+    return `audit-logs?${params.toString()}`;
+  }, [offset, resourceFilter, debouncedQuery]);
+
   const loadLogs = useCallback(async () => {
     setLoading(true);
     try {
-      const params = new URLSearchParams({
-        limit: String(PAGE_SIZE),
-        offset: String(offset),
-      });
-      if (resourceFilter) params.set("resource_type", resourceFilter);
-      if (debouncedQuery) params.set("q", debouncedQuery);
-
       const res = await adminApi<{
         audit_logs: AuditLogRecord[];
         total?: number;
-      }>(`audit-logs?${params.toString()}`);
+      }>(buildAuditQuery());
 
       const rows = res.audit_logs ?? [];
       setAuditLogs(rows);
@@ -116,11 +119,33 @@ export function AuditTab({ onError }: { onError: (msg: string) => void }) {
     } finally {
       setLoading(false);
     }
-  }, [offset, resourceFilter, debouncedQuery, onError]);
+  }, [buildAuditQuery, onError]);
 
   useEffect(() => {
-    void loadLogs();
-  }, [loadLogs]);
+    let active = true;
+    adminApi<{
+      audit_logs: AuditLogRecord[];
+      total?: number;
+    }>(buildAuditQuery())
+      .then((res) => {
+        if (!active) return;
+        const rows = res.audit_logs ?? [];
+        setAuditLogs(rows);
+        setTotal(typeof res.total === "number" ? res.total : rows.length);
+      })
+      .catch((err) => {
+        if (!active) return;
+        onError(
+          err instanceof Error ? err.message : "Failed to load audit logs."
+        );
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [buildAuditQuery, onError]);
 
   const stats = useMemo(() => {
     const actors = new Set<string>();
@@ -496,33 +521,14 @@ export function AuditTab({ onError }: { onError: (msg: string) => void }) {
       <PortalModal
         open={Boolean(selectedLog)}
         onClose={() => setSelectedLog(null)}
-        title="Audit Event Forensics"
-        subtitle={
+        eyebrow="Forensic Ledger"
+        title="Audit Event Details"
+        description={
           selectedLog
             ? `${selectedLog.action} • ${new Date(selectedLog.created_at).toISOString()}`
             : undefined
         }
         maxWidthClass="max-w-2xl"
-        footer={
-          <div className="flex w-full items-center justify-between gap-3">
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              onClick={() => void handleCopyPayload()}
-            >
-              {copiedPayload ? "Copied JSON" : "Copy Full JSON"}
-            </Button>
-            <Button
-              type="button"
-              variant="primary"
-              size="sm"
-              onClick={() => setSelectedLog(null)}
-            >
-              Close
-            </Button>
-          </div>
-        }
       >
         {selectedLog && (
           <div className="space-y-4">
@@ -588,6 +594,25 @@ export function AuditTab({ onError }: { onError: (msg: string) => void }) {
                   ? JSON.stringify(selectedLog.changes, null, 2)
                   : "// No additional mutation diff recorded"}
               </pre>
+            </div>
+
+            <div className="flex items-center justify-between gap-3 border-t border-line pt-4">
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => void handleCopyPayload()}
+              >
+                {copiedPayload ? "Copied JSON" : "Copy Full JSON"}
+              </Button>
+              <Button
+                type="button"
+                variant="primary"
+                size="sm"
+                onClick={() => setSelectedLog(null)}
+              >
+                Close
+              </Button>
             </div>
           </div>
         )}

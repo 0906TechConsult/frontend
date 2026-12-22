@@ -18,6 +18,7 @@ import { InquiriesTab } from "./InquiriesTab";
 import { LiveSupportTab } from "./LiveSupportTab";
 import { MarketingTab } from "./MarketingTab";
 import { OnboardingTab } from "./OnboardingTab";
+import { OperationsTab } from "./OperationsTab";
 import { OverviewTab } from "./OverviewTab";
 import { ConfirmActionModal } from "./PortalModal";
 import { SessionTimeoutGuard } from "./SessionTimeoutGuard";
@@ -42,6 +43,7 @@ export type PortalTab =
   | "inquiries"
   | "support"
   | "onboarding"
+  | "operations"
   | "financials"
   | "reports"
   | "marketing"
@@ -72,8 +74,8 @@ const ALL_ROLES: UserRole[] = [
 ];
 
 const ROLE_LABELS: Record<UserRole, string> = {
-  super_admin: "Super Admin",
-  admin: "Admin",
+  super_admin: "CEO / MD",
+  admin: "General Manager",
   account_manager: "Account Manager",
   support: "Customer Support",
   staff: "Staff",
@@ -89,6 +91,12 @@ const NAV_GROUPS: NavGroup[] = [
         id: "onboarding",
         label: "Clients & Onboarding",
         icon: OnboardingIcon,
+        roles: ["super_admin", "admin", "account_manager"],
+      },
+      {
+        id: "operations",
+        label: "Managed Operations",
+        icon: OverviewIcon,
         roles: ["super_admin", "admin", "account_manager"],
       },
       { id: "inquiries", label: "Inquiries", icon: InboxIcon, roles: ALL_ROLES },
@@ -159,6 +167,7 @@ const TAB_LABELS: Record<PortalTab, string> = {
   inquiries: "Inquiries",
   support: "Live Support & WhatsApp",
   onboarding: "Clients & Onboarding",
+  operations: "Managed Operations & Monitoring",
   financials: "Financials & Ledger",
   reports: "Reports & Analytics",
   marketing: "Email Marketing",
@@ -172,6 +181,7 @@ const ROLE_ALLOWED_TABS: Record<UserRole, Set<PortalTab>> = {
   super_admin: new Set<PortalTab>([
     "overview",
     "onboarding",
+    "operations",
     "inquiries",
     "support",
     "financials",
@@ -185,6 +195,7 @@ const ROLE_ALLOWED_TABS: Record<UserRole, Set<PortalTab>> = {
   admin: new Set<PortalTab>([
     "overview",
     "onboarding",
+    "operations",
     "inquiries",
     "support",
     "financials",
@@ -198,6 +209,7 @@ const ROLE_ALLOWED_TABS: Record<UserRole, Set<PortalTab>> = {
   account_manager: new Set<PortalTab>([
     "overview",
     "onboarding",
+    "operations",
     "inquiries",
     "support",
     "reports",
@@ -559,6 +571,13 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
           )}
           {tab === "onboarding" && canAccessTab(user.role, "onboarding") && (
             <OnboardingTab onError={handleError} />
+          )}
+          {tab === "operations" && canAccessTab(user.role, "operations") && (
+            <OperationsTab
+              userRole={user.role}
+              onError={handleError}
+              onSuccess={handleSuccess}
+            />
           )}
           {tab === "financials" && canAccessTab(user.role, "financials") && (
             <FinancialsTab onError={handleError} />

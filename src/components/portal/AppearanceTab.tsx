@@ -8,11 +8,11 @@ import {
   type ThemePreference,
 } from "@/components/ui/ThemeToggle";
 import type {
+  AuthUser,
   CompanySetting,
   EmailBrandingSetting,
   SecurityPolicySetting,
   SiteSettingsMap,
-  UserProfile,
 } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 import { validateStrictEmail } from "@/lib/validation";
@@ -62,7 +62,7 @@ export function AppearanceTab({
   onError,
   onSuccess,
 }: {
-  user?: UserProfile | null;
+  user?: AuthUser | null;
   onError?: (msg: string) => void;
   onSuccess?: (msg: string) => void;
 }) {
@@ -98,51 +98,54 @@ export function AppearanceTab({
   const [strictVerification, setStrictVerification] = useState(true);
   const [enforceStaffInvites, setEnforceStaffInvites] = useState(true);
 
-  const loadSettings = useCallback(async () => {
+  const applySettingsPayload = useCallback((settings: SiteSettingsMap) => {
+    const company = settings.company as CompanySetting | undefined;
+    const branding = settings.email_branding as
+      | EmailBrandingSetting
+      | undefined;
+    const security = settings.security_policy as
+      | SecurityPolicySetting
+      | undefined;
+
+    if (company) {
+      if (company.name) setCompanyName(company.name);
+      if (company.email) setCompanyEmail(company.email);
+      if (company.tagline) setCompanyTagline(company.tagline);
+      if (Array.isArray(company.locations) && company.locations.length > 0) {
+        setCompanyLocations(company.locations.join(" • "));
+      }
+    }
+    if (branding) {
+      if (branding.company_legal_name) {
+        setLegalEntityName(branding.company_legal_name);
+      }
+      if (branding.compliance_note) {
+        setComplianceNote(branding.compliance_note);
+      }
+    }
+    if (security) {
+      if (typeof security.idle_timeout_minutes === "number") {
+        setIdleTimeoutMinutes(security.idle_timeout_minutes);
+      }
+      if (typeof security.audit_retention_days === "number") {
+        setAuditRetentionDays(security.audit_retention_days);
+      }
+      if (typeof security.strict_contact_verification === "boolean") {
+        setStrictVerification(security.strict_contact_verification);
+      }
+      if (typeof security.enforce_staff_invites === "boolean") {
+        setEnforceStaffInvites(security.enforce_staff_invites);
+      }
+    }
+  }, []);
+
+  const reloadSettings = useCallback(async () => {
     setLoading(true);
     try {
       const res = await adminApi<{ settings: SiteSettingsMap }>(
         "site-settings"
       );
-      const settings = res.settings ?? {};
-      const company = settings.company as CompanySetting | undefined;
-      const branding = settings.email_branding as
-        | EmailBrandingSetting
-        | undefined;
-      const security = settings.security_policy as
-        | SecurityPolicySetting
-        | undefined;
-
-      if (company) {
-        if (company.name) setCompanyName(company.name);
-        if (company.email) setCompanyEmail(company.email);
-        if (company.tagline) setCompanyTagline(company.tagline);
-        if (Array.isArray(company.locations) && company.locations.length > 0) {
-          setCompanyLocations(company.locations.join(" • "));
-        }
-      }
-      if (branding) {
-        if (branding.company_legal_name) {
-          setLegalEntityName(branding.company_legal_name);
-        }
-        if (branding.compliance_note) {
-          setComplianceNote(branding.compliance_note);
-        }
-      }
-      if (security) {
-        if (typeof security.idle_timeout_minutes === "number") {
-          setIdleTimeoutMinutes(security.idle_timeout_minutes);
-        }
-        if (typeof security.audit_retention_days === "number") {
-          setAuditRetentionDays(security.audit_retention_days);
-        }
-        if (typeof security.strict_contact_verification === "boolean") {
-          setStrictVerification(security.strict_contact_verification);
-        }
-        if (typeof security.enforce_staff_invites === "boolean") {
-          setEnforceStaffInvites(security.enforce_staff_invites);
-        }
-      }
+      applySettingsPayload(res.settings ?? {});
     } catch (err) {
       onError?.(
         err instanceof Error
@@ -152,11 +155,30 @@ export function AppearanceTab({
     } finally {
       setLoading(false);
     }
-  }, [onError]);
+  }, [applySettingsPayload, onError]);
 
   useEffect(() => {
-    void loadSettings();
-  }, [loadSettings]);
+    let active = true;
+    adminApi<{ settings: SiteSettingsMap }>("site-settings")
+      .then((res) => {
+        if (!active) return;
+        applySettingsPayload(res.settings ?? {});
+      })
+      .catch((err) => {
+        if (!active) return;
+        onError?.(
+          err instanceof Error
+            ? err.message
+            : "Failed to load governance settings."
+        );
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [applySettingsPayload, onError]);
 
   const handleSaveOrganization = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -395,7 +417,7 @@ export function AppearanceTab({
                 type="button"
                 variant="secondary"
                 size="sm"
-                onClick={() => void loadSettings()}
+                onClick={() => void reloadSettings()}
                 disabled={loading || savingOrg}
               >
                 Reset Changes
@@ -558,7 +580,7 @@ export function AppearanceTab({
                     {user.role.replace("_", " ")}
                   </span>
                   <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[10px] uppercase text-emerald-400">
-                    {user.email_verified ? "Verified" : "Unverified"}
+                    {user.is_active ? "Active" : "Pending"}
                   </span>
                 </div>
               </div>
