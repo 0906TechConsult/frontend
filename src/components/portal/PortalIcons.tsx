@@ -190,3 +190,22 @@ export function ReportsIcon({ className }: IconProps) {
     </svg>
   );
 }
+
+export function SupportChatIcon({ className }: IconProps) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={cn("h-4.5 w-4.5 shrink-0", className)}
+    >
+      <path d="M3.5 5.5A2 2 0 0 1 5.5 3.5h9a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H8l-4 3v-3a2 2 0 0 1-.5-1.35Z" />
+      <path d="M7 8.5h6" />
+      <path d="M7 11.2h4" />
+    </svg>
+  );
+}

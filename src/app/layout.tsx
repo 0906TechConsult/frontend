@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { SupportChatWidget } from "@/components/SupportChatWidget";
 import { CustomCursor } from "@/components/ui/CustomCursor";
 import { COMPANY_PROFILE } from "@/data/company";
 import "./globals.css";
@@ -86,6 +88,9 @@ export default function RootLayout({
         </a>
         <CustomCursor />
         {children}
+        <Suspense fallback={null}>
+          <SupportChatWidget />
+        </Suspense>
       </body>
     </html>
   );

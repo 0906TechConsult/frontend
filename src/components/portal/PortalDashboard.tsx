@@ -14,6 +14,7 @@ import { AuditTab } from "./AuditTab";
 import { CmsTab } from "./CmsTab";
 import { FinancialsTab } from "./FinancialsTab";
 import { InquiriesTab } from "./InquiriesTab";
+import { LiveSupportTab } from "./LiveSupportTab";
 import { MarketingTab } from "./MarketingTab";
 import { OnboardingTab } from "./OnboardingTab";
 import { OverviewTab } from "./OverviewTab";
@@ -27,6 +28,7 @@ import {
   OnboardingIcon,
   OverviewIcon,
   ReportsIcon,
+  SupportChatIcon,
   UsersIcon,
 } from "./PortalIcons";
 import { ReportsTab } from "./ReportsTab";
@@ -35,6 +37,7 @@ import { UsersTab } from "./UsersTab";
 export type PortalTab =
   | "overview"
   | "inquiries"
+  | "support"
   | "onboarding"
   | "financials"
   | "reports"
@@ -68,6 +71,7 @@ const NAV_GROUPS: NavGroup[] = [
         adminOnly: true,
       },
       { id: "inquiries", label: "Inquiries", icon: InboxIcon },
+      { id: "support", label: "Live Support", icon: SupportChatIcon },
       {
         id: "financials",
         label: "Financials",
@@ -105,6 +109,7 @@ const NAV_GROUPS: NavGroup[] = [
 const TAB_LABELS: Record<PortalTab, string> = {
   overview: "Executive Overview",
   inquiries: "Inquiries",
+  support: "Live Support & WhatsApp",
   onboarding: "Clients & Onboarding",
   financials: "Financials & Ledger",
   reports: "Reports & Analytics",
@@ -357,6 +362,7 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
             />
           )}
           {tab === "inquiries" && <InquiriesTab onError={handleError} />}
+          {tab === "support" && <LiveSupportTab onError={handleError} />}
           {tab === "onboarding" && isAdmin && (
             <OnboardingTab onError={handleError} />
           )}
