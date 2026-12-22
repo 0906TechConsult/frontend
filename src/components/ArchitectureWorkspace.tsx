@@ -1,69 +1,65 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { ButtonLink } from "@/components/ui/Button";
 import { ArrowRightIcon, CheckIcon } from "@/components/ui/Icons";
 import { Reveal } from "@/components/ui/Reveal";
 import { Section, SectionHeader } from "@/components/ui/Section";
-import { PROCESS_TABS } from "@/data/company";
 import { cn } from "@/lib/cn";
 
 const DELIVERY_STAGES = [
   {
     name: "Discovery",
-    cadence: "Stage 01 • Alignment",
-    tagline: "Align on commercial goals",
+    step: "01",
+    tagline: "Align on business goals",
     summary:
-      "We clarify your business objectives, customer needs, and operational priorities before proposing a solution.",
-    deliverable: "Clear scope & priority roadmap",
+      "We clarify your priorities, customer journey, and commercial targets before proposing a solution.",
+    deliverable: "Clear scope & roadmap",
   },
   {
     name: "Blueprint",
-    cadence: "Stage 02 • Architecture",
-    tagline: "Plan & design with clarity",
+    step: "02",
+    tagline: "Design with clarity",
     summary:
-      "You review the layout, key features, and milestone schedule upfront with zero surprises.",
+      "Review the layout, key features, and milestone schedule upfront with zero surprises.",
     deliverable: "Design blueprint & timeline",
   },
   {
     name: "Delivery",
-    cadence: "Stage 03 • Execution",
-    tagline: "Build in transparent sprints",
+    step: "03",
+    tagline: "Build in weekly sprints",
     summary:
       "Weekly progress updates with live previews your leadership team can test anytime.",
-    deliverable: "Live previews & weekly updates",
+    deliverable: "Weekly live previews",
   },
   {
     name: "Launch & Care",
-    cadence: "Stage 04 • Ownership",
-    tagline: "Go live with confidence",
+    step: "04",
+    tagline: "Go live with ownership",
     summary:
-      "Smooth go-live, full ownership handover, and dependable ongoing support as your business grows.",
-    deliverable: "Launch, handover & ongoing care",
+      "Smooth launch, full asset handover, and dependable support as your organization scales.",
+    deliverable: "Full ownership & support",
+  },
+] as const;
+
+const CORE_GUARANTEES = [
+  {
+    title: "100% Client Ownership",
+    detail: "Your code, domains, and cloud accounts belong completely to you.",
+  },
+  {
+    title: "Plain-English Updates",
+    detail: "Weekly progress framed around business outcomes, never jargon.",
+  },
+  {
+    title: "Registered Accountability",
+    detail: "Operated by 0906 Technologies (CAC BN 10046051) with direct care.",
   },
 ] as const;
 
 export function ArchitectureWorkspace() {
   const [activeStage, setActiveStage] = useState(0);
-  const [activeTabIdx, setActiveTabIdx] = useState(0);
-  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
-
   const currentStage = DELIVERY_STAGES[activeStage];
-  const currentTab = PROCESS_TABS[activeTabIdx];
-
-  const handleKeyDown = (e: React.KeyboardEvent, idx: number) => {
-    if (e.key === "ArrowRight") {
-      e.preventDefault();
-      const next = (idx + 1) % PROCESS_TABS.length;
-      setActiveTabIdx(next);
-      tabRefs.current[next]?.focus();
-    } else if (e.key === "ArrowLeft") {
-      e.preventDefault();
-      const prev = (idx - 1 + PROCESS_TABS.length) % PROCESS_TABS.length;
-      setActiveTabIdx(prev);
-      tabRefs.current[prev]?.focus();
-    }
-  };
 
   return (
     <Section id="how-we-work" surface="dark-elevated">
@@ -72,7 +68,7 @@ export function ArchitectureWorkspace() {
           <SectionHeader
             eyebrow="How We Work"
             title="Simple, transparent delivery from idea to launch."
-            description="Keeping your leadership team informed and in control at every milestone."
+            description="Four focused stages that keep your team aligned and in control."
           />
           <ButtonLink
             href="/contact"
@@ -85,10 +81,9 @@ export function ArchitectureWorkspace() {
         </div>
       </Reveal>
 
-      {/* 1. Modern 4-Stage Interactive Delivery Blueprint */}
+      {/* Streamlined 4-Stage Interactive Delivery Bar */}
       <Reveal delayMs={80}>
         <div className="mt-8 space-y-4">
-          {/* Progress Rail */}
           <div
             aria-hidden="true"
             className="h-1 w-full overflow-hidden rounded-full bg-surface-card"
@@ -101,7 +96,6 @@ export function ArchitectureWorkspace() {
             />
           </div>
 
-          {/* Interactive Stage Cards */}
           <div
             role="tablist"
             aria-label="Delivery stages"
@@ -118,38 +112,38 @@ export function ArchitectureWorkspace() {
                   aria-selected={isSelected}
                   onClick={() => setActiveStage(idx)}
                   className={cn(
-                    "group relative flex cursor-pointer flex-col justify-between rounded-2xl border p-4 text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal sm:p-5",
+                    "group flex cursor-pointer flex-col justify-between rounded-2xl border p-4 text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal sm:p-5",
                     isSelected
                       ? "border-signal bg-surface"
                       : "border-line bg-canvas/70 hover:border-line-strong hover:bg-surface/80"
                   )}
                 >
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className={cn(
-                          "font-mono text-[10px] tracking-widest uppercase",
-                          isSelected ? "text-signal" : "text-light-muted"
-                        )}
-                      >
-                        {stage.cadence}
-                      </span>
-                      <span
-                        aria-hidden="true"
-                        className={cn(
-                          "h-2 w-2 rounded-full transition-colors",
-                          isSelected
-                            ? "bg-signal"
-                            : isCompleted
-                              ? "bg-emerald"
-                              : "bg-line-strong"
-                        )}
-                      />
-                    </div>
-                    <h3 className="mt-2 text-base font-semibold tracking-tight text-light">
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={cn(
+                        "font-mono text-[11px] tracking-widest uppercase",
+                        isSelected ? "text-signal" : "text-light-muted"
+                      )}
+                    >
+                      Stage {stage.step}
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "h-2 w-2 rounded-full transition-colors",
+                        isSelected
+                          ? "bg-signal"
+                          : isCompleted
+                            ? "bg-emerald"
+                            : "bg-line-strong"
+                      )}
+                    />
+                  </div>
+                  <div className="mt-3">
+                    <p className="text-base font-semibold tracking-tight text-light">
                       {stage.name}
-                    </h3>
-                    <p className="mt-1 text-xs text-light-muted">
+                    </p>
+                    <p className="mt-0.5 text-xs text-light-muted">
                       {stage.tagline}
                     </p>
                   </div>
@@ -158,105 +152,42 @@ export function ArchitectureWorkspace() {
             })}
           </div>
 
-          {/* Active Stage Executive Detail Panel */}
+          {/* Single Compact Active Stage Focus Strip */}
           <div
-            key={currentStage.name}
             role="tabpanel"
-            className="panel-fade-in flex flex-col justify-between gap-5 rounded-2xl border border-line bg-surface p-5 sm:flex-row sm:items-center sm:p-6"
+            key={currentStage.name}
+            className="panel-fade-in flex flex-col justify-between gap-4 rounded-2xl border border-line bg-surface p-5 sm:flex-row sm:items-center sm:p-6"
           >
-            <div className="max-w-2xl">
-              <p className="font-mono text-[11px] tracking-widest text-signal uppercase">
-                {currentStage.name} Focus
+            <div className="min-w-0 max-w-2xl">
+              <p className="font-mono text-[10px] tracking-widest text-signal uppercase">
+                Stage {currentStage.step} • {currentStage.name}
               </p>
-              <p className="mt-1.5 text-sm leading-relaxed text-light sm:text-base">
+              <p className="mt-1.5 text-sm leading-relaxed text-light-muted sm:text-base">
                 {currentStage.summary}
               </p>
             </div>
-            <div className="inline-flex shrink-0 items-center gap-2 rounded-full border border-emerald/30 bg-emerald/10 px-4 py-2 font-mono text-xs font-medium text-emerald">
-              <CheckIcon className="h-3.5 w-3.5" />
+            <div className="inline-flex shrink-0 items-center gap-2 rounded-full border border-emerald/25 bg-emerald/10 px-4 py-2 text-xs font-medium text-emerald">
+              <CheckIcon className="h-3.5 w-3.5 shrink-0" />
               <span>{currentStage.deliverable}</span>
             </div>
           </div>
         </div>
       </Reveal>
 
-      {/* 2. Trust & Ownership / Business Guarantees */}
+      {/* Slim 3-Item Guarantees Footer Strip */}
       <Reveal delayMs={120}>
-        <div className="mt-10 rounded-2xl border border-line bg-canvas p-5 sm:p-8">
-          <div className="flex flex-col justify-between gap-4 border-b border-line pb-6 lg:flex-row lg:items-center">
-            <div>
-              <p className="font-mono text-[11px] tracking-widest text-emerald uppercase">
-                {currentTab.label}
-              </p>
-              <h3 className="mt-1.5 text-xl font-semibold tracking-tight text-light sm:text-2xl">
-                {currentTab.headline}
-              </h3>
-              <p className="mt-1.5 max-w-2xl text-sm text-light-muted">
-                {currentTab.description}
-              </p>
-            </div>
-
-            <div
-              role="tablist"
-              aria-label="How 0906 Technologies delivers"
-              className="inline-flex w-full shrink-0 flex-wrap gap-1 rounded-full border border-line bg-surface p-1 sm:w-auto"
-            >
-              {PROCESS_TABS.map((tab, idx) => {
-                const selected = idx === activeTabIdx;
-                return (
-                  <button
-                    key={tab.id}
-                    ref={(el) => {
-                      tabRefs.current[idx] = el;
-                    }}
-                    id={`tab-${tab.id}`}
-                    role="tab"
-                    type="button"
-                    aria-selected={selected}
-                    aria-controls={`panel-${tab.id}`}
-                    tabIndex={selected ? 0 : -1}
-                    onClick={() => setActiveTabIdx(idx)}
-                    onKeyDown={(e) => handleKeyDown(e, idx)}
-                    className={cn(
-                      "min-h-9 flex-1 cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold whitespace-nowrap transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal sm:flex-initial",
-                      selected
-                        ? "bg-signal text-white"
-                        : "text-light-muted hover:text-light"
-                    )}
-                  >
-                    {tab.tabLabel}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div
-            key={currentTab.id}
-            id={`panel-${currentTab.id}`}
-            role="tabpanel"
-            aria-labelledby={`tab-${currentTab.id}`}
-            className="panel-fade-in mt-6 grid gap-4 md:grid-cols-3"
-          >
-            {currentTab.points.map((point) => (
-              <div
-                key={point.title}
-                className="group relative overflow-hidden rounded-2xl border border-line bg-surface p-5 transition-colors duration-200 hover:border-signal/50"
-              >
-                <div className="flex items-center gap-2.5">
-                  <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-emerald/30 bg-emerald/10 text-emerald">
-                    <CheckIcon className="h-3.5 w-3.5" />
-                  </span>
-                  <h4 className="text-sm font-semibold tracking-tight text-light">
-                    {point.title}
-                  </h4>
-                </div>
-                <p className="mt-3 text-xs leading-relaxed text-light-muted sm:text-sm">
-                  {point.detail}
+        <div className="mt-8 grid gap-6 border-t border-line pt-7 sm:grid-cols-3">
+          {CORE_GUARANTEES.map((item) => (
+            <div key={item.title} className="flex items-start gap-3">
+              <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-emerald" />
+              <div>
+                <p className="text-sm font-semibold text-light">{item.title}</p>
+                <p className="mt-1 text-xs leading-relaxed text-light-muted">
+                  {item.detail}
                 </p>
               </div>
-            ))}
-          </div>
+            </div>
+          ))}
         </div>
       </Reveal>
     </Section>

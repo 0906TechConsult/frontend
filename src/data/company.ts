@@ -26,6 +26,7 @@ export interface ProcessTab {
 
 export interface FaqItem {
   id: string;
+  category?: string;
   question: string;
   answer: string;
 }
@@ -464,27 +465,46 @@ export const TRAINING_PROGRAMS: TrainingProgram[] = [
 export const FAQ_ITEMS: FaqItem[] = [
   {
     id: "faq-services",
+    category: "Services",
     question: "How can 0906 Technologies help my business?",
     answer:
-      "We help companies build and upgrade their digital presence and IT systems—from modern websites and customer portals to workflow automation, cloud hosting, and ongoing IT consultancy.",
+      "We design and build websites, client portals, standalone mobile apps, workflow automations, and managed cloud systems—giving growing organizations one dependable partner from strategy to launch.",
+  },
+  {
+    id: "faq-mobile",
+    category: "Mobile Apps",
+    question:
+      "Can you build a standalone mobile app without redesigning our website?",
+    answer:
+      "Yes. We build standalone iOS and Android apps with their own cloud backend, authentication, and App Store/Google Play release—or connect them directly to your existing website, CRM, or database.",
   },
   {
     id: "faq-clients",
+    category: "Clients",
     question: "What types of organizations do you work with?",
     answer:
-      "We work with growing businesses, startups, and established enterprises across industries. Whether you need a new digital platform or reliable IT guidance, we tailor our engagement to your stage.",
+      "We partner with ambitious businesses, startups, ministries, and training institutions across real estate, media, education, and services—tailoring every system to your team and customers.",
   },
   {
-    id: "faq-engagement",
-    question: "How do we get started on a project?",
+    id: "faq-timelines",
+    category: "Timeline & Pricing",
+    question: "How long does a project take, and how is pricing structured?",
     answer:
-      "Send us a short message through our Contact page, register your project on our Client Onboarding page, or email hello@0906tech.com. We will schedule a brief discovery conversation to understand your goals and share a clear plan, timeline, and quote.",
+      "After a short discovery call, you receive a fixed milestone plan, timeline, and transparent quote upfront. Most web platforms launch in weeks, with weekly live previews so your team stays in control.",
   },
   {
     id: "faq-ownership",
+    category: "Ownership",
     question: "Do we own everything you build for our company?",
     answer:
-      "Yes. Once agreed milestones are completed, all website, software, accounts, and business assets created for your project belong entirely to your company.",
+      "Yes. Once agreed milestones are completed, all source code, domains, cloud accounts, and digital assets created for your project belong 100% to your organization.",
+  },
+  {
+    id: "faq-engagement",
+    category: "Getting Started",
+    question: "How do we get started on a project?",
+    answer:
+      "Select your scope above, send a short note on our Contact page, or register your organization on our Client Onboarding page. We respond within one business day with clear next steps.",
   },
 ];
 
