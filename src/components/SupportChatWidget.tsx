@@ -182,8 +182,37 @@ export function SupportChatWidget() {
       }
     };
 
+    // Fallback live sync every 3s so agent replies always arrive even if SSE drops or is buffered
+    const syncTimer = window.setInterval(() => {
+      void fetch("/api/chat/session", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ visitorToken: token }),
+        cache: "no-store",
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((json: { ok?: boolean; thread?: ChatThreadDetail } | null) => {
+          if (!json?.ok || !json.thread) return;
+          const incoming = json.thread;
+          setThread((prev) => {
+            if (!prev) return incoming;
+            if (
+              prev.messages.length === incoming.messages.length &&
+              prev.conversation.status === incoming.conversation.status
+            ) {
+              return prev;
+            }
+            return incoming;
+          });
+        })
+        .catch(() => {
+          // Next tick will retry silently
+        });
+    }, 3000);
+
     return () => {
       es.close();
+      window.clearInterval(syncTimer);
     };
   }, [isOpen, thread?.conversation.visitor_token]);
 
@@ -251,6 +280,24 @@ export function SupportChatWidget() {
     if (escName.trim().length < 2 || (!escEmail.trim() && !escPhone.trim())) {
       setEscError("Enter your name and either an email or WhatsApp number.");
       return;
+    }
+
+    if (escEmail.trim()) {
+      const emailOk = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,24}$/.test(escEmail.trim());
+      if (!emailOk) {
+        setEscError("Please enter a valid email address.");
+        return;
+      }
+    }
+
+    if (escPhone.trim()) {
+      const compactPhone = escPhone.replace(/[\s\-().]/g, "");
+      if (!/^\+?[0-9]{7,15}$/.test(compactPhone)) {
+        setEscError(
+          "Enter a valid international phone number (7–15 digits, optional + country code)."
+        );
+        return;
+      }
     }
 
     const token = thread?.conversation.visitor_token ?? "";
