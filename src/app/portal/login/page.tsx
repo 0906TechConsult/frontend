@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -289,21 +290,23 @@ export default function PortalLoginPage() {
   return (
     <main
       id="main-content"
-      className="flex min-h-svh flex-col items-center justify-center bg-canvas bg-crosshair-grid px-4 py-12 text-light"
+      className="min-h-svh w-full bg-surface text-light lg:grid lg:grid-cols-12"
     >
-      <div className="w-full max-w-md rounded-2xl border border-line bg-surface p-7 shadow-sm sm:p-9">
+      {/* Left Panel: Auth Form */}
+      <div className="flex min-h-svh flex-col justify-between bg-canvas bg-crosshair-grid px-6 py-8 sm:px-12 lg:col-span-6 lg:px-16 lg:py-10 xl:px-24">
+        <div className="mx-auto my-auto w-full max-w-lg py-6">
         {/* Brand Header */}
         <div className="flex items-center justify-between">
-          <Link href="/" className="inline-flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-contrast-bg font-mono text-[11px] font-bold text-contrast-text">
+          <div className="inline-flex items-center gap-2.5">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-contrast-bg font-mono text-[11px] font-bold text-contrast-text">
               0906
             </span>
             <span className="font-mono text-xs font-semibold tracking-widest text-light">
-              CRM PORTAL
+              0906 TECHNOLOGIES
             </span>
-          </Link>
+          </div>
           <span className="rounded-full border border-signal/30 bg-signal-soft px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-signal">
-            RBAC Auth
+            Team Portal
           </span>
         </div>
 
@@ -361,7 +364,7 @@ export default function PortalLoginPage() {
             </h1>
             <p className="mt-1.5 text-sm text-light-muted">
               Sign in with your 0906 Technologies credentials to access your
-              role-scoped CRM workspace.
+              workspace.
             </p>
 
             <form onSubmit={handleSignIn} className="mt-6 space-y-4">
@@ -787,9 +790,10 @@ export default function PortalLoginPage() {
           </>
         )}
 
-        <div className="mt-6 flex items-center justify-between border-t border-line pt-5 text-xs text-light-muted">
+        </div>
+        <div className="mx-auto flex w-full max-w-lg items-center justify-between border-t border-line pt-5 text-xs text-light-muted">
           <span className="font-mono text-[11px] uppercase tracking-wider">
-            0906 Technologies
+            &copy; 2026 0906 Technologies
           </span>
           {needsSetup ? (
             <Link
@@ -800,9 +804,68 @@ export default function PortalLoginPage() {
             </Link>
           ) : (
             <span className="font-mono text-[11px] text-light-muted">
-              Secured RBAC Access
+              CAC BN 10046051
             </span>
           )}
+        </div>
+      </div>
+
+      {/* Right Panel: Full-Bleed Architectural Panel */}
+      <div className="relative hidden min-h-svh overflow-hidden bg-[#0B0F19] lg:col-span-6 lg:flex lg:flex-col lg:justify-between lg:p-14 xl:p-20">
+        <Image
+          src="/images/cloud-infrastructure.jpg"
+          alt="0906 Technologies cloud infrastructure"
+          fill
+          priority
+          sizes="50vw"
+          className="object-cover opacity-40"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-linear-to-t from-[#0B0F19] via-[#0B0F19]/60 to-[#0B0F19]/35"
+        />
+
+        <div className="relative z-10 flex items-center justify-between">
+          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-white/75">
+            0906 Technologies &bull; Internal Operations
+          </p>
+          <span className="h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true" />
+        </div>
+
+        <div className="relative z-10 max-w-lg">
+          <h2 className="text-4xl font-semibold leading-[1.08] tracking-tight text-white xl:text-5xl">
+            Enterprise software, engineered for reliability.
+          </h2>
+          <p className="mt-5 text-base leading-relaxed text-white/75">
+            Centralized operations for client delivery, platform monitoring,
+            retainer governance, and executive approvals.
+          </p>
+
+          <div className="mt-10 grid grid-cols-3 gap-6 border-t border-white/15 pt-6">
+            <div>
+              <p className="text-xl font-semibold text-white">24/7</p>
+              <p className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-white/60">
+                Live Monitoring
+              </p>
+            </div>
+            <div>
+              <p className="text-xl font-semibold text-white">Dual</p>
+              <p className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-white/60">
+                Executive Review
+              </p>
+            </div>
+            <div>
+              <p className="text-xl font-semibold text-white">100%</p>
+              <p className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-white/60">
+                Verified Records
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="relative z-10 flex items-center justify-between border-t border-white/15 pt-5 font-mono text-[11px] uppercase tracking-widest text-white/60">
+          <span>Lagos &bull; Global Remote</span>
+          <span>Secured Access</span>
         </div>
       </div>
     </main>
