@@ -197,7 +197,7 @@ export function OnboardingTab({
 
   return (
     <div className="grid gap-6 lg:grid-cols-12">
-      <div className="space-y-4 rounded-xl border border-line bg-surface p-6 lg:col-span-5">
+      <div className="space-y-4 rounded-2xl border border-line bg-surface p-6 lg:col-span-5">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-4">
           <h2 className="text-lg font-semibold text-light">
             {panelMode === "create"
@@ -249,19 +249,35 @@ export function OnboardingTab({
                 onChange={(e) => setObCompany(e.target.value)}
                 className="block min-h-10 w-full rounded-lg border border-line bg-canvas px-3 py-2 text-xs text-light"
               />
-              <select
-                aria-label="Industry"
-                value={obIndustry}
-                onChange={(e) => setObIndustry(e.target.value)}
-                className="block min-h-10 w-full rounded-lg border border-line bg-canvas px-3 py-2 text-xs text-light"
-              >
-                <option value="Real Estate">Real Estate</option>
-                <option value="Media & Ministry">Media &amp; Ministry</option>
-                <option value="Corporate Training">Corporate Training</option>
-                <option value="Financial Services">Financial Services</option>
-                <option value="Professional Services">Professional Services</option>
-                <option value="Other">Other</option>
-              </select>
+              <div className="relative">
+                <select
+                  aria-label="Industry"
+                  value={obIndustry}
+                  onChange={(e) => setObIndustry(e.target.value)}
+                  className="block min-h-10 w-full appearance-none rounded-xl border border-line bg-canvas pl-3 pr-8 text-xs text-light focus:border-signal focus:outline-none"
+                >
+                  <option value="Real Estate">Real Estate</option>
+                  <option value="Media & Ministry">Media &amp; Ministry</option>
+                  <option value="Corporate Training">Corporate Training</option>
+                  <option value="Financial Services">Financial Services</option>
+                  <option value="Professional Services">Professional Services</option>
+                  <option value="Other">Other</option>
+                </select>
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-light-muted"
+                >
+                  <path
+                    d="M4 6l4 4 4-4"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </div>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">

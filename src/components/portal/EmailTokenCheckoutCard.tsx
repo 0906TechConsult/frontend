@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
+import type { ManagedPlatform } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 
 interface FxResponse {
@@ -17,13 +18,26 @@ const TOKEN_PACKS = [
 ];
 
 export function EmailTokenCheckoutCard({
+  platforms = [],
   onCheckout,
 }: {
-  onCheckout?: (pack: { label: string; tokens: number; priceUsd: number; priceNgn: number }) => void;
+  platforms?: ManagedPlatform[];
+  onCheckout?: (pack: {
+    platformId: string;
+    platformName: string;
+    label: string;
+    tokens: number;
+    priceUsd: number;
+    priceNgn: number;
+  }) => void;
 }) {
   const [selectedId, setSelectedId] = useState("pack-50k");
+  const [platformId, setPlatformId] = useState(platforms[0]?.id ?? "");
   const [usdToNgn, setUsdToNgn] = useState<number>(1600);
   const [fxSource, setFxSource] = useState<"live" | "fallback">("fallback");
+
+  const effectivePlatformId = platformId || platforms[0]?.id || "";
+  const selectedPlatform = platforms.find((p) => p.id === effectivePlatformId);
 
   useEffect(() => {
     let active = true;
@@ -94,6 +108,31 @@ export function EmailTokenCheckoutCard({
         })}
       </div>
 
+      <div className="mt-4">
+        <label className="block space-y-1.5">
+          <span className="font-mono text-[10px] uppercase tracking-wider text-light-muted">
+            Target Live Platform (Zero Shared Pool)
+          </span>
+          {platforms.length === 0 ? (
+            <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-300">
+              Register a live platform under <strong>Platforms &amp; Portals</strong> first so tokens are scoped directly to that project.
+            </p>
+          ) : (
+            <select
+              value={effectivePlatformId}
+              onChange={(e) => setPlatformId(e.target.value)}
+              className="w-full rounded-xl border border-line bg-canvas px-3 py-2 text-xs text-light focus:border-signal focus:outline-none sm:max-w-sm"
+            >
+              {platforms.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.client_name} ({p.base_url})
+                </option>
+              ))}
+            </select>
+          )}
+        </label>
+      </div>
+
       <div className="mt-4 flex flex-col gap-3 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs text-light-muted">
           Selected:{" "}
@@ -107,14 +146,18 @@ export function EmailTokenCheckoutCard({
           type="button"
           variant="primary"
           size="sm"
-          onClick={() =>
+          disabled={!selectedPlatform}
+          onClick={() => {
+            if (!selectedPlatform) return;
             onCheckout?.({
+              platformId: selectedPlatform.id,
+              platformName: selectedPlatform.client_name,
               label: selected.label,
               tokens: selected.tokens,
               priceUsd: selected.priceUsd,
               priceNgn,
-            })
-          }
+            });
+          }}
         >
           Request Token Top-Up
         </Button>

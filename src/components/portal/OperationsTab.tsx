@@ -44,6 +44,7 @@ export function OperationsTab({
   const [subscriptions, setSubscriptions] = useState<ClientSubscription[]>([]);
   const [incidents, setIncidents] = useState<IncidentTicket[]>([]);
   const [incidentFilter, setIncidentFilter] = useState("");
+  const [incidentPlatformFilter, setIncidentPlatformFilter] = useState("");
 
   // Register Platform Modal
   const [platformModalOpen, setPlatformModalOpen] = useState(false);
@@ -191,9 +192,14 @@ export function OperationsTab({
   }, [platforms, incidents, subscriptions]);
 
   const filteredIncidents = useMemo(() => {
-    if (!incidentFilter) return incidents;
-    return incidents.filter((i) => i.status === incidentFilter);
-  }, [incidents, incidentFilter]);
+    return incidents.filter((i) => {
+      if (incidentFilter && i.status !== incidentFilter) return false;
+      if (incidentPlatformFilter && i.platform_id !== incidentPlatformFilter) {
+        return false;
+      }
+      return true;
+    });
+  }, [incidents, incidentFilter, incidentPlatformFilter]);
 
   const platformNameMap = useMemo(() => {
     const map = new Map<string, string>();
@@ -680,22 +686,37 @@ export function OperationsTab({
             <h3 className="text-sm font-semibold text-light">
               Incident Tickets
             </h3>
-            <div className="flex gap-1.5">
-              {["", "open", "investigating", "resolved"].map((st) => (
-                <button
-                  key={st || "all"}
-                  type="button"
-                  onClick={() => setIncidentFilter(st)}
-                  className={cn(
-                    "cursor-pointer rounded-lg border px-2.5 py-1 text-xs capitalize",
-                    incidentFilter === st
-                      ? "border-signal bg-signal-soft text-signal"
-                      : "border-line bg-canvas text-light-muted"
-                  )}
-                >
-                  {st || "All"}
-                </button>
-              ))}
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                aria-label="Filter incidents by live platform"
+                value={incidentPlatformFilter}
+                onChange={(e) => setIncidentPlatformFilter(e.target.value)}
+                className="rounded-lg border border-line bg-canvas px-2.5 py-1 text-xs text-light focus:border-signal focus:outline-none"
+              >
+                <option value="">All Live Platforms</option>
+                {platforms.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.client_name}
+                  </option>
+                ))}
+              </select>
+              <div className="flex gap-1.5">
+                {["", "open", "investigating", "resolved"].map((st) => (
+                  <button
+                    key={st || "all"}
+                    type="button"
+                    onClick={() => setIncidentFilter(st)}
+                    className={cn(
+                      "cursor-pointer rounded-lg border px-2.5 py-1 text-xs capitalize",
+                      incidentFilter === st
+                        ? "border-signal bg-signal-soft text-signal"
+                        : "border-line bg-canvas text-light-muted"
+                    )}
+                  >
+                    {st || "All"}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
           <div className="divide-y divide-line">
@@ -742,19 +763,21 @@ export function OperationsTab({
       {subTab === "subscriptions" && (
         <div className="space-y-6">
           <EmailTokenCheckoutCard
+            platforms={platforms}
             onCheckout={(pack) => {
               void adminApi("approvals", {
                 method: "POST",
                 body: JSON.stringify({
                   action_type: "token_topup",
-                  target_type: "email_tokens",
-                  title: `${pack.label} — ${pack.tokens.toLocaleString()} email tokens ($${pack.priceUsd} / ₦${pack.priceNgn.toLocaleString()})`,
+                  target_type: "managed_platform",
+                  target_id: pack.platformId,
+                  title: `${pack.platformName}: ${pack.label} — ${pack.tokens.toLocaleString()} email tokens ($${pack.priceUsd} / ₦${pack.priceNgn.toLocaleString()})`,
                   payload: pack,
                 }),
               })
                 .then(() => {
                   onSuccess?.(
-                    `Token top-up submitted to CEO / MD Approval Queue: ${pack.tokens.toLocaleString()} tokens ($${pack.priceUsd} USD / ₦${pack.priceNgn.toLocaleString()}).`
+                    `Token top-up submitted for ${pack.platformName}: ${pack.tokens.toLocaleString()} tokens ($${pack.priceUsd} USD / ₦${pack.priceNgn.toLocaleString()}). Pending CEO / MD approval.`
                   );
                 })
                 .catch((err) => {

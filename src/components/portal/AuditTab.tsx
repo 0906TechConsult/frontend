@@ -43,14 +43,29 @@ function formatActionTone(action: string): string {
   return "border-signal/30 bg-signal/10 text-signal";
 }
 
+function formatHumanAction(action: string): string {
+  return action
+    .replace(/[._]/g, " ")
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
 function summarizeUserAgent(ua?: string): string {
   if (!ua) return "—";
-  if (ua.includes("Edg/")) return "Edge";
-  if (ua.includes("Chrome/")) return "Chrome";
-  if (ua.includes("Firefox/")) return "Firefox";
-  if (ua.includes("Safari/") && !ua.includes("Chrome/")) return "Safari";
-  if (ua.includes("curl/")) return "cURL";
-  return ua.slice(0, 22) + (ua.length > 22 ? "…" : "");
+  let browser = "Browser";
+  if (ua.includes("Edg/")) browser = "Edge";
+  else if (ua.includes("Chrome/")) browser = "Chrome";
+  else if (ua.includes("Firefox/")) browser = "Firefox";
+  else if (ua.includes("Safari/") && !ua.includes("Chrome/")) browser = "Safari";
+  else if (ua.includes("curl/")) return "API Client";
+
+  let os = "";
+  if (ua.includes("Macintosh") || ua.includes("Mac OS X")) os = "macOS";
+  else if (ua.includes("Windows")) os = "Windows";
+  else if (ua.includes("iPhone") || ua.includes("iPad")) os = "iOS";
+  else if (ua.includes("Android")) os = "Android";
+  else if (ua.includes("Linux")) os = "Linux";
+
+  return os ? `${browser} on ${os}` : browser;
 }
 
 function initialsFor(name?: string, email?: string): string {
@@ -250,7 +265,7 @@ export function AuditTab({ onError }: { onError: (msg: string) => void }) {
             {stats.totalEvents.toLocaleString()}
           </p>
           <p className="mt-1 text-xs text-light-muted">
-            Immutable PostgreSQL ledger
+            Complete activity history
           </p>
         </div>
 
@@ -300,12 +315,12 @@ export function AuditTab({ onError }: { onError: (msg: string) => void }) {
                 Immutable Audit Trail
               </h2>
               <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-emerald-400">
-                Append-Only
+                Verified
               </span>
             </div>
             <p className="mt-1 text-xs text-light-muted">
-              Cryptographically timestamped administrative, security, and
-              financial actions across 0906 Technologies.
+              Timestamped record of team, billing, and security activity across
+              0906 Technologies.
             </p>
           </div>
 
@@ -521,11 +536,11 @@ export function AuditTab({ onError }: { onError: (msg: string) => void }) {
       <PortalModal
         open={Boolean(selectedLog)}
         onClose={() => setSelectedLog(null)}
-        eyebrow="Forensic Ledger"
-        title="Audit Event Details"
+        eyebrow="Activity Record"
+        title="Activity Details"
         description={
           selectedLog
-            ? `${selectedLog.action} • ${new Date(selectedLog.created_at).toISOString()}`
+            ? `${formatHumanAction(selectedLog.action)} • ${new Date(selectedLog.created_at).toLocaleString()}`
             : undefined
         }
         maxWidthClass="max-w-2xl"
@@ -535,12 +550,12 @@ export function AuditTab({ onError }: { onError: (msg: string) => void }) {
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="rounded-xl border border-line bg-canvas p-3.5">
                 <p className="font-mono text-[10px] uppercase tracking-wider text-light-muted">
-                  Actor Principal
+                  Performed By
                 </p>
                 <p className="mt-1 text-xs font-semibold text-light">
                   {selectedLog.actor_name ||
                     selectedLog.actor_email ||
-                    "System / Public"}
+                    "System"}
                 </p>
                 <p className="mt-0.5 font-mono text-[11px] text-light-muted">
                   {selectedLog.actor_email || selectedLog.actor_id || "—"}
@@ -548,10 +563,10 @@ export function AuditTab({ onError }: { onError: (msg: string) => void }) {
               </div>
               <div className="rounded-xl border border-line bg-canvas p-3.5">
                 <p className="font-mono text-[10px] uppercase tracking-wider text-light-muted">
-                  Target Resource
+                  Record
                 </p>
-                <p className="mt-1 font-mono text-xs font-semibold text-light">
-                  {selectedLog.resource_type}
+                <p className="mt-1 text-xs font-semibold text-light">
+                  {formatHumanAction(selectedLog.resource_type)}
                 </p>
                 <p className="mt-0.5 break-all font-mono text-[11px] text-light-muted">
                   {selectedLog.resource_id}
@@ -559,7 +574,7 @@ export function AuditTab({ onError }: { onError: (msg: string) => void }) {
               </div>
               <div className="rounded-xl border border-line bg-canvas p-3.5">
                 <p className="font-mono text-[10px] uppercase tracking-wider text-light-muted">
-                  Source IP Address
+                  IP Address
                 </p>
                 <p className="mt-1 font-mono text-xs text-light">
                   {selectedLog.ip_address || "Unavailable"}
@@ -567,7 +582,7 @@ export function AuditTab({ onError }: { onError: (msg: string) => void }) {
               </div>
               <div className="rounded-xl border border-line bg-canvas p-3.5">
                 <p className="font-mono text-[10px] uppercase tracking-wider text-light-muted">
-                  Event UUID
+                  Reference ID
                 </p>
                 <p className="mt-1 break-all font-mono text-[11px] text-light">
                   {selectedLog.id}
@@ -577,23 +592,41 @@ export function AuditTab({ onError }: { onError: (msg: string) => void }) {
 
             <div className="rounded-xl border border-line bg-canvas p-3.5">
               <p className="font-mono text-[10px] uppercase tracking-wider text-light-muted">
-                User Agent
+                Browser &amp; Device
               </p>
-              <p className="mt-1 break-all font-mono text-[11px] text-light-muted">
-                {selectedLog.user_agent || "Not recorded"}
+              <p className="mt-1 text-xs text-light">
+                {summarizeUserAgent(selectedLog.user_agent)}
               </p>
             </div>
 
             <div className="rounded-xl border border-line bg-canvas p-3.5">
               <p className="font-mono text-[10px] uppercase tracking-wider text-light-muted">
-                Mutation Payload / Changes
+                Change Details
               </p>
-              <pre className="mt-2 max-h-60 overflow-auto rounded-lg border border-line bg-surface p-3 font-mono text-[11px] text-light">
-                {selectedLog.changes &&
-                Object.keys(selectedLog.changes).length > 0
-                  ? JSON.stringify(selectedLog.changes, null, 2)
-                  : "// No additional mutation diff recorded"}
-              </pre>
+              {selectedLog.changes &&
+              Object.keys(selectedLog.changes).length > 0 ? (
+                <dl className="mt-2 divide-y divide-line rounded-lg border border-line bg-surface">
+                  {Object.entries(selectedLog.changes).map(([k, v]) => (
+                    <div
+                      key={k}
+                      className="flex flex-col gap-0.5 px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between"
+                    >
+                      <dt className="text-[11px] font-medium text-light-muted">
+                        {formatHumanAction(k)}
+                      </dt>
+                      <dd className="text-xs font-medium text-light">
+                        {typeof v === "string"
+                          ? formatHumanAction(v)
+                          : JSON.stringify(v)}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : (
+                <p className="mt-2 text-xs text-light-muted">
+                  No additional details recorded.
+                </p>
+              )}
             </div>
 
             <div className="flex items-center justify-between gap-3 border-t border-line pt-4">
@@ -603,7 +636,7 @@ export function AuditTab({ onError }: { onError: (msg: string) => void }) {
                 size="sm"
                 onClick={() => void handleCopyPayload()}
               >
-                {copiedPayload ? "Copied JSON" : "Copy Full JSON"}
+                {copiedPayload ? "Copied" : "Copy Details"}
               </Button>
               <Button
                 type="button"
