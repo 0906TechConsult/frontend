@@ -35,14 +35,14 @@ export async function POST(request: Request) {
     const data = await backendFetch<ChatThreadDetail>("/api/v1/chat/escalate", {
       method: "POST",
       headers: forwardClientHeaders(request),
-      body: JSON.stringify({
+      body: {
         visitor_token: body.visitorToken ?? "",
         name,
         email,
         phone,
         company: (body.company ?? "").trim(),
         topic: (body.topic ?? "").trim(),
-      }),
+      },
     });
 
     return NextResponse.json({ ok: true, thread: data });

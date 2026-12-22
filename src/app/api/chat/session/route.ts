@@ -17,10 +17,10 @@ export async function POST(request: Request) {
     const data = await backendFetch<ChatThreadDetail>("/api/v1/chat/sessions", {
       method: "POST",
       headers: forwardClientHeaders(request),
-      body: JSON.stringify({
+      body: {
         visitor_token: body.visitorToken ?? "",
         topic: body.topic ?? "",
-      }),
+      },
     });
 
     return NextResponse.json({ ok: true, thread: data });

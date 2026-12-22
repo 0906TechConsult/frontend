@@ -77,7 +77,7 @@ export async function POST(request: Request) {
     const created = await backendFetch<Inquiry>("/api/v1/inquiries", {
       method: "POST",
       headers: forwardClientHeaders(request),
-      body: JSON.stringify(payload),
+      body: payload,
     });
 
     const ticketCode = `TKT-${created.id.replace(/-/g, "").slice(0, 6).toUpperCase()}`;

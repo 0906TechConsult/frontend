@@ -104,6 +104,47 @@ export function SmartOperationsSection() {
   const [copiedCode, setCopiedCode] = useState(false);
   const idempotencyRef = useRef<string | null>(null);
 
+  // Scroll Parallax State for Framed Visual Showcase
+  const deckRef = useRef<HTMLDivElement | null>(null);
+  const [scrollProgress, setScrollProgress] = useState(0);
+
+  useEffect(() => {
+    const reduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    if (reduced) return;
+
+    let rafId = 0;
+    const updateParallax = () => {
+      rafId = 0;
+      const el = deckRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const viewportH = window.innerHeight || 900;
+      const center = rect.top + rect.height / 2;
+      const normalized = Math.max(
+        -1,
+        Math.min(1, (center - viewportH / 2) / (viewportH * 0.65))
+      );
+      setScrollProgress(normalized);
+    };
+
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateParallax);
+      }
+    };
+
+    updateParallax();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
   const toggleService = (id: string, idx: number) => {
     setFrontIndex(idx);
     setSelectedIds((prev) => {
@@ -132,18 +173,7 @@ export function SmartOperationsSection() {
     [selectedIds]
   );
 
-  // Build the 3 visible stacked cards (front, middle, back)
-  const stackedCards = useMemo(() => {
-    const total = SERVICE_CATEGORIES.length;
-    return [0, 1, 2].map((offset) => {
-      const idx = (frontIndex + offset) % total;
-      return {
-        offset,
-        item: SERVICE_CATEGORIES[idx],
-        isSelected: selectedIds.includes(SERVICE_CATEGORIES[idx].id),
-      };
-    });
-  }, [frontIndex, selectedIds]);
+  const activeVisual = SERVICE_CATEGORIES[frontIndex] ?? SERVICE_CATEGORIES[0];
 
   const handleSubmitTicket = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -525,102 +555,61 @@ export function SmartOperationsSection() {
           </div>
         </Reveal>
 
-        {/* Right: Automated 3-Image Stacked Visual Deck */}
+        {/* Right: Framed 60fps Scroll-Parallax Visual Showcase */}
         <Reveal delayMs={120} className="lg:col-span-6">
           <div
+            ref={deckRef}
             onMouseEnter={() => setIsPaused(true)}
             onMouseLeave={() => setIsPaused(false)}
             onFocus={() => setIsPaused(true)}
             onBlur={() => setIsPaused(false)}
-            className="relative pt-10 pb-2 sm:px-4"
+            className="relative h-96 w-full overflow-hidden rounded-2xl border border-line bg-surface sm:h-112"
+            style={{ position: "relative" }}
           >
             <div
-              className="relative h-80 w-full sm:h-96"
-              style={{ position: "relative" }}
+              className="absolute inset-0 will-change-transform"
+              style={{
+                transform: `scale(1.18) translate3d(0, ${(scrollProgress * -36).toFixed(1)}px, 0)`,
+              }}
             >
-              {[...stackedCards].reverse().map(({ offset, item, isSelected }) => {
-                const isFront = offset === 0;
-                const layerClasses =
-                  offset === 0
-                    ? "z-30 translate-y-0 scale-100 opacity-100"
-                    : offset === 1
-                      ? "z-20 -translate-y-5 scale-[0.95] opacity-85"
-                      : "z-10 -translate-y-10 scale-[0.9] opacity-60";
-
+              {SERVICE_CATEGORIES.map((item, idx) => {
+                const isActive = idx === frontIndex;
                 return (
-                  <div
-                    key={`${offset}-${item.id}`}
-                    onClick={() => {
-                      if (!isFront) {
-                        setFrontIndex(
-                          (prev) => (prev + offset) % SERVICE_CATEGORIES.length
-                        );
-                      }
-                    }}
+                  <Image
+                    key={item.id}
+                    src={item.image}
+                    alt={item.imageAlt}
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 50vw"
                     className={cn(
-                      "absolute inset-0 overflow-hidden rounded-2xl border bg-surface transition-all duration-500 ease-out",
-                      isFront
-                        ? "border-line-strong"
-                        : "cursor-pointer border-line",
-                      layerClasses
+                      "object-cover object-center transition-opacity duration-700 ease-out",
+                      isActive ? "opacity-100" : "pointer-events-none opacity-0"
                     )}
-                  >
-                    <Image
-                      src={item.image}
-                      alt={item.imageAlt}
-                      fill
-                      sizes="(max-width: 1024px) 100vw, 50vw"
-                      className="video-reel-motion object-cover"
-                    />
-                    <div
-                      aria-hidden="true"
-                      className="absolute inset-0 bg-linear-to-t from-ink/90 via-ink/25 to-transparent"
-                    />
-
-                    {isFront && (
-                      <div className="panel-fade-in absolute right-0 bottom-0 left-0 p-5 sm:p-6">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="rounded-full border border-white/20 bg-ink/75 px-3 py-1 font-mono text-[10px] font-semibold tracking-wider text-white uppercase backdrop-blur-md">
-                            {isSelected ? "Selected Scope" : "0906 Capability"}
-                          </span>
-                          <span className="font-mono text-[11px] text-white/80">
-                            0{frontIndex + 1} / 0{SERVICE_CATEGORIES.length}
-                          </span>
-                        </div>
-                        <h4 className="mt-3 text-lg font-semibold tracking-tight text-white sm:text-xl">
-                          {item.label}
-                        </h4>
-                        <p className="mt-1 text-xs leading-relaxed text-white/85 sm:text-sm">
-                          {item.summary}
-                        </p>
-                      </div>
-                    )}
-                  </div>
+                  />
                 );
               })}
             </div>
 
-            {/* Clean Stack Switcher Dots */}
-            <div className="mt-5 flex items-center justify-between gap-3 px-1">
-              <div className="flex items-center gap-1.5">
-                {SERVICE_CATEGORIES.map((service, idx) => (
-                  <button
-                    key={service.id}
-                    type="button"
-                    onClick={() => setFrontIndex(idx)}
-                    aria-label={`Preview ${service.label}`}
-                    className={cn(
-                      "h-1.5 cursor-pointer rounded-full transition-all duration-300",
-                      frontIndex === idx
-                        ? "w-7 bg-signal"
-                        : "w-1.5 bg-line-strong hover:bg-light-muted"
-                    )}
-                  />
-                ))}
-              </div>
-              <span className="font-mono text-[11px] text-light-muted">
-                Click any layer or pill to preview
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-linear-to-t from-ink/90 via-ink/25 to-transparent"
+            />
+
+            <div
+              key={activeVisual.id}
+              className="panel-fade-in absolute right-0 bottom-0 left-0 p-6 sm:p-8"
+            >
+              <span className="inline-block rounded-full border border-white/20 bg-ink/75 px-3 py-1 font-mono text-[10px] font-semibold tracking-wider text-white uppercase backdrop-blur-md">
+                {selectedIds.includes(activeVisual.id)
+                  ? "Selected Scope"
+                  : "0906 Capability"}
               </span>
+              <h4 className="mt-3 text-xl font-semibold tracking-tight text-white sm:text-2xl">
+                {activeVisual.label}
+              </h4>
+              <p className="mt-1.5 max-w-md text-xs leading-relaxed text-white/85 sm:text-sm">
+                {activeVisual.summary}
+              </p>
             </div>
           </div>
         </Reveal>
