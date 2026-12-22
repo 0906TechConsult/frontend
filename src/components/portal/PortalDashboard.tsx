@@ -236,6 +236,7 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
   const [signOutConfirmOpen, setSignOutConfirmOpen] = useState(false);
   const [bannerError, setBannerError] = useState<string | null>(null);
   const [bannerSuccess, setBannerSuccess] = useState<string | null>(null);
+  const [mfaMissing, setMfaMissing] = useState(false);
   const [badges, setBadges] = useState<Partial<Record<PortalTab, number>>>({});
 
   useEffect(() => {
@@ -279,6 +280,24 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
       active = false;
     };
   }, [isAdminLevel, tab]);
+
+  useEffect(() => {
+    if (!isAdminLevel) return;
+    let active = true;
+    fetch("/api/auth/mfa/status", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json: { ok?: boolean; data?: { mfa_enabled?: boolean } } | null) => {
+        if (active && json?.ok && json.data?.mfa_enabled === false) {
+          setMfaMissing(true);
+        }
+      })
+      .catch(() => {
+        // Non-blocking banner
+      });
+    return () => {
+      active = false;
+    };
+  }, [isAdminLevel]);
 
   const handleError = useCallback((msg: string) => {
     setBannerSuccess(null);
@@ -536,6 +555,22 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
         </header>
 
         <main className="w-full flex-1 px-4 py-5 sm:px-6 lg:px-7 lg:py-6">
+          {mfaMissing && tab !== "appearance" && (
+            <div className="mb-5 flex flex-col gap-3 rounded-xl border border-amber-500/35 bg-amber-500/10 px-4 py-3 text-xs text-amber-300 sm:flex-row sm:items-center sm:justify-between">
+              <span>
+                <strong>Security Recommended:</strong> Two-Factor Authentication
+                (2FA) is not yet enabled on your account.
+              </span>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => handleSelectTab("appearance")}
+              >
+                Set Up 2FA &rarr;
+              </Button>
+            </div>
+          )}
           {bannerError && (
             <div
               role="alert"
