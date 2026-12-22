@@ -223,6 +223,7 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [signOutConfirmOpen, setSignOutConfirmOpen] = useState(false);
   const [bannerError, setBannerError] = useState<string | null>(null);
+  const [bannerSuccess, setBannerSuccess] = useState<string | null>(null);
   const [badges, setBadges] = useState<Partial<Record<PortalTab, number>>>({});
 
   useEffect(() => {
@@ -268,12 +269,19 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
   }, [isAdminLevel, tab]);
 
   const handleError = useCallback((msg: string) => {
+    setBannerSuccess(null);
     setBannerError(msg);
+  }, []);
+
+  const handleSuccess = useCallback((msg: string) => {
+    setBannerError(null);
+    setBannerSuccess(msg);
   }, []);
 
   const handleSelectTab = (nextTab: PortalTab) => {
     if (!canAccessTab(user.role, nextTab)) return;
     setBannerError(null);
+    setBannerSuccess(null);
     setTab(nextTab);
     setSidebarOpen(false);
     setAccountMenuOpen(false);
@@ -520,6 +528,21 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
               </button>
             </div>
           )}
+          {bannerSuccess && (
+            <div
+              role="status"
+              className="mb-6 flex items-center justify-between rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-300"
+            >
+              <span>{bannerSuccess}</span>
+              <button
+                type="button"
+                onClick={() => setBannerSuccess(null)}
+                className="font-mono underline"
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
 
           {tab === "overview" && (
             <OverviewTab
@@ -556,7 +579,11 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
             <AuditTab onError={handleError} />
           )}
           {tab === "appearance" && canAccessTab(user.role, "appearance") && (
-            <AppearanceTab />
+            <AppearanceTab
+              user={user}
+              onError={handleError}
+              onSuccess={handleSuccess}
+            />
           )}
         </main>
       </div>

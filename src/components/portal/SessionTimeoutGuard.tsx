@@ -3,8 +3,20 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 
-const IDLE_WARNING_MS = 14 * 60 * 1000; // 14 minutes idle -> show 60s countdown
-const IDLE_LOGOUT_MS = 15 * 60 * 1000; // 15 minutes idle -> auto sign out
+const DEFAULT_IDLE_MINUTES = 15;
+
+function getIdleTimeoutMs(): number {
+  try {
+    const raw = window.localStorage.getItem("0906_idle_timeout_minutes");
+    const parsed = raw ? Number(raw) : DEFAULT_IDLE_MINUTES;
+    if (Number.isFinite(parsed) && parsed >= 5 && parsed <= 120) {
+      return parsed * 60 * 1000;
+    }
+  } catch {
+    // Fallback to default
+  }
+  return DEFAULT_IDLE_MINUTES * 60 * 1000;
+}
 
 export function SessionTimeoutGuard() {
   const [warningOpen, setWarningOpen] = useState(false);
@@ -47,17 +59,19 @@ export function SessionTimeoutGuard() {
 
     const interval = window.setInterval(() => {
       if (loggedOutRef.current) return;
+      const idleLogoutMs = getIdleTimeoutMs();
+      const idleWarningMs = Math.max(60 * 1000, idleLogoutMs - 60 * 1000);
       const idleMs = Date.now() - lastActivityRef.current;
 
-      if (idleMs >= IDLE_LOGOUT_MS) {
+      if (idleMs >= idleLogoutMs) {
         void performTimeoutLogout();
         return;
       }
 
-      if (idleMs >= IDLE_WARNING_MS) {
+      if (idleMs >= idleWarningMs) {
         setWarningOpen(true);
         setSecondsLeft(
-          Math.max(1, Math.ceil((IDLE_LOGOUT_MS - idleMs) / 1000))
+          Math.max(1, Math.ceil((idleLogoutMs - idleMs) / 1000))
         );
       }
     }, 1000);

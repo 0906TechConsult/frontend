@@ -183,6 +183,9 @@ export interface SubscriberRecord {
 export interface AuditLogRecord {
   id: string;
   actor_id?: string | null;
+  actor_name?: string;
+  actor_email?: string;
+  actor_role?: string;
   action: string;
   resource_type: string;
   resource_id: string;
@@ -190,6 +193,20 @@ export interface AuditLogRecord {
   user_agent?: string;
   changes?: Record<string, unknown>;
   created_at: string;
+}
+
+export interface EmailBrandingSetting {
+  company_name?: string;
+  company_legal_name?: string;
+  compliance_note?: string;
+  support_email?: string;
+}
+
+export interface SecurityPolicySetting {
+  idle_timeout_minutes?: number;
+  audit_retention_days?: number;
+  strict_contact_verification?: boolean;
+  enforce_staff_invites?: boolean;
 }
 
 export interface HeroSetting {
