@@ -89,7 +89,7 @@ const NAV_GROUPS: NavGroup[] = [
       { id: "overview", label: "Overview", icon: OverviewIcon, roles: ALL_ROLES },
       {
         id: "onboarding",
-        label: "Clients & Onboarding",
+        label: "Clients",
         icon: OnboardingIcon,
         roles: ["super_admin", "admin", "account_manager"],
       },
@@ -166,7 +166,7 @@ const TAB_LABELS: Record<PortalTab, string> = {
   overview: "Executive Overview",
   inquiries: "Inquiries",
   support: "Live Support & WhatsApp",
-  onboarding: "Clients & Onboarding",
+  onboarding: "Clients Directory",
   operations: "Managed Operations & Monitoring",
   financials: "Financials & Ledger",
   reports: "Reports & Analytics",
