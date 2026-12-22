@@ -578,23 +578,28 @@ export function MarketingTab({ onError }: { onError: (msg: string) => void }) {
                 </Button>
               </div>
 
-              <div className="flex flex-col gap-2 sm:flex-row">
+              <div className="space-y-2.5">
                 <textarea
                   rows={3}
                   placeholder="Or paste multiple rows: Name, email@company.com (one per line)"
                   value={bulkPaste}
                   onChange={(e) => setBulkPaste(e.target.value)}
-                  className="min-w-0 flex-1 rounded-xl border border-line bg-canvas px-3 py-2 font-mono text-[11px] text-light focus:border-signal focus:outline-none"
+                  className="block w-full rounded-xl border border-line bg-canvas px-3 py-2.5 font-mono text-[11px] text-light placeholder:text-light-muted focus:border-signal focus:outline-none"
                 />
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={!bulkPaste.trim()}
-                  onClick={handleParseBulkPaste}
-                >
-                  Parse List
-                </Button>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-[11px] text-light-muted">
+                    One recipient per line &bull; duplicates are skipped automatically
+                  </p>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    disabled={!bulkPaste.trim()}
+                    onClick={handleParseBulkPaste}
+                  >
+                    Parse List
+                  </Button>
+                </div>
               </div>
             </div>
 

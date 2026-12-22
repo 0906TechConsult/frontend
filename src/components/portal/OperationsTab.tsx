@@ -57,6 +57,9 @@ export function OperationsTab({
     null
   );
   const [copiedPortalLink, setCopiedPortalLink] = useState(false);
+  const [inspectPlatform, setInspectPlatform] =
+    useState<ManagedPlatform | null>(null);
+  const [copiedSnippet, setCopiedSnippet] = useState(false);
 
   // Work Log Modal
   const [workLogModalOpen, setWorkLogModalOpen] = useState(false);
@@ -591,13 +594,14 @@ export function OperationsTab({
                   <th className="px-5 py-3">Uptime</th>
                   <th className="px-5 py-3">Probe</th>
                   <th className="px-5 py-3">Last Checked</th>
+                  <th className="px-5 py-3 text-right">Integration</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
                 {platforms.length === 0 ? (
                   <tr>
                     <td
-                      colSpan={6}
+                      colSpan={7}
                       className="px-5 py-10 text-center text-xs text-light-muted"
                     >
                       No managed platforms registered yet. Click{" "}
@@ -646,6 +650,19 @@ export function OperationsTab({
                         {p.last_checked_at
                           ? new Date(p.last_checked_at).toLocaleString()
                           : "Awaiting probe"}
+                      </td>
+                      <td className="px-5 py-3.5 text-right">
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => {
+                            setCopiedSnippet(false);
+                            setInspectPlatform(p);
+                          }}
+                        >
+                          API Key &amp; Lock
+                        </Button>
                       </td>
                     </tr>
                   ))
@@ -974,6 +991,75 @@ export function OperationsTab({
           </section>
         </div>
       )}
+
+      {/* Modal: Platform Integration & Retainer Lock Snippet */}
+      <PortalModal
+        open={Boolean(inspectPlatform)}
+        onClose={() => setInspectPlatform(null)}
+        eyebrow="Live Client Integration"
+        title={
+          inspectPlatform
+            ? `License & Access Control — ${inspectPlatform.client_name}`
+            : "License & Access Control"
+        }
+        description="Paste this endpoint check into your live client app to enforce retainer status and feature flags in real time."
+        maxWidthClass="max-w-2xl"
+      >
+        {inspectPlatform && (
+          <div className="space-y-4">
+            <div className="rounded-xl border border-line bg-canvas p-3.5">
+              <p className="font-mono text-[10px] uppercase tracking-wider text-light-muted">
+                Platform ID
+              </p>
+              <p className="mt-1 break-all font-mono text-xs text-light">
+                {inspectPlatform.id}
+              </p>
+            </div>
+            <div className="rounded-xl border border-line bg-canvas p-3.5">
+              <p className="font-mono text-[10px] uppercase tracking-wider text-light-muted">
+                Signed License &amp; Lock Endpoint
+              </p>
+              <p className="mt-1 break-all font-mono text-xs text-signal">
+                GET /api/v1/license/status?platform_id={inspectPlatform.id}
+              </p>
+            </div>
+            <div className="rounded-xl border border-line bg-canvas p-3.5">
+              <p className="font-mono text-[10px] uppercase tracking-wider text-light-muted">
+                Drop-in Next.js / TypeScript Check
+              </p>
+              <pre className="mt-2 max-h-48 overflow-auto rounded-lg border border-line bg-surface p-3 font-mono text-[11px] text-light">{`const res = await fetch("https://api.0906tech.com/api/v1/license/status?platform_id=${inspectPlatform.id}");
+const license = await res.json();
+// license.status: "active" | "past_due" | "grace_period" | "paused" | "canceled"
+if (license.status === "paused" || license.status === "canceled") {
+  // Show branded maintenance / retainer renewal screen
+}`}</pre>
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  void navigator.clipboard.writeText(
+                    `GET /api/v1/license/status?platform_id=${inspectPlatform.id}`
+                  );
+                  setCopiedSnippet(true);
+                }}
+              >
+                {copiedSnippet ? "Copied Endpoint" : "Copy Endpoint"}
+              </Button>
+              <Button
+                type="button"
+                variant="primary"
+                size="sm"
+                onClick={() => setInspectPlatform(null)}
+              >
+                Done
+              </Button>
+            </div>
+          </div>
+        )}
+      </PortalModal>
 
       {/* Modal: Register Platform */}
       <PortalModal

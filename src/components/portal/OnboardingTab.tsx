@@ -21,7 +21,13 @@ const SCOPE_PILLS = [
   "Workflow Automation",
 ] as const;
 
-export function OnboardingTab({ onError }: { onError: (msg: string) => void }) {
+export function OnboardingTab({
+  onError,
+  initialPanel = "create",
+}: {
+  onError: (msg: string) => void;
+  initialPanel?: "create" | "invite";
+}) {
   const [onboardings, setOnboardings] = useState<ClientOnboardingRecord[]>([]);
   const [statusFilter, setStatusFilter] = useState("");
   const [selected, setSelected] = useState<ClientOnboardingRecord | null>(null);
@@ -32,7 +38,7 @@ export function OnboardingTab({ onError }: { onError: (msg: string) => void }) {
   const [inviteNotes, setInviteNotes] = useState("");
   const [copiedToken, setCopiedToken] = useState<string | null>(null);
 
-  const [panelMode, setPanelMode] = useState<"create" | "invite">("create");
+  const [panelMode, setPanelMode] = useState<"create" | "invite">(initialPanel);
   const [obCompany, setObCompany] = useState("");
   const [obIndustry, setObIndustry] = useState("Real Estate");
   const [obContactName, setObContactName] = useState("");

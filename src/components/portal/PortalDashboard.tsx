@@ -89,7 +89,7 @@ const NAV_GROUPS: NavGroup[] = [
       { id: "overview", label: "Overview", icon: OverviewIcon, roles: ALL_ROLES },
       {
         id: "onboarding",
-        label: "Clients & Onboarding",
+        label: "Clients",
         icon: OnboardingIcon,
         roles: ["super_admin", "admin", "account_manager"],
       },
@@ -166,7 +166,7 @@ const TAB_LABELS: Record<PortalTab, string> = {
   overview: "Executive Overview",
   inquiries: "Inquiries",
   support: "Live Support & WhatsApp",
-  onboarding: "Clients & Onboarding",
+  onboarding: "Clients Directory",
   operations: "Managed Operations & Monitoring",
   financials: "Financials & Ledger",
   reports: "Reports & Analytics",
@@ -473,7 +473,15 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
             onClick={() => setSidebarOpen(false)}
             className="fixed inset-0 bg-ink/60 backdrop-blur-xs"
           />
-          <aside className="relative z-10 h-full w-72 max-w-[85vw] border-r border-line bg-surface">
+          <aside className="relative z-10 flex h-full w-72 max-w-[85vw] flex-col border-r border-line bg-surface">
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(false)}
+              aria-label="Close workspace navigation"
+              className="absolute right-3 top-3 z-20 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-line bg-canvas text-light transition-colors hover:border-signal"
+            >
+              <MenuToggleIcon open={true} />
+            </button>
             {renderSidebarContent()}
           </aside>
         </div>
@@ -502,7 +510,7 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
           </div>
 
           <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
-            <ThemeToggle className="h-9 w-9" />
+            <ThemeToggle className="hidden h-9 w-9 sm:inline-flex" />
             {canManageClients && tab !== "onboarding" && (
               <Button
                 type="button"
