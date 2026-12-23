@@ -8,6 +8,7 @@ import type { TokenPair } from "@/lib/api/types";
 interface LoginBody {
   email?: string;
   password?: string;
+  mfa_code?: string;
 }
 
 export async function POST(request: Request) {
@@ -18,6 +19,7 @@ export async function POST(request: Request) {
     const body = (await request.json()) as LoginBody;
     const email = (body.email ?? "").trim();
     const password = body.password ?? "";
+    const mfaCode = (body.mfa_code ?? "").trim();
 
     if (!email || !password) {
       return NextResponse.json(
@@ -29,7 +31,7 @@ export async function POST(request: Request) {
     const pair = await backendFetch<TokenPair>("/api/v1/auth/login", {
       method: "POST",
       headers: forwardClientHeaders(request),
-      body: { email, password },
+      body: mfaCode ? { email, password, mfa_code: mfaCode } : { email, password },
       cache: "no-store",
     });
 

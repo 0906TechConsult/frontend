@@ -24,15 +24,16 @@ export function ClientFeedbackForm({ token }: { token: string }) {
     }
     setSubmitting(true);
     try {
-      const res = await fetch("/api/contact", {
+      const res = await fetch("/api/testimonials", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          full_name: name.trim(),
-          email: "feedback@0906tech.com",
-          organization: company.trim(),
-          inquiry_type: "general",
-          message: `[CLIENT TESTIMONIAL | Token: ${token} | Rating: ${rating}/5 | Industry: ${industry || "General"}]\n\n${quote.trim()}`,
+          token,
+          name: name.trim(),
+          company: company.trim(),
+          industry: industry.trim() || "General",
+          rating,
+          quote: quote.trim(),
         }),
       });
       if (!res.ok) {
