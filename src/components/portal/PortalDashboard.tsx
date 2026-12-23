@@ -11,6 +11,7 @@ import type { AuthUser, UserRole } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 import { adminApi } from "./portalApi";
 import { AppearanceTab } from "./AppearanceTab";
+import { ApprovalsTab } from "./ApprovalsTab";
 import { AuditTab } from "./AuditTab";
 import { CmsTab } from "./CmsTab";
 import { FinancialsTab } from "./FinancialsTab";
@@ -49,6 +50,7 @@ export type PortalTab =
   | "marketing"
   | "cms"
   | "users"
+  | "approvals"
   | "audit"
   | "appearance";
 
@@ -147,6 +149,12 @@ const NAV_GROUPS: NavGroup[] = [
     group: "Governance",
     items: [
       {
+        id: "approvals",
+        label: "Approvals",
+        icon: AuditIcon,
+        roles: ["super_admin", "admin", "account_manager"],
+      },
+      {
         id: "audit",
         label: "Audit Trail",
         icon: AuditIcon,
@@ -173,6 +181,7 @@ const TAB_LABELS: Record<PortalTab, string> = {
   marketing: "Email Marketing",
   cms: "CMS Content",
   users: "Team & Access",
+  approvals: "Executive Approvals",
   audit: "Audit Trail",
   appearance: "Workspace Settings & Appearance",
 };
@@ -189,6 +198,7 @@ const ROLE_ALLOWED_TABS: Record<UserRole, Set<PortalTab>> = {
     "marketing",
     "cms",
     "users",
+    "approvals",
     "audit",
     "appearance",
   ]),
@@ -203,6 +213,7 @@ const ROLE_ALLOWED_TABS: Record<UserRole, Set<PortalTab>> = {
     "marketing",
     "cms",
     "users",
+    "approvals",
     "audit",
     "appearance",
   ]),
@@ -214,6 +225,7 @@ const ROLE_ALLOWED_TABS: Record<UserRole, Set<PortalTab>> = {
     "support",
     "reports",
     "marketing",
+    "approvals",
   ]),
   support: new Set<PortalTab>(["overview", "support", "inquiries"]),
   staff: new Set<PortalTab>(["overview", "inquiries", "support"]),
@@ -639,6 +651,13 @@ export function PortalDashboard({ user }: { user: AuthUser }) {
           )}
           {tab === "users" && canAccessTab(user.role, "users") && (
             <UsersTab currentUserRole={user.role} onError={handleError} />
+          )}
+          {tab === "approvals" && canAccessTab(user.role, "approvals") && (
+            <ApprovalsTab
+              userRole={user.role}
+              onError={handleError}
+              onSuccess={handleSuccess}
+            />
           )}
           {tab === "audit" && canAccessTab(user.role, "audit") && (
             <AuditTab onError={handleError} />
