@@ -275,12 +275,39 @@ export function LiveSupportTab({
 
                   <div className="flex items-center justify-between font-mono text-[10px] text-light-muted">
                     <span>{conv.visitor_email || conv.visitor_phone || "Anonymous"}</span>
-                    <span>
-                      {new Date(conv.last_message_at).toLocaleTimeString([], {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      {(conv.status === "open" || conv.status === "assigned") && (() => {
+                        const mins = Math.max(
+                          0,
+                          Math.floor(
+                            (Date.now() - new Date(conv.last_message_at).getTime()) /
+                              60000
+                          )
+                        );
+                        const tone =
+                          mins >= 5
+                            ? "border-rose-500/30 bg-rose-500/10 text-rose-400"
+                            : mins >= 2
+                              ? "border-amber-500/30 bg-amber-500/10 text-amber-400"
+                              : "border-emerald-500/30 bg-emerald-500/10 text-emerald-400";
+                        return (
+                          <span
+                            className={cn(
+                              "rounded-full border px-1.5 py-0.5 text-[9px] font-semibold",
+                              tone
+                            )}
+                          >
+                            {mins === 0 ? "Just now" : `${mins}m SLA`}
+                          </span>
+                        );
+                      })()}
+                      <span>
+                        {new Date(conv.last_message_at).toLocaleTimeString([], {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </span>
+                    </div>
                   </div>
                 </button>
               );
