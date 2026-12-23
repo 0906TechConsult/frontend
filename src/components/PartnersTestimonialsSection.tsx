@@ -26,141 +26,49 @@ const CLIENT_SLUGS = [
 
 function ClientBrandMark({ index }: { index: number }) {
   switch (index) {
-    case 0: // Dexta Africa — Architectural Real Estate Mark
+    case 0: // Dexta Africa — Real Brand Logo
       return (
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 36 36"
-          fill="none"
-          className="h-9 w-9 shrink-0"
-        >
-          <rect
-            x="2"
-            y="2"
-            width="32"
-            height="32"
-            rx="9"
-            className="stroke-current opacity-20"
-            strokeWidth="1.5"
+        <span className="inline-flex h-10 shrink-0 items-center justify-center rounded-lg bg-white/95 px-2.5 py-1">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/clients/dexta-africa.png"
+            alt="Dexta Africa"
+            className="h-6 w-auto max-w-28 object-contain"
           />
-          <path
-            d="M9 24V15L18 9L27 15V24"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M14 24V18H22V24"
-            className="stroke-signal"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
+        </span>
       );
-    case 1: // ClaudyGod Music & Ministry — Acoustic Wave & Crest
+    case 1: // ClaudyGod Music & Ministry — Real Brand Logo
       return (
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 36 36"
-          fill="none"
-          className="h-9 w-9 shrink-0"
-        >
-          <rect
-            x="2"
-            y="2"
-            width="32"
-            height="32"
-            rx="9"
-            className="stroke-current opacity-20"
-            strokeWidth="1.5"
+        <span className="inline-flex h-10 shrink-0 items-center justify-center rounded-lg bg-white/95 px-2 py-1">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/clients/claudygod.avif"
+            alt="ClaudyGod Music & Ministry"
+            className="h-7 w-auto max-w-28 object-contain"
           />
-          <path
-            d="M10 21V15M14 25V11M18 23V13M22 26V10M26 20V16"
-            stroke="currentColor"
-            strokeWidth="2.1"
-            strokeLinecap="round"
-          />
-          <circle cx="22" cy="10" r="2" className="fill-signal" />
-        </svg>
+        </span>
       );
-    case 2: // Wisdom Church — Radiant Arch & Pillar
+    case 2: // Wisdom Church — Real Brand Logo
       return (
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 36 36"
-          fill="none"
-          className="h-9 w-9 shrink-0"
-        >
-          <rect
-            x="2"
-            y="2"
-            width="32"
-            height="32"
-            rx="9"
-            className="stroke-current opacity-20"
-            strokeWidth="1.5"
+        <span className="inline-flex h-10 shrink-0 items-center justify-center rounded-lg bg-white/95 px-2 py-1">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/clients/wisdom-church.avif"
+            alt="Wisdom Church"
+            className="h-7 w-auto max-w-28 object-contain"
           />
-          <path
-            d="M11 26V16C11 12.134 14.134 9 18 9C21.866 9 25 12.134 25 16V26"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
-          <path
-            d="M18 13V24M14 17.5H22"
-            className="stroke-signal"
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
-        </svg>
+        </span>
       );
-    default: // MERP Services — E-Learning Modules & Ascent
+    default: // MERP Services — Real Brand Logo
       return (
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 36 36"
-          fill="none"
-          className="h-9 w-9 shrink-0"
-        >
-          <rect
-            x="2"
-            y="2"
-            width="32"
-            height="32"
-            rx="9"
-            className="stroke-current opacity-20"
-            strokeWidth="1.5"
+        <span className="inline-flex h-10 shrink-0 items-center justify-center rounded-lg bg-white/95 px-2 py-1">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/clients/merp-services.png"
+            alt="MERP Services"
+            className="h-7 w-auto max-w-28 object-contain"
           />
-          <rect
-            x="9"
-            y="20"
-            width="6"
-            height="6"
-            rx="1.5"
-            stroke="currentColor"
-            strokeWidth="1.8"
-          />
-          <rect
-            x="15"
-            y="14"
-            width="6"
-            height="12"
-            rx="1.5"
-            stroke="currentColor"
-            strokeWidth="1.8"
-          />
-          <rect
-            x="21"
-            y="9"
-            width="6"
-            height="17"
-            rx="1.5"
-            className="stroke-signal"
-            strokeWidth="1.8"
-          />
-        </svg>
+        </span>
       );
   }
 }

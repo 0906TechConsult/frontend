@@ -40,6 +40,8 @@ export default function PortalLoginPage() {
   // Sign In state
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [mfaRequired, setMfaRequired] = useState(false);
+  const [mfaCode, setMfaCode] = useState("");
 
   // Create Account state
   const [fullName, setFullName] = useState("");
@@ -106,11 +108,29 @@ export default function PortalLoginPage() {
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim(), password }),
+        body: JSON.stringify(
+          mfaCode.trim()
+            ? { email: email.trim(), password, mfa_code: mfaCode.trim() }
+            : { email: email.trim(), password }
+        ),
       });
 
-      const data = (await res.json()) as { ok?: boolean; error?: string };
+      const data = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        code?: string;
+      };
       if (!res.ok || !data.ok) {
+        if (
+          data.code === "MFA_REQUIRED" ||
+          data.error?.toLowerCase().includes("two-factor")
+        ) {
+          setMfaRequired(true);
+          setInfoMessage(
+            "Enter the 6-digit code from your authenticator app (or a backup recovery code)."
+          );
+          return;
+        }
         setError(data.error ?? "Invalid credentials.");
         return;
       }
@@ -418,6 +438,28 @@ export default function PortalLoginPage() {
                 />
               </div>
 
+              {mfaRequired && (
+                <div>
+                  <label
+                    htmlFor="portal-mfa-code"
+                    className="block text-xs font-medium text-light"
+                  >
+                    Authenticator or Recovery Code
+                  </label>
+                  <input
+                    id="portal-mfa-code"
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    required
+                    value={mfaCode}
+                    onChange={(e) => setMfaCode(e.target.value)}
+                    placeholder="123456 or ABCD-EFGH"
+                    className="mt-1.5 block min-h-11 w-full rounded-xl border border-signal bg-canvas px-3.5 py-2 font-mono text-sm tracking-widest text-light focus:border-signal focus:outline-none"
+                  />
+                </div>
+              )}
+
               {error && (
                 <p
                   role="alert"
@@ -678,6 +720,28 @@ export default function PortalLoginPage() {
                   className="mt-1.5 block min-h-11 w-full rounded-xl border border-line-strong bg-canvas px-3.5 py-2 text-sm text-light placeholder:text-light-muted/60 focus:border-signal focus:outline-none"
                 />
               </div>
+
+              {mfaRequired && (
+                <div>
+                  <label
+                    htmlFor="portal-mfa-code"
+                    className="block text-xs font-medium text-light"
+                  >
+                    Authenticator or Recovery Code
+                  </label>
+                  <input
+                    id="portal-mfa-code"
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    required
+                    value={mfaCode}
+                    onChange={(e) => setMfaCode(e.target.value)}
+                    placeholder="123456 or ABCD-EFGH"
+                    className="mt-1.5 block min-h-11 w-full rounded-xl border border-signal bg-canvas px-3.5 py-2 font-mono text-sm tracking-widest text-light focus:border-signal focus:outline-none"
+                  />
+                </div>
+              )}
 
               {error && (
                 <p

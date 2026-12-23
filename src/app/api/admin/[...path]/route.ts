@@ -33,6 +33,7 @@ const ALLOWED_ADMIN_PREFIXES = new Set([
   "work-logs",
   "reports",
   "approvals",
+  "testimonials",
 ]);
 
 async function proxyAdmin(

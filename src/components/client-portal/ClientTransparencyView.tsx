@@ -172,15 +172,22 @@ export function ClientTransparencyView({ token }: { token: string }) {
           (data.active_subscription.status === "past_due" ||
             data.active_subscription.status === "grace_period" ||
             data.active_subscription.status === "paused") && (
-            <div className="mt-4 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-300">
-              <strong className="font-semibold uppercase tracking-wide">
-                Retainer Billing Notice ({data.active_subscription.status.replace("_", " ")})
-              </strong>
-              <p className="mt-1 opacity-90">
-                Please settle your retainer invoice via Paystack, Stripe, or
-                bank transfer with your account manager to keep all managed
-                features active without interruption.
-              </p>
+            <div className="mt-4 flex flex-col gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3.5 text-xs text-amber-300 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <strong className="font-semibold uppercase tracking-wide">
+                  Care Plan Renewal Notice ({data.active_subscription.status.replace("_", " ")})
+                </strong>
+                <p className="mt-1 opacity-90">
+                  Your public website stays 100% online. Renew via Paystack,
+                  Stripe, or bank transfer to keep all managed add-ons active
+                  without interruption.
+                </p>
+              </div>
+              <Link href="/contact" className="shrink-0">
+                <Button type="button" variant="primary" size="sm">
+                  Renew Care Plan &rarr;
+                </Button>
+              </Link>
             </div>
           )}
       </header>
